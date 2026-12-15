@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สัปดาห์ที่ 9 ⭐ เครื่องมือและการแก้บั๊ก (Debugging &amp; Trace Table) — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">ใบงาน W9 &amp; Checklist</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch06.html" class="btn btn-sm btn-black">บทที่ 6 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 9 · 28 ธ.ค. 2569–1 ม.ค. 2570</span>
+        <span class="pill-badge">CLO 7</span>
+        <span class="pill-badge sage">⭐ กิจกรรมศึกษาด้วยตนเองช่วงหยุดสิ้นปี</span>
+      </div>
+      <h1 class="lesson-title">⭐ โมดูลพิเศษ: เครื่องมือและการแก้บั๊ก (Debugging &amp; Trace Table)</h1>
+      <p class="lesson-lead">
+        ทักษะติดตัวสำคัญก่อนขึ้นเรื่องลูป ฟังก์ชัน และอาร์เรย์ในครึ่งเทอมหลัง: ฝึกอ่านข้อความแจ้งเตือนของคอมไพเลอร์ <code>gcc</code> บน OnlineGDB แยกแยะข้อผิดพลาดทั้ง 3 ประเภท ใช้เทคนิค <code>Print Debugging</code> ส่องค่าในหน่วยความจำ และตีตาราง <code>Trace Table</code> ไล่ค่าตัวแปรด้วยมืออย่างแม่นยำ
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลองเทียบ Buggy vs Fixed &amp; Trace Table</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ใบงาน W9 &amp; 7-Point Checklist</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายโมดูล</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวใจสำคัญของการค้นหาและแก้ไขจุดบกพร่อง (Debugging)</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- W9.1 Compiler Warnings & Errors -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">W9.1</span> การอ่านและวิเคราะห์ Compiler Warnings &amp; Errors</h3>
+          <p>
+            เมื่อกดปุ่ม <strong>Run</strong> หรือ <strong>Submit</strong> บน OnlineGDB คอมไพเลอร์ <code>gcc</code> จะตรวจโค้ดจากบนลงล่างและรายงานตำแหน่งจุดผิดพลาดตามรูปแบบมาตรฐานเสมอ:
+          </p>
+          <div class="code-block"><span class="kw">main.c</span>:<span class="num">8</span>:<span class="num">5</span>: <span class="kw">error</span>: expected <span class="str">';'</span> before <span class="str">'return'</span>
+<span class="cmt">  ▲    ▲ ▲    ▲           ▲</span>
+<span class="cmt"> ไฟล์ บรรทัด:คอลัมน์ ระดับ     คำอธิบายสาเหตุ (มักเกิดที่บรรทัดก่อนหน้า!)</span></div>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ข้อความจาก <code>gcc</code> ยอดฮิต</th><th>สาเหตุจริง &amp; วิธีแก้</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>error: expected ';' before '...'</code></td>
+                  <td>ลืมใส่ <code>;</code> ปิดท้าย<strong>บรรทัดก่อนหน้า</strong>จุดที่คอมไพเลอร์ชี้</td>
+                </tr>
+                <tr>
+                  <td><code>error: 'x' undeclared</code></td>
+                  <td>เรียกใช้ตัวแปรที่ยังไม่ได้ประกาศชนิดข้อมูล หรือสะกดชื่อตัวแปรตัวเล็ก/ใหญ่ไม่ตรงกัน</td>
+                </tr>
+                <tr>
+                  <td><code>warning: format '%d' expects argument of type 'int *'</code></td>
+                  <td><strong>ลืมใส่เครื่องหมาย <code>&amp;</code> หน้าชื่อตัวแปรใน <code>scanf</code></strong> เช่น เขียน <code>scanf("%d", n);</code> แทน <code>&amp;n</code></td>
+                </tr>
+                <tr>
+                  <td><code>warning: suggest parentheses around assignment used as truth value</code></td>
+                  <td><strong>เผลอใช้ <code>=</code> (กำหนดค่า) แทน <code>==</code> (เปรียบเทียบเท่ากัน)</strong> ในเงื่อนไข <code>if</code> หรือ <code>while</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout sage">
+            <strong>💡 กฎเหล็กเวลาเจอ Error ยาวเหยียด:</strong> ให้แก้ที่ <strong>Error บรรทัดบนสุด (ตัวแรก) ก่อนเสมอ!</strong> เพราะ Error 1 จุด (เช่น ลืมปิดปีกกา <code>}</code>) มักทำให้เกิด Error ลูกโซ่ตามมาอีกหลายสิบบรรทัด
+          </div>
+        </article>
+
+        <!-- W9.2 3 Types of Errors -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">W9.2</span> ชนิดของข้อผิดพลาดทั้ง 3 ประเภทในภาษา C</h3>
+          <p>การรู้ว่าบั๊กของเราจัดอยู่ในกลุ่มไหน จะช่วยให้เลือกวิธีตรวจแก้ได้ถูกจุดโดยไม่ต้องเดาสุ่ม:</p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ประเภท</th><th>อาการที่พบ</th><th>ตัวอย่างที่พบบ่อย</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Syntax Error</strong><br /><span class="tag-chip">ผิดไวยากรณ์</span></td>
+                  <td><strong>คอมไพล์ไม่ผ่าน</strong> ไม่ได้ไฟล์รันโปรแกรม <code>gcc</code> ฟ้อง <code>error:</code> ชัดเจน</td>
+                  <td>ลืม <code>;</code>, วงเล็บ <code>()</code> หรือปีกกา <code>{}</code> ไม่ครบคู่, พิมพ์ <code>prinf</code> ผิด</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Runtime Error</strong><br /><span class="tag-chip sage">พังขณะรัน</span></td>
+                  <td>คอมไพล์ผ่าน แต่<strong>โปรแกรมแครช/หยุดกะทันหัน</strong>ขณะป้อนข้อมูลหรือคำนวณ</td>
+                  <td>หารหรือ <code>%</code> ด้วย <code>0</code> (Floating point exception), ลืม <code>&amp;</code> ใน <code>scanf</code> จนเกิด <strong>Segmentation fault</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>3. Logical Error</strong><br /><span class="tag-chip yellow">ตรรกะผิด</span></td>
+                  <td>คอมไพล์ผ่าน รันจบปกติไม่แครช <strong>แต่คำตอบผิดจากที่โจทย์ต้องการ!</strong></td>
+                  <td>ลืมตั้งค่าเริ่มต้น <code>sum = 0;</code> (ติดค่าขยะ), ใช้ <code>=</code> แทน <code>==</code>, เผลอใส่ <code>;</code> หลัง <code>if(...)</code> หรือ <code>while(...)</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-block"><span class="cmt">/* ตัวอย่าง Logical Error สุดอันตราย: เผลอใส่ ; หลัง if / while */</span>
+<span class="kw">if</span> (score &lt; <span class="num">50</span>); {          <span class="cmt">// ❌ ; ตัดจบ if ทันที! ปีกกาข้างล่างจึงทำเสมอ!</span>
+    printf(<span class="str">"Fail\n"</span>);
+}
+<span class="kw">int</span> sum;                    <span class="cmt">// ❌ ลืมกำหนด sum = 0; ทำให้มี Garbage Value</span></div>
+        </article>
+
+        <!-- W9.3 Print Debugging -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">W9.3</span> เทคนิค Print Debugging ส่องค่าตัวแปร</h3>
+          <p>
+            เมื่อเจอ <strong>Logical Error</strong> ที่โปรแกรมรันจบแต่ได้คำตอบเพี้ยน เราไม่จำเป็นต้องนั่งเพ่งโค้ดเฉยๆ ให้แทรกคำสั่ง <code>printf</code> ชั่วคราวเข้าไปในจุดสำคัญ (เช่น ในลูปหรือก่อน <code>if</code>) เพื่อดูว่าตัวแปรเปลี่ยนค่าไปตามที่คิดหรือไม่:
+          </p>
+          <div class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> i = <span class="num">1</span>, sum = <span class="num">0</span>;
+    <span class="kw">while</span> (i &lt;= <span class="num">4</span>) {
+        sum = sum + i;
+        <span class="cmt">// ส่องค่าตัวแปรทุกรอบชั่วคราวตอนเทสต์ด้วยปุ่ม Run</span>
+        printf(<span class="str">"[DEBUG] round=%d, sum=%d\n"</span>, i, sum);
+        i++;
+    }
+    <span class="cmt">// printf("[DEBUG] ..."); &lt;-- คอมเมนต์หรือลบทิ้งก่อนกด Submit!</span>
+    printf(<span class="str">"%d\n"</span>, sum);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+          <div class="callout">
+            <strong>🚨 กฎสำคัญที่สุดก่อนกด Submit บน OnlineGDB:</strong><br />
+            ระบบตรวจอัตโนมัติ (Auto-grader) เปรียบเทียบข้อความบนหน้าจอแบบตัวอักษรต่อตัวอักษร <strong>เมื่อหาบั๊กเจอและแก้เสร็จแล้ว ต้องลบหรือใส่คอมเมนต์ <code>//</code> ปิดบรรทัด <code>[DEBUG]</code> ออกทั้งหมดก่อนกด Submit เสมอ!</strong> มิฉะนั้นจะตรวจไม่ผ่านทุก Testcase
+          </div>
+        </article>
+
+        <!-- W9.4 Trace Table -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">W9.4</span> เทคนิค Trace Table (ตารางไล่ค่าตัวแปรด้วยมือ)</h3>
+          <p>
+            <strong>Trace Table</strong> คือการสวมบทบาทเป็น CPU ไล่ค่าตัวแปรทีละบรรทัดลงในกระดาษ ใช้ได้ผลดีเยี่ยมทั้งตอนหาบั๊กลูปซับซ้อนและ<strong>การทำข้อสอบข้อเขียนปลายภาค</strong> โดยมีหลักตีตาราง 4 คอลัมน์มาตรฐาน:
+          </p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>รอบ / ขั้น</th><th>ตัวแปร <code>i</code></th><th>เงื่อนไข <code>i &lt;= 3</code></th><th>ตัวแปร <code>sum</code></th><th>Output</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>เริ่มต้น</td><td><code>1</code></td><td>—</td><td><code>0</code></td><td>—</td></tr>
+                <tr><td>รอบที่ 1</td><td><code>1 → 2</code></td><td><code>1 &lt;= 3</code> (<strong>True</strong>)</td><td><code>0 + 1 = 1</code></td><td>—</td></tr>
+                <tr><td>รอบที่ 2</td><td><code>2 → 3</code></td><td><code>2 &lt;= 3</code> (<strong>True</strong>)</td><td><code>1 + 2 = 3</code></td><td>—</td></tr>
+                <tr><td>รอบที่ 3</td><td><code>3 → 4</code></td><td><code>3 &lt;= 3</code> (<strong>True</strong>)</td><td><code>3 + 3 = 6</code></td><td>—</td></tr>
+                <tr><td>เช็คหยุด</td><td><code>4</code></td><td><code>4 &lt;= 3</code> (<strong>False</strong> ออกจากลูป)</td><td><code>6</code></td><td><code>6</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout white">
+            <strong>เคล็ดลับกันพลาดเวลาเขียน Trace Table:</strong> อย่าข้ามบรรทัดเช็คเงื่อนไขรอบสุดท้ายที่เป็น <strong>False</strong>! เพราะค่าตัวนับลูป (เช่น <code>i = 4</code>) ได้ขยับเกินค่าสุดท้ายไปแล้ว 1 ขั้นเสมอ ซึ่งข้อสอบมักถามค่าของ <code>i</code> หลังหลุดออกจากลูป!
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>ห้องแล็บจำลองการล่าบั๊ก &amp; ตีตาราง Trace Table</h2>
+        <p class="section-sub">สลับโหมด <strong>โค้ดมีบั๊ก (Buggy)</strong> กับ <strong>โค้ดที่แก้แล้ว (Fixed)</strong> เพื่อเปรียบเทียบค่าขยะใน RAM หรือไล่ Print Debugging หาจุดผิดพลาดแบบ Off-by-one</p>
+      </div>
+
+      <div id="w09-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & SELF-STUDY CHECKLIST -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · กิจกรรมศึกษาด้วยตนเอง &amp; Checklist</span>
+        <h2>แนวทางทำใบงานสัปดาห์ที่ 9 และ 7-Point Pre-Submit Checklist</h2>
+        <p class="section-sub">คู่มือตรวจสอบโค้ดด้วยตนเองก่อนกดปุ่ม Submit ในปฏิบัติการครึ่งเทอมหลัง (บทที่ 6–11)</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานสัปดาห์ที่ 9: วิเคราะห์ Error &amp; Trace Table</h3>
+            <span class="tag-chip yellow">Self-Study W9</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>เป้าหมายกิจกรรมช่วงหยุดสิ้นปี:</strong> ทบทวนโค้ดโครงสร้างลำดับและทางเลือก (บทที่ 2–5) พร้อมเตรียมความพร้อมก่อนเรียนโครงสร้างวนรอบ (บทที่ 6–7) โดยฝึกทำ 3 กิจกรรมหลัก:</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>ส่วนที่ 1: จับคู่ Error</strong>อ่านข้อความจาก gcc แล้วระบุบรรทัดที่ผิดจริง + แยกประเภท Syntax / Runtime / Logical</div>
+              <div class="io-box"><strong>ส่วนที่ 2: เขียน Trace Table</strong>ไล่ค่าตัวแปรในกระดาษทีละขั้นจนจบการทำงาน พร้อมระบุค่าสุดท้ายใน RAM และผลลัพธ์บนจอ</div>
+            </div>
+            <div class="edge-box">
+              <strong>📌 จุดที่ต้องสังเกตเป็นพิเศษในใบงาน W9:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>1. สังเกตเครื่องหมาย <code>=</code> กับ <code>==</code> ในวงเล็บ <code>if (...)</code> ทุกครั้ง เพราะในภาษา C นิพจน์ <code>if (x = 5)</code> คอมไพล์ผ่านและให้ค่าความจริงเป็น <strong>จริงเสมอ</strong> (เพราะ 5 ไม่ใช่ 0)!</li>
+                <li>2. สังเกตการหารจำนวนเต็ม <code>int / int</code> (เช่น <code>5 / 2</code> ได้ <code>2</code> ไม่ใช่ <code>2.5</code>) ซึ่งมักซ่อนอยู่ในสูตรคำนวณค่าเฉลี่ยหรือเศษส่วน</li>
+                <li>3. ตรวจดูตัวแปรสะสมค่าว่าถูกกำหนดค่าเริ่มต้น (เช่น <code>total = 0;</code>) ก่อนนำไปบวกสะสมหรือยัง</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>7-Point Pre-Submit Checklist (ก่อนส่ง OnlineGDB)</h3>
+            <span class="tag-chip sage">ใช้ได้ทุก Lab ครึ่งหลัง</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>ตรวจเช็คครบ 7 ข้อนี้ก่อนกดปุ่ม Submit ทุกครั้ง ลดโอกาสเสียคะแนนฟรีได้เกิน 90%:</strong></p>
+            <div class="edge-box" style="background-color:var(--yellow);">
+              <ul style="display:flex;flex-direction:column;gap:6px;">
+                <li><strong>☑ 1. เครื่องหมาย <code>&amp;</code> ใน <code>scanf</code>:</strong> ตัวแปรพื้นฐาน (<code>int</code>, <code>float</code>, <code>double</code>, <code>char</code>) มี <code>&amp;</code> นำหน้าครบทุกตัวหรือยัง?</li>
+                <li><strong>☑ 2. ค่าเริ่มต้นตัวแปรสะสม:</strong> ตัวแปรบวกสะสมตั้ง <code>= 0</code> และตัวแปรคูณสะสมตั้ง <code>= 1</code> ก่อนเข้าลูปแล้วหรือยัง?</li>
+                <li><strong>☑ 3. ชนิดข้อมูลตรงกับ Format Specifier:</strong> <code>int</code> คู่กับ <code>%d</code>, <code>float</code> คู่กับ <code>%f</code> (หรือ <code>%.2f</code>), <code>double</code> ใน <code>scanf</code> ใช้ <code>%lf</code> ถูกต้องหรือไม่?</li>
+                <li><strong>☑ 4. เงื่อนไขหยุดลูป &amp; Semicolon แปลกปลอม:</strong> ไม่มี <code>;</code> เกินหลัง <code>if(...)</code>, <code>while(...)</code>, <code>for(...)</code> และมีบรรทัดปรับค่าตัวนับไม่ให้เกิด Infinite Loop?</li>
+                <li><strong>☑ 5. ทดสอบ Edge Cases ด้วยปุ่ม Run ก่อน:</strong> ลองป้อนค่าขอบ เช่น <code>0</code>, <code>1</code>, เลขติดลบ หรือค่าเริ่มต้นเท่ากับค่าสิ้นสุด (<code>a == b</code>) แล้วคำตอบยังถูกไหม?</li>
+                <li><strong>☑ 6. ข้อความ Output ตรงเป๊ะ:</strong> โจทย์ข้อนั้นต้องการข้อความ Prompt (เช่น <code>Enter number:</code>) หรือต้องการ<strong>เฉพาะตัวเลขคำตอบล้วนๆ</strong>? เช็คตัวพิมพ์เล็ก-ใหญ่และช่องว่างให้ตรงตัวอย่าง</li>
+                <li><strong>☑ 7. ลบบรรทัด <code>[DEBUG]</code> ออกหมดแล้ว:</strong> ลบหรือคอมเมนต์ <code>printf</code> ที่ใช้ส่องค่าออกเกลี้ยงก่อนกด Submit!</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (Debugging &amp; Trace)</span>
+        <h2>ฝึกวิเคราะห์บั๊กและไล่ตาราง Trace Table 3 ข้อ</h2>
+      </div>
+
+      <div id="w09-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch05.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 5 ทางเลือกหลายทาง &amp; ตรรกศาสตร์</a>
+      <a href="ch06.html" class="btn btn-push-lg">บทถัดไป: บทที่ 6 การวนรอบ while &amp; do-while →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · สัปดาห์ที่ 9 โมดูลพิเศษ Debugging</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      window.initSimulator('w09-sim', {
+        scenarios: [
+          {
+            id: 'bug_vs_fixed',
+            label: '1) เทียบ Logical Bug (ค่าขยะ & เงื่อนไขผิด) vs แก้บั๊กแล้ว',
+            windowTitle: 'sim://w09-logical-bug-inspector.c',
+            inputs: [
+              {
+                key: 'mode',
+                label: 'โหมดโค้ด:',
+                type: 'select',
+                value: 'buggy',
+                options: [
+                  { value: 'buggy', label: '❌ Buggy (ลืมตั้ง sum=0 & ใช้ < แทน <=)' },
+                  { value: 'fixed', label: '✅ Fixed (แก้ค่าเริ่มต้น & เงื่อนไขถูกต้อง)' }
+                ]
+              },
+              { key: 'n', label: 'รวมคะแนน 1 ถึง N (1–5):', type: 'number', value: 3, min: 1, max: 5 }
+            ],
+            build: function (inp) {
+              var isBuggy = String(inp.mode) !== 'fixed';
+              var n = parseInt(inp.n, 10);
+              if (isNaN(n) || n < 1) n = 3;
+              if (n > 5) n = 5;
+
+              var garbage = 4192;
+              var code = isBuggy
+                ? [
+                    '#include <stdio.h>',
+                    'int main(void) {',
+                    '    int n = ' + n + ', i = 1;',
+                    '    int sum;          // ❌ BUG 1: ลืมกำหนด sum = 0 (ติดค่าขยะ!)',
+                    '    while (i < n) {   // ❌ BUG 2: ใช้ < ทำให้ขาดรอบสุดท้าย i == n',
+                    '        sum = sum + i;',
+                    '        i++;',
+                    '    }',
+                    '    printf("Answer = %d\\n", sum);',
+                    '    return 0;',
+                    '}'
+                  ]
+                : [
+                    '#include <stdio.h>',
+                    'int main(void) {',
+                    '    int n = ' + n + ', i = 1;',
+                    '    int sum = 0;      // ✅ FIX 1: ตั้งค่าเริ่มต้น sum = 0 เสมอ',
+                    '    while (i <= n) {  // ✅ FIX 2: ใช้ <= เพื่อรวมค่ารอบที่ i == n',
+                    '        sum = sum + i;',
+                    '        i++;',
+                    '    }',
+                    '    printf("Answer = %d\\n", sum);',
+                    '    return 0;',
+                    '}'
+                  ];
+
+              var flow = [
+                { id: 'f1', shape: 'oval', text: 'START' },
+                { id: 'f2', shape: 'proc', text: isBuggy ? 'n=' + n + ', i=1, sum=(ค่าขยะ 4192!)' : 'n=' + n + ', i=1, sum=0' },
+                { id: 'f3', shape: 'cond', text: isBuggy ? 'ตรวจสอบ i < ' + n + ' ?' : 'ตรวจสอบ i <= ' + n + ' ?', arrowLabel: 'True' },
+                { id: 'f4', shape: 'proc', text: 'sum = sum + i ; i++' },
+                { id: 'f5', shape: 'io', text: 'แสดงผล Answer = sum' },
+                { id: 'f6', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [];
+              var sum = isBuggy ? garbage : 0;
+              var expected = (n * (n + 1)) / 2;
+              var i = 1;
+
+              steps.push({
+                badge: isBuggy ? '⚠️ จองตัวแปรโดยไม่ตั้งค่าเริ่มต้น' : '✅ จองและตั้งค่าเริ่มต้นถูกต้อง',
+                line: 4,
+                flowId: 'f2',
+                ram: [
+                  { name: 'n', type: 'int', addr: '0x100', val: String(n), changed: true },
+                  { name: 'i', type: 'int', addr: '0x104', val: '1', changed: true },
+                  { name: 'sum', type: 'int', addr: '0x108', val: isBuggy ? '4192 (ขยะ!)' : '0', changed: true }
+                ],
+                console: '(ยังไม่มีผลลัพธ์ออกทางหน้าจอ)',
+                explain: isBuggy
+                  ? 'ลืมเขียน sum = 0; ตัวแปรใน RAM จึงไปหยิบค่าขยะเดิมที่ค้างอยู่ (สมมติเป็น 4192) มาใช้ทันที!'
+                  : 'กำหนด sum = 0 ชัดเจน ทำให้ล้างค่าขยะใน RAM ออกก่อนเริ่มบวกสะสม'
+              });
+
+              while (isBuggy ? (i < n) : (i <= n)) {
+                var condStr = isBuggy ? (i + ' < ' + n) : (i + ' <= ' + n);
+                steps.push({
+                  badge: 'เช็คเงื่อนไขรอบ i = ' + i + ' (True)',
+                  line: 5,
+                  flowId: 'f3',
+                  ram: [
+                    { name: 'n', type: 'int', addr: '0x100', val: String(n), changed: false },
+                    { name: 'i', type: 'int', addr: '0x104', val: String(i), changed: false },
+                    { name: 'sum', type: 'int', addr: '0x108', val: String(sum), changed: false }
+                  ],
+                  console: '(กำลังประมวลผลในลูป...)',
+                  explain: 'เงื่อนไข ' + condStr + ' เป็นจริง จึงเข้าไปบวกสะสมค่า i = ' + i
+                });
+
+                var prevSum = sum;
+                sum = sum + i;
+                var prevI = i;
+                i++;
+
+                steps.push({
+                  badge: 'อัปเดต sum และขยับ i → ' + i,
+                  line: 6,
+                  flowId: 'f4',
+                  ram: [
+                    { name: 'n', type: 'int', addr: '0x100', val: String(n), changed: false },
+                    { name: 'i', type: 'int', addr: '0x104', val: String(i), changed: true },
+                    { name: 'sum', type: 'int', addr: '0x108', val: String(sum), changed: true }
+                  ],
+                  console: '(กำลังประมวลผลในลูป...)',
+                  explain: 'นำ sum เดิม (' + prevSum + ') + ' + prevI + ' = ' + sum + ' แล้วเพิ่มค่า i เป็น ' + i
+                });
+              }
+
+              var stopCond = isBuggy ? (i + ' < ' + n) : (i + ' <= ' + n);
+              steps.push({
+                badge: 'เงื่อนไขเป็น False → ออกจากลูป',
+                line: 5,
+                flowId: 'f3',
+                ram: [
+                  { name: 'n', type: 'int', addr: '0x100', val: String(n), changed: false },
+                  { name: 'i (หลังจบลูป)', type: 'int', addr: '0x104', val: String(i), changed: false },
+                  { name: 'sum', type: 'int', addr: '0x108', val: String(sum), changed: false }
+                ],
+                console: '(ออกจากลูป เตรียมพิมพ์คำตอบ)',
+                explain: isBuggy
+                  ? 'สังเกต! เมื่อ i = ' + i + ' เงื่อนไข ' + stopCond + ' เป็นเท็จทันที ทำให้เลข ' + n + ' ไม่ถูกนำมาบวก!'
+                  : 'เมื่อ i = ' + i + ' เงื่อนไข ' + stopCond + ' เป็นเท็จ จึงหยุดหลังจากบวกครบ 1 ถึง ' + n + ' พอดี'
+              });
+
+              steps.push({
+                badge: isBuggy ? '❌ คำตอบเพี้ยน (Logical Error)' : '✅ คำตอบถูกต้องตรงตามโจทย์',
+                line: 9,
+                flowId: 'f5',
+                ram: [
+                  { name: 'sum (ผลลัพธ์)', type: 'int', addr: '0x108', val: String(sum), changed: true },
+                  { name: 'ค่าที่ควรได้จริง', type: 'check', addr: 'expected', val: String(expected), changed: false }
+                ],
+                console: 'Answer = ' + sum,
+                explain: isBuggy
+                  ? 'คอมไพล์ผ่านและรันไม่แครช แต่พิมพ์ ' + sum + ' แทนที่จะเป็น ' + expected + ' ลองสลับโหมดด้านบนเป็น Fixed เพื่อเทียบผล!'
+                  : 'ได้ผลลัพธ์ Answer = ' + sum + ' ตรงกับผลบวก 1 ถึง ' + n + ' อย่างแม่นยำ!'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'print_debug_trace',
+            label: '2) จำลอง Print Debugging & Trace Table (หา Off-by-one)',
+            windowTitle: 'sim://w09-print-debug-trace-table.c',
+            inputs: [
+              { key: 'target', label: 'นับถอยหลังเริ่มจาก (2–5):', type: 'number', value: 3, min: 2, max: 5 },
+              {
+                key: 'cond',
+                label: 'เงื่อนไขลูป:',
+                type: 'select',
+                value: 'gt1',
+                options: [
+                  { value: 'gt1', label: 'k > 1 (Off-by-one: ขาดรอบ k=1)' },
+                  { value: 'ge1', label: 'k >= 1 (ครบถ้วนถึง 1)' }
+                ]
+              }
+            ],
+            build: function (inp) {
+              var startK = parseInt(inp.target, 10);
+              if (isNaN(startK) || startK < 2) startK = 3;
+              if (startK > 5) startK = 5;
+              var useGe = String(inp.cond) === 'ge1';
+              var op = useGe ? '>=' : '>';
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int k = ' + startK + ', count = 0;',
+                '    while (k ' + op + ' 1) {',
+                '        count++;',
+                '        printf("[DEBUG] round=%d | k=%d\\n", count, k);',
+                '        k--;',
+                '    }',
+                '    printf("Total rounds = %d (end k=%d)\\n", count, k);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 't1', shape: 'oval', text: 'START' },
+                { id: 't2', shape: 'proc', text: 'k = ' + startK + ', count = 0' },
+                { id: 't3', shape: 'cond', text: 'k ' + op + ' 1 ?', arrowLabel: 'True' },
+                { id: 't4', shape: 'io', text: 'count++ ; พิมพ์บรรทัด [DEBUG]' },
+                { id: 't5', shape: 'proc', text: 'ปรับค่า k--' },
+                { id: 't6', shape: 'io', text: 'แสดง Total rounds หลังจบลูป' }
+              ];
+
+              var steps = [];
+              var k = startK;
+              var count = 0;
+              var outLines = [];
+
+              steps.push({
+                badge: 'แถวเริ่มต้นของ Trace Table',
+                line: 3,
+                flowId: 't2',
+                ram: [
+                  { name: 'k', type: 'int', addr: '0x200', val: String(k), changed: true },
+                  { name: 'count', type: 'int', addr: '0x204', val: '0', changed: true },
+                  { name: 'เงื่อนไข k ' + op + ' 1', type: 'trace', addr: 'cond', val: '(รอตรวจ)', changed: false }
+                ],
+                console: '(เริ่มต้นไล่ Trace Table)',
+                explain: 'บันทึกแถวตั้งต้นในตาราง Trace Table: k = ' + k + ', count = 0'
+              });
+
+              while (useGe ? (k >= 1) : (k > 1)) {
+                var cText = k + ' ' + op + ' 1 → TRUE';
+                count++;
+                outLines.push('[DEBUG] round=' + count + ' | k=' + k);
+                steps.push({
+                  badge: 'รอบที่ ' + count + ': พิมพ์ [DEBUG] ส่องค่า k=' + k,
+                  line: 6,
+                  flowId: 't4',
+                  ram: [
+                    { name: 'k', type: 'int', addr: '0x200', val: String(k), changed: false },
+                    { name: 'count', type: 'int', addr: '0x204', val: String(count), changed: true },
+                    { name: 'เงื่อนไข', type: 'trace', addr: 'cond', val: cText, changed: true }
+                  ],
+                  console: outLines.join('\n'),
+                  explain: 'บรรทัด [DEBUG] ช่วยให้เราเห็นชัดบนจอว่าในรอบที่ ' + count + ' ตัวแปร k มีค่าเป็น ' + k
+                });
+
+                k--;
+                steps.push({
+                  badge: 'ท้ายรอบที่ ' + count + ': ลดค่า k เหลือ ' + k,
+                  line: 7,
+                  flowId: 't5',
+                  ram: [
+                    { name: 'k', type: 'int', addr: '0x200', val: String(k), changed: true },
+                    { name: 'count', type: 'int', addr: '0x204', val: String(count), changed: false },
+                    { name: 'เงื่อนไข', type: 'trace', addr: 'cond', val: '(กลับไปเช็ค)', changed: false }
+                  ],
+                  console: outLines.join('\n'),
+                  explain: 'ลดค่า k ลง 1 เหลือ k = ' + k + ' แล้ววนกลับขึ้นไปตรวจเงื่อนไข while'
+                });
+              }
+
+              outLines.push('Total rounds = ' + count + ' (end k=' + k + ')');
+              steps.push({
+                badge: 'เงื่อนไข ' + k + ' ' + op + ' 1 เป็น FALSE → จบลูป',
+                line: 9,
+                flowId: 't6',
+                ram: [
+                  { name: 'k (หลังหลุดลูป)', type: 'int', addr: '0x200', val: String(k), changed: false },
+                  { name: 'count (จำนวนรอบ)', type: 'int', addr: '0x204', val: String(count), changed: true },
+                  { name: 'เงื่อนไขสุดท้าย', type: 'trace', addr: 'cond', val: k + ' ' + op + ' 1 → FALSE', changed: true }
+                ],
+                console: outLines.join('\n'),
+                explain: useGe
+                  ? 'ด้วยเงื่อนไข k >= 1 ทำให้ทำงานครบ ' + startK + ' รอบพอดี และหลุดลูปเมื่อ k = 0 (อย่าลืมลบ [DEBUG] ก่อนส่งงานจริง!)'
+                  : 'เห็นจุด Off-by-one ทันทีจาก [DEBUG]! เพราะใช้ k > 1 พอลดจน k = 1 จึงหยุดก่อนทำงานรอบสุดท้าย (ทำไปแค่ ' + count + ' รอบ)'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('w09-quiz', [
+        {
+          q: 'หากคอมไพล์โค้ดผ่านปกติ แต่เมื่อรันโปรแกรมและป้อนตัวเลขทางแป้นพิมพ์แล้วโปรแกรมหยุดทำงานพร้อมแจ้ง Segmentation fault สาเหตุในข้อใดเป็นไปได้มากที่สุด?',
+          options: [
+            'ก. ลืมใส่เครื่องหมาย ; ปิดท้ายคำสั่ง printf',
+            'ข. ลืมใส่เครื่องหมาย & หน้าชื่อตัวแปร int ในคำสั่ง scanf("%d", x);',
+            'ค. สะกดคำสั่ง return เป็น retrun',
+            'ง. ลืมใส่ #include <stdio.h> บรรทัดแรก'
+          ],
+          answer: 1,
+          explain: 'การลืมใส่ & หน้าตัวแปรใน scanf ทำให้โปรแกรมพยายามเขียนข้อมูลลงในตำแหน่งหน่วยความจำที่ไม่ถูกต้องขณะรัน จึงเกิด Runtime Error (Segmentation fault)'
+        },
+        {
+          q: 'พิจารณาโค้ด: int i = 1, s = 0; while (i <= 3) { s = s + 2; i++; } เมื่อหลุดออกจากลูป ค่าสุดท้ายของ i และ s ในตาราง Trace Table มีค่าเท่าใดตามลำดับ?',
+          options: [
+            'ก. i = 3 และ s = 6',
+            'ข. i = 4 และ s = 6',
+            'ค. i = 3 และ s = 3',
+            'ง. i = 4 และ s = 8'
+          ],
+          answer: 1,
+          explain: 'ลูปทำงานตอน i = 1, 2, 3 รวม 3 รอบ โดยบวกเพิ่มรอบละ 2 จึงได้ s = 6 และในท้ายรอบที่ 3 ตัวแปร i++ ขยับเป็น 4 ก่อนเช็ค 4 <= 3 (False) จึงหลุดลูปด้วยค่า i = 4, s = 6'
+        },
+        {
+          q: 'หลังจากใช้เทคนิค Print Debugging แทรก printf("[DEBUG] x=%d\\n", x); จนหาจุดผิดเจอและแก้ไขโค้ดเสร็จแล้ว ข้อใดคือสิ่งที่ต้องทำก่อนกด Submit บน OnlineGDB เสมอ?',
+          options: [
+            'ก. กดส่งได้ทันที เพราะระบบตรวจอัตโนมัติจะข้ามบรรทัดที่มีคำว่า [DEBUG] เอง',
+            'ข. เปลี่ยนคำว่า [DEBUG] เป็นภาษาไทยแล้วกดส่ง',
+            'ค. ลบหรือใส่คอมเมนต์ // ปิดบรรทัด printf ที่ใช้ Debug ออกทั้งหมด เพื่อไม่ให้ Output เกินจากที่โจทย์กำหนด',
+            'ง. เปลี่ยน return 0; เป็น return 1;'
+          ],
+          answer: 2,
+          explain: 'ระบบตรวจอัตโนมัติบน OnlineGDB ตรวจเทียบข้อความ Output ทุกตัวอักษร หากลืมลบบรรทัด [DEBUG] ออก จะถือว่าแสดงผลไม่ตรงโจทย์และไม่ผ่าน Testcase'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

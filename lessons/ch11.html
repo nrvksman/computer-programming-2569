@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 11 โครงสร้างข้อมูลและไฟล์ (Struct &amp; File I/O) + สรุปปลายภาค — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี &amp; สรุปปลายภาค</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 11</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="../index.html" class="btn btn-sm btn-black">🏠 Course Hub</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 15–16 · 8–19 ก.พ. 2570</span>
+        <span class="pill-badge">CLO 5, 7</span>
+        <span class="pill-badge sage">ใบงานที่ 11 + Lab 11-1..11-2 + Final Review</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 11 โครงสร้างข้อมูลและไฟล์ (Struct &amp; File I/O) + สรุปปลายภาค</h1>
+      <p class="lesson-lead">
+        รวมข้อมูลต่างชนิดเป็นระเบียนเดียวด้วย <code>struct</code> จัดเก็บและอ่านข้อมูลถาวรจากไฟล์ข้อความด้วย <code>FILE *</code>, <code>fopen</code>, <code>fscanf</code>, <code>fprintf</code> และ <code>EOF</code> พร้อมตารางทบทวนเข้มข้นสำหรับสอบปลายภาคและสอบ กว. ครั้งที่ 2 (สัปดาห์ที่ 16)
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย &amp; สรุปปลายภาค 5 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลองอ่านไฟล์ EOF &amp; Struct ลงไฟล์</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำใบงาน 11 &amp; Lab 11-1..11-2</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎีฉบับสมบูรณ์ &amp; Final Review</span>
+        <h2>โครงสร้างข้อมูล <code>struct</code>, แฟ้มข้อมูล File I/O และสรุปสอบปลายภาค</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 11.1 Struct -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">11.1</span> ข้อมูลชนิดโครงสร้าง (<code>struct</code>)</h3>
+          <p>
+            ต่างจากอาเรย์ที่เก็บข้อมูลชนิดเดียวกันทั้งหมด <strong><code>struct</code> (Structure)</strong> ช่วยให้เรามัดรวมข้อมูล<strong>ต่างชนิดกัน</strong>ที่มีความเกี่ยวข้องกันเป็นหนึ่งระเบียน (Record) เช่น ข้อมูลพนักงาน 1 คนมีทั้งรหัส (<code>int</code>), ชื่อ (<code>char[]</code>) และเงินเดือน (<code>float</code>)
+          </p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="cmt">// 1) นิยามแม่พิมพ์ struct (ห้ามลืม ; หลังปีกกาปิด!)</span>
+<span class="kw">struct</span> Employee {
+    <span class="kw">int</span> id;
+    <span class="kw">char</span> name[<span class="num">40</span>];
+    <span class="kw">float</span> salary;
+};
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="cmt">// 2) ประกาศตัวแปรเดี่ยว และอาเรย์ของ struct</span>
+    <span class="kw">struct</span> Employee emp = {<span class="num">101</span>, <span class="str">"Somchai"</span>, <span class="num">24500.50f</span>};
+    <span class="kw">struct</span> Employee team[<span class="num">3</span>];
+
+    <span class="cmt">// 3) เข้าถึงสมาชิกแต่ละตัวด้วยเครื่องหมายจุด (Dot Operator '.')</span>
+    emp.salary += <span class="num">1500.0f</span>;
+    team[<span class="num">0</span>].id = <span class="num">201</span>;
+    printf(<span class="str">"ID:%d Name:%s Salary:%.2f\n"</span>, emp.id, emp.name, emp.salary);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="callout">
+            <strong>📌 จุดที่ต้องจำ:</strong> เวลาใช้ <code>scanf</code> รับค่าเข้าสมาชิกของ <code>struct</code> ให้ดูชนิดของสมาชิกตัวนั้น เช่น <code>scanf("%d", &amp;emp.id);</code> (มี <code>&amp;</code>) แต่ <code>scanf("%s", emp.name);</code> (ไม่ต้องมี <code>&amp;</code> เพราะ <code>name</code> เป็นอาเรย์ <code>char</code>)
+          </div>
+        </article>
+
+        <!-- 11.2 Text File I/O Basics -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">11.2</span> พื้นฐานแฟ้มข้อมูลข้อความ (Text File I/O)</h3>
+          <p>
+            ข้อมูลในตัวแปรบน RAM จะหายไปทันทีเมื่อปิดโปรแกรม การอ่าน/บันทึกข้อมูลถาวรลงไฟล์บนดิสก์ในภาษา C จะทำงานผ่านตัวชี้ไฟล์ <strong><code>FILE *fp;</code></strong> จาก <code>&lt;stdio.h&gt;</code> ตามลำดับ <strong>เปิดไฟล์ → ตรวจสอบ → อ่าน/เขียน → ปิดไฟล์</strong>:
+          </p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>โหมด <code>fopen</code></th><th>ความหมาย</th><th>กรณีไม่พบไฟล์เดิม</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong><code>"r"</code> (Read)</strong></td><td>เปิดเพื่อ<strong>อ่านข้อมูล</strong>อย่างเดียว</td><td>คืนค่า <strong><code>NULL</code></strong> (เปิดไม่สำเร็จ!)</td></tr>
+                <tr><td><strong><code>"w"</code> (Write)</strong></td><td>เปิดเพื่อ<strong>เขียนใหม่ทับของเดิมทั้งหมด</strong></td><td>สร้างไฟล์ใหม่ให้อัตโนมัติ</td></tr>
+                <tr><td><strong><code>"a"</code> (Append)</strong></td><td>เปิดเพื่อ<strong>เขียนต่อท้าย</strong>ข้อมูลเดิม</td><td>สร้างไฟล์ใหม่ให้อัตโนมัติ</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre class="code-block">FILE *fp = fopen(<span class="str">"data.txt"</span>, <span class="str">"r"</span>);
+<span class="kw">if</span> (fp == NULL) {
+    printf(<span class="str">"Error: Cannot open file!\n"</span>);
+    <span class="kw">return</span> <span class="num">1</span>; <span class="cmt">// หยุดทันที ห้ามนำ fp ที่เป็น NULL ไปอ่าน/เขียนต่อ!</span>
+}
+<span class="cmt">// ... อ่านหรือเขียนไฟล์ที่นี่ ...</span>
+fclose(fp);   <span class="cmt">// สำคัญมาก! คืนทรัพยากรและ Flush ข้อมูลลงดิสก์</span></pre>
+        </article>
+
+        <!-- 11.3 fscanf, fprintf, and EOF -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">11.3</span> การอ่าน/เขียนไฟล์ด้วย <code>fscanf</code>, <code>fprintf</code> และ <code>EOF</code></h3>
+          <p>
+            คำสั่ง <code>fscanf</code> และ <code>fprintf</code> ทำงานเหมือน <code>scanf</code> และ <code>printf</code> ทุกประการ เพียงแค่<strong>เพิ่มตัวชี้ไฟล์ <code>fp</code> เป็นอาร์กิวเมนต์ตัวแรกสุด!</strong>
+          </p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>งานที่ทำ</th><th>แป้นพิมพ์ / หน้าจอ</th><th>แฟ้มข้อมูล (<code>FILE *fp</code>)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>รับ/อ่านค่า</strong></td><td><code>scanf("%d", &amp;val);</code></td><td><code>fscanf(fp, "%d", &amp;val);</code></td></tr>
+                <tr><td><strong>พิมพ์/เขียนค่า</strong></td><td><code>printf("Sum = %d\n", s);</code></td><td><code>fprintf(fp, "Sum = %d\n", s);</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre class="code-block"><span class="cmt">// รูปแบบมาตรฐาน: วนอ่านตัวเลขทุกบรรทัด/ทุกจำนวนจนจบไฟล์ (EOF)</span>
+<span class="kw">int</span> val;
+<span class="kw">while</span> (fscanf(fp, <span class="str">"%d"</span>, &amp;val) != EOF) {
+    <span class="cmt">// หรือใช้ while (fscanf(fp, "%d", &amp;val) == 1) ก็ปลอดภัยยิ่งขึ้น!</span>
+    printf(<span class="str">"อ่านได้ค่า: %d\n"</span>, val);
+}</pre>
+          <div class="callout sage">
+            <strong>เข้าใจค่าคืนกลับของ <code>fscanf</code>:</strong> ทุกครั้งที่ <code>fscanf</code> อ่านค่าสำเร็จ มันจะคืนค่า "จำนวนตัวแปรที่อ่านได้" (เช่น อ่าน 1 ตัวคืนค่า <code>1</code>) และเลื่อนตำแหน่งอ่านไปตัวถัดไปอัตโนมัติ จนเมื่อหมดไฟล์แล้วจะคืนค่าคงที่ <strong><code>EOF</code> (End Of File, ปกติคือ <code>-1</code>)</strong> ทำให้ลูปหยุดพอดี!
+          </div>
+        </article>
+
+        <!-- 11.4 Struct + File I/O -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">11.4</span> การใช้ <code>struct</code> ร่วมกับ File I/O</h3>
+          <p>
+            ในการพัฒนาระบบจริง (รวมถึงใบงานที่ 11 และข้อสอบอัตนัยปลายภาค) เรานิยมอ่านข้อมูลแต่ละบรรทัดจากไฟล์เข้ามาเก็บในตัวแปร <code>struct</code> หรือนำอาเรย์ของ <code>struct</code> เขียนสรุปลงไฟล์รายงาน:
+          </p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">struct</span> Product {
+    <span class="kw">char</span> code[<span class="num">16</span>];
+    <span class="kw">int</span> qty;
+    <span class="kw">float</span> price;
+};
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    FILE *in = fopen(<span class="str">"stock.txt"</span>, <span class="str">"r"</span>);
+    FILE *out = fopen(<span class="str">"report.txt"</span>, <span class="str">"w"</span>);
+    <span class="kw">if</span> (in == NULL || out == NULL) <span class="kw">return</span> <span class="num">1</span>;
+
+    <span class="kw">struct</span> Product p;
+    <span class="cmt">// อ่านทีละระเบียน (3 คอลัมน์ต่อบรรทัด) จนจบไฟล์</span>
+    <span class="kw">while</span> (fscanf(in, <span class="str">"%15s %d %f"</span>, p.code, &amp;p.qty, &amp;p.price) == <span class="num">3</span>) {
+        <span class="kw">float</span> total = p.qty * p.price;
+        fprintf(out, <span class="str">"%s -&gt; %.2f Baht\n"</span>, p.code, total);
+    }
+
+    fclose(in);
+    fclose(out);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+        </article>
+
+        <!-- 11.5 Week 16 Final Exam & COE Review -->
+        <article class="neo-card yellow" style="grid-column: 1 / -1;">
+          <h3><span class="tag-chip dark">11.5 ⭐ FINAL REVIEW</span> สรุปทบทวนภาพรวมปลายภาค &amp; สอบ กว. ครั้งที่ 2 (บทที่ 6–11)</h3>
+          <p>
+            ใน<strong>สัปดาห์ที่ 16</strong> นักศึกษาจะสอบวัดผลปลายภาคและข้อสอบมาตรฐานวิศวกรรม (กว. ครั้งที่ 2) ตารางด้านล่างรวบรวม <strong>6 จุดหักคะแนนยอดฮิต</strong> ที่ต้องเช็กให้แม่นก่อนเข้าห้องสอบ:
+          </p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr>
+                  <th>บทเรียน</th>
+                  <th>หัวข้อที่ออกสอบบ่อย</th>
+                  <th>จุดผิดพลาดยอดฮิต (ห้ามเผลอเด็ดขาด!)</th>
+                  <th>หลักการที่ถูกต้อง</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>บทที่ 6–7<br />Loops</strong></td>
+                  <td>ไล่รอบ <code>while</code>, <code>do-while</code>, <code>for</code> &amp; Nested Loop</td>
+                  <td>ลืมว่า <code>do-while</code> ทำรอบแรกเสมอแม้เงื่อนไขเป็นเท็จ / เผลอเติม <code>;</code> ท้ายหัวลูป <code>for (...);</code></td>
+                  <td>เขียนตาราง Trace ค่าตัวแปรทุกรอบ นับจำนวนรอบจากค่าเริ่มต้น เงื่อนไข และสเต็ปการเพิ่ม/ลดค่า</td>
+                </tr>
+                <tr>
+                  <td><strong>บทที่ 8<br />Functions</strong></td>
+                  <td><code>return</code> &amp; การส่งค่า Pass-by-Value</td>
+                  <td>คิดว่าการแก้ค่าพารามิเตอร์ตัวแปรธรรมดาในฟังก์ชันจะทำให้ตัวแปรใน <code>main()</code> เปลี่ยนตาม</td>
+                  <td>Pass-by-Value ส่งไปแค่<strong>สำเนาค่า</strong> ตัวแปรใน <code>main</code> ไม่เปลี่ยน (ยกเว้นส่งเป็น Pointer / ชื่อ Array)</td>
+                </tr>
+                <tr>
+                  <td><strong>บทที่ 9<br />Arrays</strong></td>
+                  <td>อาเรย์ 1D/2D &amp; ลูปย้อนกลับ</td>
+                  <td>ประกาศ <code>int a[10];</code> แล้วเขียนลูป <code>i &lt;= 10</code> เผลอเข้าถึง <code>a[10]</code> (Out-of-Bounds)</td>
+                  <td>ขนาด <code>N</code> ช่อง ใช้ดัชนีได้แค่ <strong><code>0</code> ถึง <code>N - 1</code></strong> เท่านั้น ลูปย้อนกลับเริ่มที่ <code>N - 1</code> ลงมา <code>&gt;= 0</code></td>
+                </tr>
+                <tr>
+                  <td><strong>บทที่ 10<br />Strings</strong></td>
+                  <td><code>'\0'</code>, รับข้อความเว้นวรรค, <code>strcmp</code></td>
+                  <td>จองขนาดลืมเผื่อช่อง <code>'\0'</code> / ใช้ <code>scanf("%s")</code> รับประโยคที่มีช่องว่าง / เทียบสตริงด้วย <code>s1 == s2</code></td>
+                  <td>เผื่อขนาด <code>+1</code> ให้ <code>'\0'</code> เสมอ, อ่านทั้งบรรทัดด้วย <code>fgets</code>, และเปรียบเทียบข้อความด้วย <strong><code>strcmp(s1, s2) == 0</code></strong></td>
+                </tr>
+                <tr>
+                  <td><strong>บทที่ 10<br />Pointers</strong></td>
+                  <td>ไล่ผังหน่วยความจำ <code>&amp;</code> และ <code>*</code></td>
+                  <td>สับสนระหว่าง <code>p</code> (เก็บเลขที่อยู่ Address) กับ <code>*p</code> (ค่าข้อมูลในกล่องปลายทาง)</td>
+                  <td><code>p = &amp;x;</code> คือผูกที่อยู่ ส่วน <code>*p = 50;</code> คือวิ่งตามลูกศรไปเปลี่ยนค่าของ <code>x</code> เป็น <code>50</code></td>
+                </tr>
+                <tr>
+                  <td><strong>บทที่ 11<br />Struct &amp; File</strong></td>
+                  <td>เข้าถึงสมาชิก <code>.</code> &amp; ลูปอ่านไฟล์ <code>EOF</code></td>
+                  <td>ลืม <code>;</code> ท้ายนิยาม <code>struct</code> / ใช้ <code>scanf</code> แทน <code>fscanf(fp, ...)</code> / ลืม <code>fclose(fp)</code></td>
+                  <td>ใช้ <code>ตัวแปร.สมาชิก</code>, วนอ่านไฟล์ด้วย <code>while (fscanf(fp, "%d", &amp;x) != EOF)</code> และปิดไฟล์ด้วย <code>fclose(fp);</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>กระดานจำลองการอ่านไฟล์ทีละบรรทัดจนเจอ <code>EOF</code> &amp; <code>struct</code> ลงไฟล์</h2>
+        <p class="section-sub">ดูการทำงานของตัวชี้ไฟล์ <code>FILE *fp</code> ขณะเลื่อนอ่านไฟล์จำลอง <code>orders.txt</code> ทีละบรรทัด และการมัดข้อมูลใส่ <code>struct Student</code> เพื่อเขียนลงไฟล์ (โจทย์คู่ขนาน Spoiler-Free)</p>
+      </div>
+
+      <div id="ch11-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ (Spoiler-Free)</span>
+        <h2>แนวทางทำใบงานที่ 11 และ <code>Lab 11-1</code> ถึง <code>Lab 11-2</code></h2>
+        <p class="section-sub">ทำความเข้าใจโครงสร้างโค้ดที่ถูกล็อก (<code>readonly</code>) ใน OnlineGDB เพื่อให้เติมเฉพาะส่วนที่โจทย์ต้องการได้อย่างแม่นยำ</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <!-- Worksheet 11 -->
+        <article class="lab-card" style="grid-column: 1 / -1;">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 11 โครงสร้างข้อมูล (<code>struct</code>) และการจัดการแฟ้มข้อมูล</h3>
+            <span class="tag-chip yellow">กระดาษ / ใบงาน</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>ขอบเขตเนื้อหา:</strong> ฝึกประกาศโครงสร้าง <code>struct</code> ตามโจทย์กำหนด อ้างอิงสมาชิกของตัวแปรเดี่ยวและอาเรย์ของ <code>struct</code> อธิบายความแตกต่างของโหมดเปิดไฟล์ <code>"r"</code>, <code>"w"</code>, <code>"a"</code> และไล่ผลลัพธ์ของโปรแกรมที่อ่าน/เขียนไฟล์ข้อความ</p>
+            <div class="edge-box">
+              <strong>📌 จุดตรวจทานก่อนส่งใบงานและก่อนเข้าสอบข้อเขียน:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• หลังปีกกาปิดของการนิยาม <code>struct Name { ... };</code> <strong>ต้องมีเครื่องหมายอัฒภาค (<code>;</code>) ปิดท้ายเสมอ!</strong> (จุดนี้โดนหักคะแนนในข้อสอบเขียนโค้ดด้วยมือบ่อยที่สุด)</li>
+                <li>• หากเปิดไฟล์โหมด <code>"w"</code> กับไฟล์ที่มีข้อมูลอยู่แล้ว ข้อมูลเก่าในไฟล์นั้นจะ<strong>ถูกลบทิ้งทันที</strong> ถ้าต้องการเก็บของเก่าไว้แล้วเขียนต่อท้ายต้องใช้โหมด <code>"a"</code></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 11-1 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 11-1 อ่านตัวเลข 3 จำนวนจากไฟล์ <code>salary.txt</code></h3>
+            <span class="tag-chip sage">Readonly Template</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> ฝึกใช้คำสั่งอ่านข้อมูลจากตัวชี้ไฟล์ <code>fp</code> ที่เปิดไฟล์ข้อความ <code>salary.txt</code> ไว้ให้แล้ว เพื่อดึงค่าตัวเลขจำนวนเต็ม 3 จำนวนมาเก็บลงในตัวแปรที่โจทย์เตรียมไว้</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>โครงสร้าง Template ใน OnlineGDB</strong>ระบบล็อกบรรทัด readonly ไว้แล้ว ได้แก่:
+- การประกาศตัวแปร int n1, n2, n3;
+- คำสั่ง FILE *fp = fopen("salary.txt","r");
+- คำสั่ง printf แสดงผลลัพธ์ตอนท้าย</div>
+              <div class="io-box"><strong>สิ่งที่นักศึกษาต้องเติมให้ครบ</strong>1. (แนะนำ) เช็คไฟล์เบื้องต้นหรืออ่านค่า
+   จาก fp เข้าสู่ตัวแปร n1, n2, n3
+   ด้วยฟังก์ชันอ่านไฟล์ของ &lt;stdio.h&gt;
+2. สั่งปิดไฟล์คืนทรัพยากรเมื่ออ่านเสร็จ!</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases &amp; ข้อควรระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ห้ามใช้ <code>scanf(...)</code> ธรรมดา!</strong> เพราะข้อมูลอยู่ในไฟล์ <code>salary.txt</code> ที่ชี้โดย <code>fp</code> ไม่ได้มาจากช่อง Standard Input (คีย์บอร์ด)</li>
+                <li>• อย่าลืมใส่เครื่องหมาย <strong><code>&amp;</code></strong> หน้าตัวแปรจำนวนเต็มทั้ง 3 ตัวตอนอ่านค่า และอย่าพิมพ์ <code>printf</code> เกินนอกเหนือจากบรรทัดที่ Template เตรียมไว้ให้</li>
+                <li>• ปิดท้ายส่วนที่เติมด้วยการปิดตัวชี้ไฟล์ <code>fp</code> ให้เรียบร้อยก่อนถึงคำสั่งแสดงผล/จบโปรแกรม</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 11-2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 11-2 คำนวณรายรับรวมจากไฟล์ <code>income.txt</code></h3>
+            <span class="tag-chip yellow">EOF Loop + Sum</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> ไฟล์ <code>income.txt</code> เก็บตัวเลขรายรับหลายรายการโดยไม่ระบุจำนวนบรรทัดล่วงหน้า (แต่ละ Testcase อาจมีจำนวนบรรทัดไม่เท่ากัน!) จึงต้องออกแบบลูปอ่านค่าทีละจำนวนจนกว่าจะจบไฟล์ (<code>EOF</code>)</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>โครงสร้าง Template ใน OnlineGDB</strong>ระบบล็อกบรรทัด readonly ไว้แล้ว ได้แก่:
+- int income; และ int sum = 0;
+- FILE *fp = fopen("income.txt","r");
+- printf("Total income = %d\n", sum);</div>
+              <div class="io-box"><strong>แนวคิดอัลกอริทึมที่ต้องเติม</strong>1. สร้างลูปวนอ่านค่าจำนวนเต็มจาก fp
+   เก็บลงตัวแปร income ทีละตัว
+   ตราบใดที่ยังอ่านสำเร็จ / ยังไม่เจอ EOF
+2. ในแต่ละรอบ นำค่า income บวกสะสมเข้า sum
+3. เมื่อหลุดลูป (เจอ EOF) ให้สั่งปิดไฟล์ fp</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases &amp; ข้อควรระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ห้ามวนลูปแบบฟิกซ์จำนวนรอบตายตัว</strong> (เช่น <code>for</code> 3 หรือ 5 รอบ) เพราะ Testcase ลับอาจมีข้อมูล 1 บรรทัด, 10 บรรทัด หรือไฟล์ว่าง (ซึ่ง <code>sum</code> จะตอบ <code>0</code> อัตโนมัติถ้าตรวจเงื่อนไข <code>fscanf</code> ที่หัวลูป <code>while</code>!)</li>
+                <li>• ระวัง<strong>ห้ามใช้ <code>while (!feof(fp))</code></strong> ร่วมกับการบวกค่าโดยไม่เช็คผลลัพธ์ของ <code>fscanf</code> เพราะจะทำให้ตัวเลขบรรทัดสุดท้ายถูกบวกซ้ำ 2 รอบ! ให้เช็คค่าคืนกลับของ <code>fscanf(...) != EOF</code> (หรือ <code>== 1</code>) ที่หัวลูป <code>while</code> โดยตรง</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>เช็กความพร้อมเรื่อง <code>struct</code> และ File I/O ก่อนส่งแล็บสุดท้าย &amp; สอบปลายภาค</h2>
+      </div>
+
+      <div id="ch11-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch10.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 10 ข้อความและตัวชี้ (Strings &amp; Pointers)</a>
+      <a href="../index.html" class="btn btn-push-lg">🏠 กลับสู่หน้าหลัก Course Hub (ครบทั้ง 11 บทเรียน) →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 11 โครงสร้างข้อมูลและไฟล์ + สรุปปลายภาค</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      function parseOrderLines(raw) {
+        var parts = String(raw || '').replace(/^\s+|\s+$/g, '').split(/[\s,]+/);
+        var list = [];
+        for (var i = 0; i < parts.length && list.length < 4; i++) {
+          var v = parseInt(parts[i], 10);
+          if (!isNaN(v)) {
+            if (v > 99999) v = 99999;
+            if (v < -99999) v = -99999;
+            list.push(v);
+          }
+        }
+        var def = [120, 350, 80, 250];
+        while (list.length < 4) {
+          list.push(def[list.length]);
+        }
+        return list;
+      }
+
+      window.initSimulator('ch11-sim', {
+        scenarios: [
+          {
+            id: 'file_eof_orders',
+            label: '1) อ่านไฟล์ orders.txt ทีละบรรทัดด้วย fscanf จนเจอ EOF',
+            windowTitle: 'sim://ch11-file-fscanf-eof-orders.c',
+            inputs: [
+              { key: 'orders', label: 'ข้อมูลใน orders.txt (4 บรรทัด):', type: 'text', value: '120 350 80 250', wide: true }
+            ],
+            build: function (inp) {
+              var lines = parseOrderLines(inp.orders);
+
+              var code = [
+                '#include <stdio.h>',
+                '// โจทย์คู่ขนาน: เปิดไฟล์ orders.txt อ่านยอดสั่งซื้อทีละบรรทัดจนเจอ EOF',
+                'int main(void) {',
+                '    int amount, grand = 0, count = 0;',
+                '    FILE *fp = fopen("orders.txt", "r");',
+                '    if (fp == NULL) return 1;',
+                '    while (fscanf(fp, "%d", &amount) != EOF) {',
+                '        grand += amount;',
+                '        count++;',
+                '    }',
+                '    fclose(fp);',
+                '    printf("Orders=%d, Grand=%d\\n", count, grand);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'f1', shape: 'oval', text: 'START' },
+                { id: 'f2', shape: 'proc', text: 'fopen("orders.txt", "r") & เช็ค NULL' },
+                { id: 'f3', shape: 'cond', text: 'fscanf(fp, "%d", &amount) != EOF ?', arrowLabel: 'อ่านได้ 1 ค่า' },
+                { id: 'f4', shape: 'proc', text: 'grand += amount ; count++' },
+                { id: 'f5', shape: 'proc', text: 'เจอ EOF! สั่ง fclose(fp)' },
+                { id: 'f6', shape: 'io', text: 'แสดงจำนวนรายการและยอดรวม' },
+                { id: 'f7', shape: 'oval', text: 'END' }
+              ];
+
+              function formatVirtualFile(cursorIdx) {
+                var rows = [];
+                for (var idx = 0; idx < lines.length; idx++) {
+                  var mark = idx === cursorIdx ? '▶ ' : '  ';
+                  rows.push(mark + 'บรรทัด ' + (idx + 1) + ': ' + lines[idx]);
+                }
+                rows.push((cursorIdx === lines.length ? '▶ ' : '  ') + '[EOF จุดสิ้นสุดไฟล์]');
+                return rows.join('\n');
+              }
+
+              var steps = [];
+              var grand = 0;
+              var count = 0;
+
+              steps.push({
+                badge: 'เปิดไฟล์ orders.txt โหมด "r"',
+                line: 5,
+                flowId: 'f2',
+                ram: [
+                  { name: 'fp', type: 'FILE *', addr: '0x700', val: 'ชี้บรรทัดที่ 1', changed: true },
+                  { name: 'amount', type: 'int', addr: '0x708', val: '?', changed: false },
+                  { name: 'grand', type: 'int', addr: '0x70C', val: '0', changed: true },
+                  { name: 'count', type: 'int', addr: '0x710', val: '0', changed: true }
+                ],
+                console: '[เนื้อหาในไฟล์ orders.txt]\n' + formatVirtualFile(0),
+                explain: 'เปิดไฟล์ orders.txt ในโหมดอ่าน ("r") สำเร็จ (fp != NULL) ตัวชี้ตำแหน่งในไฟล์เริ่มต้นที่บรรทัดที่ 1'
+              });
+
+              for (var i = 0; i < lines.length; i++) {
+                var val = lines[i];
+                grand += val;
+                count++;
+
+                steps.push({
+                  badge: 'อ่านบรรทัดที่ ' + (i + 1) + ' ได้ amount = ' + val,
+                  line: 8,
+                  flowId: 'f4',
+                  ram: [
+                    { name: 'fp (เลื่อนต่อ)', type: 'FILE *', addr: '0x700', val: i + 1 < lines.length ? 'รอที่บรรทัด ' + (i + 2) : 'รอที่ EOF', changed: true },
+                    { name: 'amount', type: 'int', addr: '0x708', val: String(val), changed: true },
+                    { name: 'grand', type: 'int', addr: '0x70C', val: String(grand), changed: true },
+                    { name: 'count', type: 'int', addr: '0x710', val: String(count), changed: true }
+                  ],
+                  console: '[เนื้อหาในไฟล์ orders.txt]\n' + formatVirtualFile(i),
+                  explain: 'fscanf อ่านตัวเลข ' + val + ' เข้าตัวแปร amount (คืนค่า 1 != EOF) นำไปบวกสะสม grand = ' + grand + ' และเพิ่ม count = ' + count
+                });
+              }
+
+              steps.push({
+                badge: 'fscanf ชน EOF (-1) → ออกจากลูป & fclose(fp)',
+                line: 11,
+                flowId: 'f5',
+                ram: [
+                  { name: 'fscanf(...)', type: 'return', addr: 'EOF', val: 'EOF (-1)', changed: true },
+                  { name: 'fp', type: 'FILE *', addr: '0x700', val: 'CLOSED', changed: true },
+                  { name: 'grand', type: 'int', addr: '0x70C', val: String(grand), changed: false },
+                  { name: 'count', type: 'int', addr: '0x710', val: String(count), changed: false }
+                ],
+                console: '[เนื้อหาในไฟล์ orders.txt]\n' + formatVirtualFile(lines.length),
+                explain: 'เมื่อไม่มีตัวเลขให้อ่านแล้ว fscanf จะคืนค่า EOF (-1) ทำให้เงื่อนไข != EOF เป็นเท็จ หลุดจากลูป while แล้วเรียก fclose(fp) เพื่อปิดไฟล์ทันที'
+              });
+
+              steps.push({
+                badge: 'แสดงผลลัพธ์ออกทางหน้าจอ',
+                line: 12,
+                flowId: 'f6',
+                ram: [
+                  { name: 'grand (ยอดรวม)', type: 'int', addr: '0x70C', val: String(grand), changed: true },
+                  { name: 'count (จำนวน)', type: 'int', addr: '0x710', val: String(count), changed: false }
+                ],
+                console: 'Orders=' + count + ', Grand=' + grand,
+                explain: 'แสดงจำนวนรายการที่อ่านได้ทั้งหมด ' + count + ' รายการ และยอดรวมสะสม ' + grand + ' ออกทางหน้าจอมาตรฐาน'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'struct_fprintf',
+            label: '2) เก็บระเบียน struct Student ใน RAM แล้วเขียนลงไฟล์ด้วย fprintf',
+            windowTitle: 'sim://ch11-struct-student-fprintf.c',
+            inputs: [
+              { key: 'sid', label: 'รหัส (id):', type: 'number', value: 6901, min: 1, max: 99999 },
+              { key: 'sname', label: 'ชื่อ (name):', type: 'text', value: 'Nida' },
+              { key: 'sgpa', label: 'เกรด (gpa):', type: 'text', value: '3.75' }
+            ],
+            build: function (inp) {
+              var sid = parseInt(inp.sid, 10);
+              if (isNaN(sid)) sid = 6901;
+              var sname = String(inp.sname || 'Nida').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12) || 'Nida';
+              var sgpa = parseFloat(inp.sgpa);
+              if (isNaN(sgpa) || sgpa < 0 || sgpa > 4) sgpa = 3.75;
+
+              var code = [
+                '#include <stdio.h>',
+                'struct Student {',
+                '    int id;',
+                '    char name[20];',
+                '    float gpa;',
+                '};',
+                'int main(void) {',
+                '    struct Student st = {' + sid + ', "' + sname + '", ' + sgpa.toFixed(2) + 'f};',
+                '    FILE *fp = fopen("student_out.txt", "w");',
+                '    if (fp == NULL) return 1;',
+                '    fprintf(fp, "%d,%s,%.2f\\n", st.id, st.name, st.gpa);',
+                '    fclose(fp);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'r1', shape: 'oval', text: 'START' },
+                { id: 'r2', shape: 'proc', text: 'จอง struct Student st ใน RAM (3 สมาชิก)' },
+                { id: 'r3', shape: 'proc', text: 'fopen("student_out.txt", "w")' },
+                { id: 'r4', shape: 'io', text: 'fprintf เขียน st.id, st.name, st.gpa ลงไฟล์' },
+                { id: 'r5', shape: 'proc', text: 'fclose(fp) บันทึกข้อมูลลงดิสก์สมบูรณ์' },
+                { id: 'r6', shape: 'oval', text: 'END' }
+              ];
+
+              var fileLine = sid + ',' + sname + ',' + sgpa.toFixed(2);
+
+              var steps = [
+                {
+                  badge: 'ขั้นที่ 1: จองตัวแปร struct Student st ใน RAM',
+                  line: 8,
+                  flowId: 'r2',
+                  ram: [
+                    { name: 'st.id', type: 'int', addr: '0x800', val: String(sid), changed: true },
+                    { name: 'st.name', type: 'char[20]', addr: '0x804', val: '"' + sname + '"', changed: true },
+                    { name: 'st.gpa', type: 'float', addr: '0x818', val: sgpa.toFixed(2), changed: true }
+                  ],
+                  console: '(ยังไม่ได้สร้างไฟล์ student_out.txt)',
+                  explain: 'ข้อมูลต่างชนิดกัน 3 ฟิลด์ถูกรวมอยู่ในตัวแปรก้อนเดียวชื่อ st เข้าถึงแต่ละฟิลด์ด้วยเครื่องหมายจุด (.) ได้แก่ st.id, st.name, st.gpa'
+                },
+                {
+                  badge: 'ขั้นที่ 2: เปิดไฟล์ student_out.txt โหมด "w"',
+                  line: 9,
+                  flowId: 'r3',
+                  ram: [
+                    { name: 'st.id', type: 'int', addr: '0x800', val: String(sid), changed: false },
+                    { name: 'st.name', type: 'char[20]', addr: '0x804', val: '"' + sname + '"', changed: false },
+                    { name: 'st.gpa', type: 'float', addr: '0x818', val: sgpa.toFixed(2), changed: false },
+                    { name: 'fp', type: 'FILE *', addr: '0x820', val: 'student_out.txt ("w")', changed: true }
+                  ],
+                  console: '[ไฟล์ student_out.txt บนดิสก์]\n(ไฟล์ว่างพร้อมเขียนใหม่)',
+                  explain: 'โหมด "w" จะสร้างไฟล์ใหม่ (หรือล้างข้อมูลเก่าทิ้งหากมีไฟล์อยู่แล้ว) และคืนตัวชี้ไฟล์ fp กลับมา'
+                },
+                {
+                  badge: 'ขั้นที่ 3: เขียนค่าจาก struct ลงไฟล์ด้วย fprintf',
+                  line: 11,
+                  flowId: 'r4',
+                  ram: [
+                    { name: 'st.id', type: 'อ่านค่า .id', addr: '0x800', val: String(sid), changed: true },
+                    { name: 'st.name', type: 'อ่านค่า .name', addr: '0x804', val: '"' + sname + '"', changed: true },
+                    { name: 'st.gpa', type: 'อ่านค่า .gpa', addr: '0x818', val: sgpa.toFixed(2), changed: true },
+                    { name: 'fp', type: 'FILE *', addr: '0x820', val: 'เขียน 1 บรรทัดแล้ว', changed: true }
+                  ],
+                  console: '[ไฟล์ student_out.txt บนดิสก์]\n' + fileLine,
+                  explain: 'คำสั่ง fprintf(fp, ...) ส่งข้อความ "' + fileLine + '\\n" ไปเขียนลงไฟล์แทนที่จะออกทางหน้าจอ เพราะระบุตัวชี้ fp เป็นอาร์กิวเมนต์แรก'
+                },
+                {
+                  badge: 'ขั้นที่ 4: ปิดไฟล์ด้วย fclose(fp)',
+                  line: 12,
+                  flowId: 'r5',
+                  ram: [
+                    { name: 'fp', type: 'FILE *', addr: '0x820', val: 'CLOSED (บันทึกถาวร)', changed: true }
+                  ],
+                  console: '[ไฟล์ student_out.txt บันทึกถาวรเรียบร้อย]\n' + fileLine,
+                  explain: 'การเรียก fclose(fp) จะบังคับเขียนข้อมูลที่ค้างใน Buffer ลงดิสก์อย่างสมบูรณ์และปลดล็อกไฟล์'
+                }
+              ];
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch11-quiz', [
+        {
+          q: 'กำหนดให้มีการนิยาม struct Book { int id; float price; }; และประกาศ struct Book b1; ข้อใดเขียนคำสั่งกำหนดราคา 250.50 ให้ตัวแปร b1 ได้ถูกต้อง?',
+          options: [
+            'ก. Book.price = 250.50f;',
+            'ข. b1.price = 250.50f;',
+            'ค. b1->price = 250.50f;',
+            'ง. price.b1 = 250.50f;'
+          ],
+          answer: 1,
+          explain: 'เมื่อ b1 เป็นตัวแปร struct ธรรมดา (ไม่ใช่ตัวชี้) เราจะเข้าถึงสมาชิกภายในด้วยเครื่องหมายจุด (Dot Operator) ในรูปแบบ ชื่อตัวแปร.ชื่อสมาชิก คือ b1.price = 250.50f;'
+        },
+        {
+          q: 'หากต้องการเปิดไฟล์ข้อความ "scores.txt" เพื่ออ่านข้อมูลตัวเลขที่มีอยู่เดิมโดยไม่ลบข้อมูลในไฟล์ ต้องเปิดด้วยคำสั่งใด และถ้าไม่มีไฟล์นี้อยู่จริงจะได้ผลอย่างไร?',
+          options: [
+            'ก. fopen("scores.txt", "r") และจะคืนค่า NULL หากไม่พบไฟล์',
+            'ข. fopen("scores.txt", "w") และจะคืนค่า NULL หากไม่พบไฟล์',
+            'ค. fopen("scores.txt", "r") และจะสร้างไฟล์เปล่าขึ้นมาใหม่อัตโนมัติ',
+            'ง. fopen("scores.txt", "a") และจะอ่านตั้งแต่บรรทัดแรกเสมอ'
+          ],
+          answer: 0,
+          explain: 'โหมด "r" (Read) ใช้สำหรับเปิดอ่านไฟล์ที่มีอยู่เดิม หากไม่พบไฟล์จะไม่สร้างไฟล์ใหม่แต่คืนค่า NULL กลับมา (ส่วนโหมด "w" จะล้างไฟล์เดิมทิ้งทั้งหมด!)'
+        },
+        {
+          q: 'ข้อใดคือรูปแบบคำสั่งมาตรฐานในการวนลูปอ่านเลขจำนวนเต็มจากตัวชี้ไฟล์ fp เข้าตัวแปร x ทุกจำนวนจนจบไฟล์?',
+          options: [
+            'ก. while (scanf("%d", &x) != EOF)',
+            'ข. while (fscanf(fp, "%d", x) != EOF)',
+            'ค. while (fscanf(fp, "%d", &x) != EOF)',
+            'ง. while (fprintf(fp, "%d", &x) != EOF)'
+          ],
+          answer: 2,
+          explain: 'การอ่านข้อมูลจากไฟล์ต้องใช้ fscanf โดยระบุตัวชี้ไฟล์ fp เป็นอาร์กิวเมนต์แรก ส่งที่อยู่ของตัวแปรจำนวนเต็ม &x และวนลูปตราบใดที่ผลลัพธ์ยังไม่เท่ากับ EOF (หรือเช็ค == 1)'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 7 โครงสร้างควบคุมแบบวนรอบ for Loop — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 7</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch08.html" class="btn btn-sm btn-black">บทที่ 8 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 11 · 11–15 ม.ค. 2570</span>
+        <span class="pill-badge">CLO 4, 6</span>
+        <span class="pill-badge sage">ใบงานที่ 7 + Lab 7-1 ถึง 7-4</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 7 โครงสร้างควบคุมแบบวนรอบ (<code>for</code> Loop &amp; Nested Loops)</h1>
+      <p class="lesson-lead">
+        จัดระเบียบองค์ประกอบลูปทั้ง 3 ส่วนไว้ในบรรทัดเดียวอย่างรัดกุมด้วยคำสั่ง <code>for</code>: เข้าใจจังหวะการทำงาน 4 ขั้นตอน การแปลงโครงสร้างระหว่าง <code>while</code> ↔ <code>for</code> การซ้อนลูป 2 ชั้น (Nested Loops) คำสั่ง <code>break</code> / <code>continue</code> และการแก้บั๊กขอบเขตตัวนับ
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลอง for กรองเงื่อนไข &amp; Nested Loop</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำ Lab 7-1 ถึง 7-4</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 11</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 7.1 4-Phase Execution of for -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">7.1</span> โครงสร้างและลำดับการทำงาน 4 จังหวะของ <code>for</code></h3>
+          <p>
+            คำสั่ง <code>for</code> เป็น Pre-test Loop เช่นเดียวกับ <code>while</code> แต่รวบ <strong>เริ่มต้น; เงื่อนไข; ปรับค่า</strong> คั่นด้วยเครื่องหมาย <code>;</code> 2 ตัวไว้ในหัวลูปเดียว ช่วยป้องกันปัญหาลืมเขียนบรรทัดปรับค่าจนเกิด Infinite Loop:
+          </p>
+          <div class="code-block"><span class="kw">for</span> ( <span class="num">[1] เริ่มต้น</span> ; <span class="num">[2] เงื่อนไขวนต่อ</span> ; <span class="num">[4] ปรับค่าท้ายรอบ</span> ) {
+    <span class="cmt">/* [3] ชุดคำสั่งภายในลูป (Loop Body) */</span>
+}</div>
+          <ul style="margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:0.93rem;">
+            <li>• <strong>จังหวะ [1] Initialization:</strong> ทำ<strong>เพียงครั้งเดียวเท่านั้น</strong>ก่อนเริ่มรอบแรก (เช่น <code>int i = 1</code>)</li>
+            <li>• <strong>จังหวะ [2] Condition:</strong> ตรวจเงื่อนไขก่อนเข้าปีกกา ถ้า <code>จริง</code> ไปทำ [3] ถ้า <code>เท็จ</code> หลุดออกจากลูปทันที (อาจทำ 0 รอบได้)</li>
+            <li>• <strong>จังหวะ [3] Loop Body:</strong> ทำคำสั่งข้างในปีกกาจนจบ</li>
+            <li>• <strong>จังหวะ [4] Update:</strong> ปรับค่าตัวนับ (เช่น <code>i++</code>) <strong>หลังจบปีกกา [3]</strong> แล้ววนกลับไปเช็คจังหวะ [2] ใหม่ (ไม่กลับไปทำ [1] ซ้ำ!)</li>
+          </ul>
+        </article>
+
+        <!-- 7.2 while <-> for & Stepping Patterns -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">7.2</span> เทียบ <code>while</code> ↔ <code>for</code> &amp; รูปแบบการขยับตัวนับ</h3>
+          <p>ลูปแบบนับรอบ (Counter-controlled Loop) ทุกข้อสามารถแปลงสลับระหว่าง <code>while</code> และ <code>for</code> ได้แบบ 1 ต่อ 1:</p>
+          <div class="io-sample" style="margin-top:10px;">
+            <div class="io-box"><strong>เขียนด้วย while (บทที่ 6)</strong>int i = 1;          // [1]
+while (i &lt;= 5) {    // [2]
+    printf("%d ", i); // [3]
+    i++;            // [4]
+}</div>
+            <div class="io-box"><strong>แปลงเป็น for (บทที่ 7)</strong>// รวบ [1]; [2]; [4] ไว้บนหัวลูป
+for (int i = 1; i &lt;= 5; i++) {
+    printf("%d ", i); // [3]
+}</div>
+          </div>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>รูปแบบการนับรอบ</th><th>หัวคำสั่ง <code>for</code></th><th>ลำดับค่าของ <code>i</code></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>เพิ่มทีละ 1</td><td><code>for (int i = 1; i &lt;= 5; i++)</code></td><td><code>1, 2, 3, 4, 5</code></td></tr>
+                <tr><td>เพิ่มทีละ 2</td><td><code>for (int i = 2; i &lt;= 10; i += 2)</code></td><td><code>2, 4, 6, 8, 10</code></td></tr>
+                <tr><td>นับถอยหลัง</td><td><code>for (int i = 5; i &gt;= 1; i--)</code></td><td><code>5, 4, 3, 2, 1</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 7.3 Nested Loops, break & continue -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">7.3</span> ลูปซ้อนกัน (Nested Loops) &amp; <code>break</code> vs <code>continue</code></h3>
+          <p>
+            เมื่อวาง <code>for</code> ซ้อนอยู่ในอีก <code>for</code> หนึ่ง กฎเหล็กคือ <strong>"ลูปนอกขยับ 1 ครั้ง ลูปในจะวิ่งตั้งแต่ต้นจนจบครบทุกรอบ!"</strong> (เหมือนเข็มชั่วโมงขยับ 1 ช่อง เข็มนาทีเดินครบ 60 ช่อง) นิยมใช้พิมพ์รูปทรง 2 มิติและตาราง 2 มิติในบทที่ 9:
+          </p>
+          <div class="code-block"><span class="kw">for</span> (<span class="kw">int</span> row = <span class="num">1</span>; row &lt;= <span class="num">3</span>; row++) {       <span class="cmt">// ลูปนอกคุม "แถว"</span>
+    <span class="kw">for</span> (<span class="kw">int</span> col = <span class="num">1</span>; col &lt;= <span class="num">4</span>; col++) {   <span class="cmt">// ลูปในคุม "หลักในแถวนั้น"</span>
+        printf(<span class="str">"*"</span>);
+    }
+    printf(<span class="str">"\n"</span>);                          <span class="cmt">// จบ 1 แถวค่อยขึ้นบรรทัดใหม่</span>
+} <span class="cmt">// ทำงานทั้งหมด 3 x 4 = 12 ครั้ง</span></div>
+          <div class="callout sage">
+            <strong>คำสั่งควบคุมจังหวะพิเศษในลูป:</strong><br />
+            • <strong><code>break;</code></strong> — <strong>ดีดตัวออกจากลูปชั้นในสุดทันที</strong> ไม่ทำรอบที่เหลืออีกต่อไป<br />
+            • <strong><code>continue;</code></strong> — <strong>ข้ามคำสั่งที่เหลือในรอบปัจจุบัน</strong> แล้วกระโดดไปจังหวะ <strong>ปรับค่า (<code>i++</code>)</strong> เพื่อเริ่มรอบถัดไปทันที
+          </div>
+        </article>
+
+        <!-- 7.4 Debugging for Loops -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">7.4</span> การ Debug <code>for</code> Loop ยอดฮิต</h3>
+          <p>ก่อนกดส่งโค้ดที่ใช้ <code>for</code> ให้ระวังจุดบกพร่องที่เจอบ่อยที่สุด 3 จุดนี้:</p>
+          <ul style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+            <li>• <strong>1. บั๊ก Off-by-one (<code>&lt;</code> vs <code>&lt;=</code>):</strong> หากโจทย์บอก "ตั้งแต่ <code>a</code> ถึง <code>b</code>" แปลว่า<strong>ต้องรวมขอบ <code>a</code> และ <code>b</code> ด้วย</strong> จึงต้องใช้ <code>i &lt;= b</code> (ถ้าเผลอใช้ <code>i &lt; b</code> จะตกหล่นตัวสุดท้ายทันที!)</li>
+            <li>• <strong>2. ขอบเขตตัวแปร (Variable Scope):</strong> หากประกาศ <code>for (int i = 1; i &lt;= n; i++)</code> ตัวแปร <code>i</code> จะมีชีวิตอยู่แค่<strong>ภายในปีกกาของ <code>for</code> เท่านั้น</strong> หากเรียกใช้ <code>i</code> นอกลูปจะเจอ <code>'i' undeclared</code></li>
+            <li>• <strong>3. เผลอแก้ค่าตัวนับ <code>i</code> ซ้ำข้างในปีกกา:</strong> ในเมื่อส่วนหัว <code>for (...; ...; i++)</code> เพิ่มค่าให้อัตโนมัติอยู่แล้ว <strong>ห้ามเผลอเขียน <code>i++;</code> ซ้ำข้างในปีกกาอีก</strong> เพราะจะทำให้กระโดดข้ามตัวเลขทีละ 2 โดยไม่ตั้งใจ!</li>
+          </ul>
+          <div class="callout">
+            <strong>⚠️ ระวัง <code>;</code> หลังหัว <code>for</code>:</strong> การเผลอพิมพ์ <code>for (int i = 1; i &lt;= n; i++);</code> ที่มีเซมิโคลอนปิดท้าย จะทำให้ลูปหมุนเปล่าจนจบ แล้วเข้าไปทำในปีกกาแค่ครั้งเดียว!
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>จำลองจังหวะ <code>for</code> กรองตัวเลขในช่วง &amp; Nested <code>for</code> วาดสามเหลี่ยมดาว</h2>
+        <p class="section-sub">ปรับช่วงเริ่มต้น–สิ้นสุด หรือจำนวนชั้นของสามเหลี่ยม แล้วกด <strong>▶ Step ถัดไป</strong> เพื่อดูการขยับของตัวนับใน RAM</p>
+      </div>
+
+      <div id="ch07-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ (Spoiler-Free)</span>
+        <h2>แนวทางทำใบงานที่ 7 และ <code>Lab 7-1</code> ถึง <code>Lab 7-4</code></h2>
+        <p class="section-sub">เจาะลึกอัลกอริทึม รูปแบบข้อความ Output ที่ Auto-grader ตรวจ และ Edge Cases ครบทุกข้อ (ไม่เฉลยโค้ดคำตอบ)</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <!-- Worksheet 7 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 7: แปลงลูป &amp; ไล่ Trace Table ของ Nested Loop</h3>
+            <span class="tag-chip yellow">ใบงานในชั้นเรียน</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>ขอบเขตเนื้อหา:</strong> ฝึกแปลงโค้ดจาก <code>while</code> เป็น <code>for</code> (และย้อนกลับ) วิเคราะห์ผลลัพธ์ของลูปที่มี <code>break</code> / <code>continue</code> และเขียนผลลัพธ์การพิมพ์อักขระจาก Nested <code>for</code> 2 ชั้น</p>
+            <div class="edge-box">
+              <strong>📌 เคล็ดลับทำโจทย์ Nested Loop ในใบงาน:</strong>
+              เขียนค่าของตัวแปรลูปนอก (เช่น <code>row = 1</code>) กำกับไว้ทางซ้ายมือ แล้วไล่ค่าลูปใน (<code>col = 1, 2, ...</code>) ให้จบแถวก่อนเสมอ แล้วค่อยขยับ <code>row = 2</code> จะไม่มีทางสับสนตำแหน่งขึ้นบรรทัดใหม่ <code>\n</code>!
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 7-1 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 7-1 บวกจาก 1 ถึง $n$ ด้วย <code>for</code></h3>
+            <span class="tag-chip sage">for Summation</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; อัลกอริทึม:</strong> รับจำนวนเต็มบวก $n$ แล้วใช้คำสั่ง <code>for</code> วนบวกสะสมตัวเลขตั้งแต่ <code>1</code> จนถึง <code>n</code> เข้าในตัวแปรผลรวมที่ตั้งต้นไว้เป็น <code>0</code></p>
+            <div class="io-sample">
+              <div class="io-box"><strong>ตัวอย่าง Input = 10</strong>Output:
+Enter number:Sum of 1-10 is 55</div>
+              <div class="io-box"><strong>ตัวอย่าง Input = 1</strong>Output:
+Enter number:Sum of 1-1 is 1</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 รูปแบบข้อความ I/O &amp; Edge Cases:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ข้อนี้ต้องมีข้อความ Prompt และประโยคสรุปผลตรงตามตัวอย่างเป๊ะ!</strong> คือพิมพ์ <code>Enter number:</code> ก่อนรับค่า และแสดงผลในรูปแบบ <code>Sum of 1-%d is %d</code> (เช็คตัวพิมพ์ใหญ่-เล็กและเว้นวรรคให้ตรงทุกจุด)</li>
+                <li>• <strong>เมื่อ $n = 1$:</strong> ลูปต้องทำงาน 1 รอบ ได้ผลรวมเป็น <code>1</code> (แสดง <code>Sum of 1-1 is 1</code>)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 7-2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 7-2 สองยกกำลัง $n$ ($2^n$) ด้วย <code>for</code></h3>
+            <span class="tag-chip sage">เทียบกับ Lab 6-2</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; อัลกอริทึม:</strong> โจทย์เดียวกับ <code>Lab 6-2</code> (รับ $n \ge 0$ แล้วหาค่า $2^n$) แต่<strong>เปลี่ยนโครงสร้างมาใช้ <code>for</code> loop</strong> แทน เพื่อให้เห็นความกระชับเมื่อรวบตัวนับรอบไว้บนหัว <code>for</code></p>
+            <div class="io-sample">
+              <div class="io-box"><strong>ตัวอย่าง Input = 8</strong>Output:
+256</div>
+              <div class="io-box"><strong>กรณีขอบ Input = 0</strong>Output:
+1</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 รูปแบบ I/O &amp; Edge Cases (ระวังต่างจาก 7-1!):</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ข้อ 7-2 ห้ามพิมพ์ข้อความ Prompt!</strong> รับตัวเลขแล้วแสดง<strong>เฉพาะตัวเลขผลลัพธ์ล้วนๆ</strong> เหมือนตอนทำ Lab 6-2</li>
+                <li>• <strong>Edge Case $n = 0$:</strong> ตั้งตัวแปรเก็บผลคูณเริ่มต้นเป็น <code>1</code> และให้ลูป <code>for</code> ทำงาน $n$ รอบ เมื่อป้อน <code>0</code> เงื่อนไข <code>1 &lt;= 0</code> จะเป็นเท็จตั้งแต่แรก (ทำ 0 รอบ) และพิมพ์ <code>1</code> ได้ถูกต้อง</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 7-3 & Lab 7-4 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 7-3 ผลบวกจำนวนคู่ (1..n) &amp; Lab 7-4 จำนวนคี่ (a..b)</h3>
+            <span class="tag-chip yellow">for + if Filter</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; อัลกอริทึม (กรองตัวเลขในลูปด้วย <code>% 2</code>):</strong></p>
+            <ul style="display:flex;flex-direction:column;gap:4px;">
+              <li>• <strong><code>Lab 7-3</code>:</strong> รับจำนวนเต็มบวก <code>n</code> วนลูป <code>for</code> ตั้งแต่ <code>1</code> ถึง <code>n</code> ตรวจว่าตัวนับหาร 2 ลงตัวหรือไม่ (<code>% 2 == 0</code>) ถ้าใช่จึงนำมาบวกสะสม</li>
+              <li>• <strong><code>Lab 7-4</code>:</strong> รับจำนวนเต็มบวก <code>a</code> และ <code>b</code> วนลูป <code>for</code> <strong>เริ่มที่ <code>a</code> จนถึง <code>b</code></strong> ตรวจว่าเป็นเลขคี่หรือไม่ (<code>% 2 != 0</code>) ถ้าใช่จึงนำมาบวกสะสม</li>
+            </ul>
+            <div class="io-sample">
+              <div class="io-box"><strong>รูปแบบ I/O ของ Lab 7-3</strong>Input: 4
+Output:
+Enter number:Sum of even numbers is 6</div>
+              <div class="io-box"><strong>รูปแบบ I/O ของ Lab 7-4</strong>Input: 1 และ 5
+Output:
+Enter a:Enter b:Sum of odd numbers is 9</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases สำคัญของ Lab 7-3 และ 7-4:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ระวังขอบปลายช่วง <code>a</code> และ <code>b</code> ใน Lab 7-4!</strong> คำว่า "ระหว่าง <code>a</code> ถึง <code>b</code>" ในโจทย์<strong>รวมค่าขอบ <code>a</code> และ <code>b</code> ด้วย</strong> (เช่น <code>a = 1, b = 5</code> ต้องบวก <code>1 + 3 + 5 = 9</code>) ดังนั้นลูปต้องเริ่มที่ <code>a</code> และใช้เงื่อนไข <code>&lt;= b</code>!</li>
+                <li>• หากในช่วงไม่มีเลขคู่/คี่เลย (เช่น <code>Lab 7-3</code> ป้อน <code>n = 1</code> หรือ <code>Lab 7-4</code> ป้อน <code>a = 4, b = 4</code>) ตัวแปรผลรวมที่ตั้งต้น <code>0</code> ไว้จะตอบ <code>0</code> ได้ถูกต้องอัตโนมัติ</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>ทบทวนความแม่นยำเรื่อง <code>for</code> Loop 3 ข้อก่อนทำ Lab 7</h2>
+      </div>
+
+      <div id="ch07-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch06.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 6 การวนรอบ while &amp; do-while</a>
+      <a href="ch08.html" class="btn btn-push-lg">บทถัดไป: บทที่ 8 ฟังก์ชัน (Functions) →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 7</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      window.initSimulator('ch07-sim', {
+        scenarios: [
+          {
+            id: 'for_div3_sum',
+            label: '1) for + if: ผลบวกเลขที่หาร 3 ลงตัวในช่วง start..end',
+            windowTitle: 'sim://ch07-for-sum-multiples-of-3.c',
+            inputs: [
+              { key: 'start', label: 'เริ่ม (start 1–12):', type: 'number', value: 3, min: 1, max: 12 },
+              { key: 'end', label: 'สิ้นสุด (end 3–15):', type: 'number', value: 9, min: 3, max: 15 }
+            ],
+            build: function (inp) {
+              var s = parseInt(inp.start, 10);
+              var e = parseInt(inp.end, 10);
+              if (isNaN(s) || s < 1) s = 3;
+              if (s > 12) s = 12;
+              if (isNaN(e) || e < s) e = s + 4;
+              if (e - s > 8) e = s + 8;
+
+              var code = [
+                '#include <stdio.h>',
+                '// โจทย์คู่ขนาน: หาผลบวกเฉพาะเลขที่หาร 3 ลงตัว ตั้งแต่ start ถึง end',
+                'int main(void) {',
+                '    int start = ' + s + ', end = ' + e + ', sum = 0;',
+                '    for (int i = start; i <= end; i++) {',
+                '        if (i % 3 == 0) {',
+                '            sum = sum + i;',
+                '        }',
+                '    }',
+                '    printf("Sum (div by 3) = %d\\n", sum);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'f1', shape: 'oval', text: 'START' },
+                { id: 'f2', shape: 'proc', text: '[1] start=' + s + ', end=' + e + ', sum=0, i=start' },
+                { id: 'f3', shape: 'cond', text: '[2] i <= end ?', arrowLabel: 'True' },
+                { id: 'f4', shape: 'cond', text: '[3] i % 3 == 0 ?', arrowLabel: 'ตรวจเศษ' },
+                { id: 'f5', shape: 'proc', text: 'ถ้าจริง: sum += i  →  [4] ปรับค่า i++' },
+                { id: 'f6', shape: 'io', text: 'แสดงผล Sum (div by 3)' }
+              ];
+
+              var steps = [];
+              var sum = 0;
+              var picked = [];
+
+              steps.push({
+                badge: 'จังหวะ [1] Initialization (ทำครั้งเดียว)',
+                line: 5,
+                flowId: 'f2',
+                ram: [
+                  { name: 'start..end', type: 'range', addr: 'input', val: s + ' ถึง ' + e, changed: true },
+                  { name: 'i', type: 'int', addr: '0x100', val: String(s), changed: true },
+                  { name: 'sum', type: 'int', addr: '0x104', val: '0', changed: true }
+                ],
+                console: '(เริ่มต้นลูป for ที่ i = ' + s + ')',
+                explain: 'กำหนดค่าเริ่มต้น sum = 0 และตั้งตัวนับ i = start (' + s + ') เพียงครั้งเดียวก่อนเข้าลูป'
+              });
+
+              for (var i = s; i <= e; i++) {
+                var rem = i % 3;
+                var hit = (rem === 0);
+                if (hit) {
+                  sum += i;
+                  picked.push(i);
+                }
+
+                steps.push({
+                  badge: 'i = ' + i + ': เช็ค ' + i + ' % 3 == 0 → ' + (hit ? 'จริง (บวกเข้า sum!)' : 'เท็จ (ข้าม)'),
+                  line: hit ? 7 : 6,
+                  flowId: hit ? 'f5' : 'f4',
+                  ram: [
+                    { name: 'i', type: 'int', addr: '0x100', val: String(i), changed: true },
+                    { name: 'i % 3', type: 'expr', addr: 'alu', val: String(rem) + (hit ? ' (ลงตัว)' : ' (ไม่ลงตัว)'), changed: true },
+                    { name: 'sum', type: 'int', addr: '0x104', val: String(sum), changed: hit },
+                    { name: 'เลขที่ถูกบวก', type: 'trace', addr: 'list', val: picked.length ? picked.join(' + ') : '(ยังไม่มี)', changed: hit }
+                  ],
+                  console: '(กำลังวนตรวจสอบช่วง ' + s + ' ถึง ' + e + '...)',
+                  explain: hit
+                    ? 'i = ' + i + ' หารด้วย 3 เหลือเศษ 0 จึงบวก ' + i + ' เข้าใน sum กลายเป็น ' + sum + ' จากนั้นท้ายรอบทำ [4] i++'
+                    : 'i = ' + i + ' หารด้วย 3 เหลือเศษ ' + rem + ' ไม่เข้า if จึงไม่บวก แล้วกระโดดไปท้ายรอบทำ [4] i++'
+                });
+              }
+
+              steps.push({
+                badge: 'i = ' + (e + 1) + ' > end → หลุดลูป & พิมพ์ผลลัพธ์',
+                line: 10,
+                flowId: 'f6',
+                ram: [
+                  { name: 'i (ตอนเช็คหยุด)', type: 'int', addr: '0x100', val: String(e + 1), changed: true },
+                  { name: 'sum (คำตอบ)', type: 'int', addr: '0x104', val: String(sum), changed: true },
+                  { name: 'เลขที่รวมทั้งหมด', type: 'trace', addr: 'list', val: picked.length ? picked.join(' + ') : 'ไม่มีเลย (0)', changed: false }
+                ],
+                console: 'Sum (div by 3) = ' + sum,
+                explain: 'สังเกตการใช้ i <= end ทำให้ตรวจรวมค่าขอบ ' + s + ' และ ' + e + ' ครบถ้วน ได้ผลรวม = ' + sum
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'nested_triangle',
+            label: '2) Nested for Loop: วาดสามเหลี่ยมดาว * (row × col)',
+            windowTitle: 'sim://ch07-nested-for-star-triangle.c',
+            inputs: [
+              { key: 'rows', label: 'จำนวนแถว (rows 2–5):', type: 'number', value: 3, min: 2, max: 5 }
+            ],
+            build: function (inp) {
+              var rows = parseInt(inp.rows, 10);
+              if (isNaN(rows) || rows < 2) rows = 3;
+              if (rows > 5) rows = 5;
+
+              var code = [
+                '#include <stdio.h>',
+                '// จำลอง Nested for Loop พิมพ์สามเหลี่ยมดาวจำนวน rows แถว',
+                'int main(void) {',
+                '    int rows = ' + rows + ';',
+                '    for (int r = 1; r <= rows; r++) {      // ลูปนอก: แถวที่ r',
+                '        for (int c = 1; c <= r; c++) {     // ลูปใน: พิมพ์ r ดวง',
+                '            printf("* ");',
+                '        }',
+                '        printf("\\n");                      // จบแถวขึ้นบรรทัดใหม่',
+                '    }',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'n1', shape: 'oval', text: 'START' },
+                { id: 'n2', shape: 'cond', text: 'ลูปนอก: r = 1 .. ' + rows + ' ?', arrowLabel: 'เข้าแถว r' },
+                { id: 'n3', shape: 'cond', text: 'ลูปใน: c = 1 .. r ?', arrowLabel: 'พิมพ์ * ' },
+                { id: 'n4', shape: 'io', text: 'printf("* "); แล้ว c++' },
+                { id: 'n5', shape: 'io', text: 'จบลูปใน → printf("\\n"); แล้ว r++' },
+                { id: 'n6', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [];
+              var out = '';
+
+              for (var r = 1; r <= rows; r++) {
+                steps.push({
+                  badge: 'ลูปนอกเริ่มแถวที่ r = ' + r,
+                  line: 5,
+                  flowId: 'n2',
+                  ram: [
+                    { name: 'rows', type: 'int', addr: '0x200', val: String(rows), changed: false },
+                    { name: 'r (แถวนอก)', type: 'int', addr: '0x204', val: String(r), changed: true },
+                    { name: 'c (หลักใน)', type: 'int', addr: '0x208', val: 'เตรียมเริ่มที่ 1', changed: false }
+                  ],
+                  console: out || '(เริ่มแถวที่ 1)',
+                  explain: 'เข้าสู่ลูปนอกรอบที่ r = ' + r + ' โดยลูปในจะตั้งต้น c = 1 ใหม่และวิ่งพิมพ์ดาวจำนวน ' + r + ' ดวง'
+                });
+
+                for (var c = 1; c <= r; c++) {
+                  out += '* ';
+                  steps.push({
+                    badge: 'แถว r=' + r + ', หลัก c=' + c + ' → พิมพ์ "* "',
+                    line: 7,
+                    flowId: 'n4',
+                    ram: [
+                      { name: 'r (แถวนอก)', type: 'int', addr: '0x204', val: String(r), changed: false },
+                      { name: 'c (หลักใน)', type: 'int', addr: '0x208', val: c + ' / ' + r, changed: true }
+                    ],
+                    console: out,
+                    explain: 'ลูปในทำงานครั้งที่ c = ' + c + ' (เงื่อนไข ' + c + ' <= ' + r + ' เป็นจริง) พิมพ์ "* " ต่อในบรรทัดเดิม'
+                  });
+                }
+
+                out += '\n';
+                steps.push({
+                  badge: 'จบลูปในของแถว r=' + r + ' → พิมพ์ \\n ขึ้นบรรทัดใหม่',
+                  line: 9,
+                  flowId: 'n5',
+                  ram: [
+                    { name: 'r (แถวนอก)', type: 'int', addr: '0x204', val: String(r), changed: false },
+                    { name: 'c (หลุดลูปใน)', type: 'int', addr: '0x208', val: String(r + 1) + ' (> r)', changed: true }
+                  ],
+                  console: out,
+                  explain: 'เมื่อ c ขยับเป็น ' + (r + 1) + ' จึงหลุดจากลูปใน ลงมาสั่ง printf("\\n") เพื่อขึ้นแถวถัดไป!'
+                });
+              }
+
+              steps.push({
+                badge: '✅ วาดครบ ' + rows + ' แถว จบโปรแกรม',
+                line: 11,
+                flowId: 'n6',
+                ram: [
+                  { name: 'จำนวนแถวทั้งหมด', type: 'done', addr: 'rows', val: String(rows), changed: false },
+                  { name: 'จำนวนดาวรวม', type: 'count', addr: 'stars', val: String((rows * (rows + 1)) / 2) + ' ดวง', changed: true }
+                ],
+                console: out,
+                explain: 'ลูปนอกขยับจน r = ' + (rows + 1) + ' (> ' + rows + ') จึงหลุดจากลูปนอกและจบการทำงาน'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch07-quiz', [
+        {
+          q: 'ในโครงสร้างคำสั่ง for (A; B; C) { D; } ลำดับการทำงานตั้งแต่เริ่มเข้าลูปในรอบที่ 1 และรอบที่ 2 ข้อใดถูกต้อง?',
+          options: [
+            'ก. A → B → C → D แล้ววนไป A → B → C → D',
+            'ข. A → B(จริง) → D → C แล้ววนไป B(จริง) → D → C (โดย A ทำแค่ครั้งเดียวตอนเริ่ม)',
+            'ค. A → D → C → B แล้ววนไป D → C → B',
+            'ง. B(จริง) → A → D → C ทุกๆ รอบ'
+          ],
+          answer: 1,
+          explain: 'ส่วนเริ่มต้น A ทำงานเพียงครั้งเดียวก่อนรอบแรก จากนั้นตรวจเงื่อนไข B ถ้าจริงจะทำคำสั่งในปีกกา D แล้วจึงปรับค่า C ตอนท้ายรอบ ก่อนวนกลับไปเช็ค B ใหม่'
+        },
+        {
+          q: 'พิจารณาโค้ด Nested Loop: int cnt = 0; for (int i = 1; i <= 3; i++) { for (int j = 1; j <= 4; j++) { cnt++; } } หลังทำงานจบ ตัวแปร cnt มีค่าเท่าใด?',
+          options: [
+            'ก. 3',
+            'ข. 4',
+            'ค. 7',
+            'ง. 12'
+          ],
+          answer: 3,
+          explain: 'ลูปนอกทำงาน 3 รอบ (i = 1..3) และในแต่ละรอบของลูปนอก ลูปในจะวิ่งครบ 4 รอบ (j = 1..4) ดังนั้นคำสั่ง cnt++ จึงทำงานทั้งหมด 3 × 4 = 12 ครั้ง'
+        },
+        {
+          q: 'คำสั่ง continue; เมื่อถูกเรียกใช้ภายในลูป for (int i = 1; i <= 5; i++) จะส่งผลอย่างไร?',
+          options: [
+            'ก. ออกจากลูป for ทันทีเหมือนคำสั่ง break;',
+            'ข. จบการทำงานของฟังก์ชัน main() ทันที',
+            'ค. ข้ามคำสั่งที่เหลือในปีกกาของรอบนั้น แล้วกระโดดไปทำส่วนปรับค่า i++ เพื่อตรวจเงื่อนไขรอบถัดไป',
+            'ง. รีเซ็ตค่า i กลับไปเป็น 1 ใหม่'
+          ],
+          answer: 2,
+          explain: 'continue จะข้ามเฉพาะคำสั่งที่เหลือในรอบปัจจุบัน แล้วกระโดดไปยังจังหวะ Update (i++) ของลูป for เพื่อไปเช็คเงื่อนไขในรอบถัดไป'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

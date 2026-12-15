@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 5 ทางเลือกหลายทางและตรรกศาสตร์ — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 5 &amp; กว.1</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="w09-debugging.html" class="btn btn-sm btn-black">W9 Debugging →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 7 · 14–18 ธ.ค. 2569</span>
+        <span class="pill-badge">CLO 2, 4</span>
+        <span class="pill-badge sage">ใบงานที่ 5 + Lab 5-1 ถึง 5-6 + สอบ กว.1</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 5 ทางเลือกหลายทางและตัวดำเนินการตรรกศาสตร์</h1>
+      <p class="lesson-lead">
+        บทสรุปสำคัญก่อนสอบกลางภาค! เรียนรู้การเชื่อมเงื่อนไขซับซ้อนด้วยตรรกศาสตร์ <code>&amp;&amp;</code>, <code>||</code>, <code>!</code> โครงสร้างบันไดทางเลือกหลายทาง <code>if - else if - else</code> และ <code>switch-case</code> พร้อมรูปแบบอัลกอริทึมคลาสสิกสำหรับการหาค่าสูงสุด-ต่ำสุด และการดักเงื่อนไขขอบเขตพิเศษ
+      </p>
+      <div class="callout white" style="max-width:860px;margin-top:18px;">
+        <strong>📅 เส้นทางเรียนต่อหลังจบสัปดาห์ที่ 7:</strong> หลังจบบทที่ 5 และการสอบเก็บคะแนน กว.1 จะเข้าสู่<strong>สัปดาห์ที่ 8 สอบกลางภาค (19–26 ธ.ค. 2569 · เนื้อหาบทที่ 1–5)</strong> จากนั้นใน<strong>สัปดาห์ที่ 9</strong> เราจะกลับมาพบกันที่ <a href="w09-debugging.html" style="text-decoration:underline;font-weight:800;">โมดูลพิเศษ W9: Debugging &amp; Trace Table</a> ก่อนขึ้นเรื่อง Loop!
+      </div>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลองบันได else-if &amp; Running Max/Min</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำ Lab 5-1..5-6 &amp; เตรียมสอบ กว.1</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 7</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 5.1 Logical Operators & Range Trap -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">5.1</span> ตัวดำเนินการตรรกศาสตร์ <code>&amp;&amp;</code>, <code>||</code>, <code>!</code></h3>
+          <p>ใช้เชื่อมนิพจน์เปรียบเทียบหลายเงื่อนไขเข้าด้วยกัน โดยภาษา C มีกลไก <strong>Short-circuit Evaluation</strong> (ประเมินจากซ้ายไปขวา และหยุดตรวจทันทีเมื่อรู้ผลลัพธ์แน่ชัดแล้ว):</p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ตัวดำเนินการ</th><th>ตารางค่าความจริง</th><th>กลไก Short-circuit</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>A &amp;&amp; B</code> (AND / และ)</td><td>จริงเฉพาะเมื่อ <strong>A จริง และ B จริงทั้งคู่</strong></td><td>ถ้า A เป็นเท็จ จะ<strong>ไม่ตรวจ B</strong> (ตอบเท็จทันที)</td></tr>
+                <tr><td><code>A || B</code> (OR / หรือ)</td><td>จริงเมื่อ <strong>อย่างน้อยฝั่งใดฝั่งหนึ่งเป็นจริง</strong></td><td>ถ้า A เป็นจริง จะ<strong>ไม่ตรวจ B</strong> (ตอบจริงทันที)</td></tr>
+                <tr><td><code>!A</code> (NOT / นิเสธ)</td><td>กลับค่าความจริง: จริง → <code>0</code>, เท็จ → <code>1</code></td><td>มีลำดับศักดิ์สูงมาก ควรใส่วงเล็บ เช่น <code>!(x == 0)</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>🚨 ข้อห้ามระดับวิกฤต: ห้ามเขียนอสมการต่อเนื่อง <code>10 &lt;= a &lt;= 100</code> ในภาษา C!</strong><br />
+            หากเขียน <code>if (10 &lt;= a &lt;= 100)</code> เมื่อ <code>a = 5</code> คอมไพเลอร์จะทำคู่ซ้ายก่อน <code>(10 &lt;= 5)</code> ได้ค่า <code>0</code> แล้วนำ <code>0 &lt;= 100</code> ไปเทียบต่อ ซึ่งกลายเป็น <strong><code>1</code> (จริงเสมอทุกค่าของ <code>a</code>!)</strong><br />
+            ✅ <strong>วิธีเขียนที่ถูกต้อง:</strong> ต้องแยกเป็น 2 เงื่อนไขเชื่อมด้วย <code>&amp;&amp;</code> เสมอ คือ <code>if (a &gt;= 10 &amp;&amp; a &lt;= 100)</code>
+          </div>
+        </article>
+
+        <!-- 5.2 Multi-way if - else if - else vs Nested if -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">5.2</span> บันได <code>if - else if - else</code> เทียบกับ <code>nested if</code></h3>
+          <p>
+            <strong>1) บันได <code>if - else if - else</code>:</strong> ตรวจสอบเงื่อนไขไล่จาก<strong>บนลงล่างทีละขั้น</strong> ทันทีที่พบเงื่อนไขแรกที่เป็นจริง โปรแกรมจะทำบล็อกนั้นเพียงบล็อกเดียว แล้ว<strong>กระโดดข้าม <code>else if</code> และ <code>else</code> ที่เหลือทั้งหมดทันที</strong> (หากเป็นเท็จทุกข้อจึงตกลงไปทำ <code>else</code> สุดท้าย)
+          </p>
+          <pre class="code-block"><span class="kw">if</span> (score &gt;= <span class="num">80</span>) {
+    grade = <span class="str">'A'</span>;
+} <span class="kw">else if</span> (score &gt;= <span class="num">70</span>) { <span class="cmt">// มาถึงขั้นนี้แปลว่า score &lt; 80 แน่นอนแล้ว</span>
+    grade = <span class="str">'B'</span>;
+} <span class="kw">else</span> {
+    grade = <span class="str">'F'</span>;
+}</pre>
+          <div class="callout sage">
+            <strong>2) เปรียบเทียบกับ <code>nested if</code> (<code>if</code> ซ้อนใน <code>if</code>):</strong> เหมาะกับการคัดกรองเป็นลำดับชั้น เช่น ตรวจชั้นนอกก่อนว่า <em>ข้อมูลอยู่ในช่วงที่ถูกต้องหรือไม่</em> หากถูกต้องจึงค่อยเข้า <code>if</code> ชั้นในเพื่อคำนวณย่อย (ช่วยให้แยก Error Message ออกจากตรรกะหลักได้อย่างสะอาด)
+          </div>
+        </article>
+
+        <!-- 5.3 switch-case -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">5.3</span> คำสั่งเลือกทำหลายทาง <code>switch-case</code></h3>
+          <p>เหมาะสำหรับการเปรียบเทียบความเท่ากันของตัวแปร <strong>ชนิดจำนวนเต็ม (<code>int</code>) หรืออักขระ (<code>char</code>)</strong> กับค่าคงที่ที่ระบุตายตัว (<strong>ไม่สามารถใช้กับ <code>float</code> หรือการเปรียบเทียบช่วง <code>&gt;</code>, <code>&lt;</code> ได้</strong>):</p>
+          <pre class="code-block"><span class="kw">switch</span> (mode) {
+    <span class="kw">case</span> <span class="num">1</span>:
+        printf(<span class="str">"Auto Mode\n"</span>);
+        <span class="kw">break</span>;   <span class="cmt">// สำคัญมาก! สั่งหยุดและออกจาก switch ทันที</span>
+    <span class="kw">case</span> <span class="num">2</span>:
+    <span class="kw">case</span> <span class="num">3</span>:
+        printf(<span class="str">"Manual Mode\n"</span>);
+        <span class="kw">break</span>;
+    <span class="kw">default</span>:
+        printf(<span class="str">"Invalid Mode\n"</span>);
+}</pre>
+          <div class="callout white">
+            <strong>⚠️ บทบาทของ <code>break;</code> กับพฤติกรรม Fall-through:</strong> หากลืมเขียน <code>break;</code> ปิดท้าย <code>case</code> ที่ตรงเงื่อนไข โปรแกรมจะ<strong>ไหลทะลุ (Fall-through)</strong> ลงไปรันคำสั่งใน <code>case</code> ถัดๆ ไปข้างล่างทั้งหมดจนกว่าจะเจอ <code>break;</code> หรือจบปีกกา <code>switch</code>!
+          </div>
+        </article>
+
+        <!-- 5.4 Classic Algorithm Patterns -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">5.4</span> อัลกอริทึมคลาสสิก: Running Max/Min &amp; ขอบเขตพิเศษ</h3>
+          <p><strong>รูปแบบที่ 1 — Running Max / Min Pattern (หาค่าสูงสุด-ต่ำสุดโดยไม่ตกหล่นกรณีเลขซ้ำ):</strong> แทนที่จะเขียน <code>if (a &gt; b &amp;&amp; a &gt; c)</code> ที่มักพังเวลามีเลขมากสุดเท่ากัน 2 ตัว ให้ใช้ตัวแปรเก็บแชมป์ชั่วคราวแล้วเปรียบเทียบทีละตัว:</p>
+          <pre class="code-block"><span class="kw">int</span> hi = x, lo = x;     <span class="cmt">// ตั้งตัวแรกเป็นทั้งค่าสูงสุดและต่ำสุดเริ่มต้น</span>
+<span class="kw">if</span> (y &gt; hi) { hi = y; } <span class="cmt">// ถ้าตัวถัดไปมากกว่าแชมป์เดิม จึงอัปเดตแชมป์</span>
+<span class="kw">if</span> (z &gt; hi) { hi = z; } <span class="cmt">// ใช้ Single if แยกกัน! (ห้ามใช้ else if)</span>
+<span class="kw">if</span> (y &lt; lo) { lo = y; }
+<span class="kw">if</span> (z &lt; lo) { lo = z; }</pre>
+          <div class="callout">
+            <strong>รูปแบบที่ 2 — เช็คเงื่อนไขขอบเขตพิเศษ (Special / Boundary Cases) ก่อนกรณีทั่วไปเสมอ!</strong><br />
+            ในบันได <code>if - else if</code> ต้องเอา<strong>กรณีที่แคบและจำเพาะเจาะจงกว่าไว้ชั้นบนสุด</strong> เช่น ตรวจข้อมูลผิดพลาด (Out-of-range) หรือตรวจจุดพิเศษอย่าง <code>(0, 0)</code> และจุดบนแกนพิกัด ก่อนค่อยตรวจจตุภาคทั่วไปด้านล่าง
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>จำลองบันได <code>if - else if</code> &amp; อัลกอริทึม Running Max/Min</h2>
+        <p class="section-sub">ทดลองใส่ค่าขอบเขต ค่าติดลบ หรือตัวเลขซ้ำกัน (เช่น <code>50, 50, 10</code>) แล้วกด <strong>▶ Step ถัดไป</strong> เพื่อดูวิธีที่อัลกอริทึมรับมือทุก Edge Case ได้อย่างแม่นยำ</p>
+      </div>
+
+      <div id="ch05-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ &amp; สอบ กว.1 (Spoiler-Free)</span>
+        <h2>เจาะลึก Edge Cases ครบทุกข้อ <code>Lab 5-1</code> ถึง <code>Lab 5-6</code></h2>
+        <p class="section-sub">บทที่ 5 คือบทที่ชุด Testcase บน OnlineGDB ดักกรณีขอบเขต (Boundary &amp; Tie Cases) เข้มข้นที่สุด เช็ครายการด้านล่างให้ครบก่อนกด Submit!</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <!-- Worksheet 5 & GW1 / Midterm Prep -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 5 + สรุปเตรียมสอบ กว.1 &amp; กลางภาค</h3>
+            <span class="tag-chip yellow">GW1 &amp; Midterm</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>ขอบเขตสอบเก็บคะแนน กว.1 และสอบกลางภาค (19–26 ธ.ค. 69):</strong> บูรณาการเนื้อหาบทที่ 1–5 ครบทุกด้าน (แปลงเลขฐาน, โครงสร้าง C &amp; <code>printf</code>, รับค่า <code>scanf</code> &amp; ลำดับนิพจน์, ผังงาน และเงื่อนไขหลายทาง)</p>
+            <div class="edge-box">
+              <strong>📌 4 จุดเช็คตัวเองก่อนเข้าห้องสอบ:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>1. แม่นเรื่องการหาร <code>int / int</code> vs <code>float / float</code> และไม่เผลอใช้ <code>^</code> ยกกำลัง</li>
+                <li>2. ไม่ลืม <code>&amp;</code> ใน <code>scanf</code> และจัดทศนิยม <code>%.2f</code> ตรงตามโจทย์</li>
+                <li>3. ไม่เขียน <code>10 &lt;= x &lt;= 100</code> และไม่เผลอใช้ <code>=</code> เดี่ยวใน <code>if</code></li>
+                <li>4. ใน <code>switch-case</code> ไล่ผลลัพธ์กรณีมี <code>break;</code> เทียบกับกรณีลืม <code>break;</code> (Fall-through) ได้</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 5-1 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 5-1 ตรวจช่วง 10 ถึง 100 และหาร 5 ลงตัว</h3>
+            <span class="tag-chip sage">Inclusive Range + %</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> รับจำนวนเต็ม 1 จำนวน → ใช้ตัวดำเนินการ <code>&amp;&amp;</code> เชื่อมเงื่อนไขทั้ง 3 ส่วนเข้าด้วยกัน ได้แก่ 1) ตั้งแต่ 10 ขึ้นไป <strong>และ</strong> 2) ไม่เกิน 100 <strong>และ</strong> 3) หารด้วย 5 ลงตัว</p>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องผ่าน:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>รวมขอบ <code>10</code> และ <code>100</code> ด้วย!</strong> ต้องใช้เครื่องหมาย <code>&gt;= 10</code> และ <code>&lt;= 100</code> (หากใช้ <code>&gt; 10</code> หรือ <code>&lt; 100</code> Testcase ที่ป้อนเลข <code>10</code> หรือ <code>100</code> จะตกทันที!)</li>
+                <li>• ตรวจสอบกรณีอยู่ในช่วงแต่หาร 5 ไม่ลงตัว (เช่น <code>23</code>) และกรณีหาร 5 ลงตัวแต่อยู่นอกช่วง (เช่น <code>5</code> หรือ <code>105</code>)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 5-2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 5-2 ค่ามากสุดระหว่าง 2 จำนวน</h3>
+            <span class="tag-chip yellow">🚨 ระวังกรณี a == b!</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> เปรียบเทียบตัวเลข 2 จำนวน ซึ่งในทางคณิตศาสตร์ไม่ได้มีแค่ 2 ทางเลือก แต่มี <strong>3 กรณี</strong> คือ ตัวแรกมากกว่า, ตัวที่สองมากกว่า, หรือ <strong>ทั้งสองจำนวนมีค่าเท่ากัน</strong> จึงต้องใช้โครงสร้าง <code>if - else if - else</code> 3 ทาง</p>
+            <div class="edge-box">
+              <strong>🚨 Edge Case สำคัญ:</strong> ห้ามเขียนแค่ <code>if (a &gt; b) ... else ...</code> สองทาง! เพราะเมื่อ Testcase ป้อนเลขเท่ากัน (เช่น <code>25 25</code>) โจทย์กำหนดให้<strong>แสดงข้อความเฉพาะสำหรับกรณีเท่ากัน</strong>ตามรูปแบบในโจทย์!
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 5-3 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 5-3 ตรวจสอบช่วงตัวเลข (<code>0-10</code>, <code>11-20</code>, <code>21-30</code>)</h3>
+            <span class="tag-chip sage">Range Buckets</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> ใช้บันได <code>if - else if - else</code> แยกช่วง <code>0</code> ถึง <code>10</code>, <code>11</code> ถึง <code>20</code>, <code>21</code> ถึง <code>30</code> และให้กรณีที่ไม่อยู่ในทั้ง 3 ช่วงตกลงไปที่ <code>else</code> สุดท้าย</p>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ระวังค่าติดลบ!</strong> เช่น <code>-5</code> หากขั้นแรกเผลอเช็คแค่ <code>n &lt;= 10</code> โดยไม่เช็คขอบล่าง <code>n &gt;= 0 &amp;&amp; n &lt;= 10</code> เลขติดลบจะหลุดเข้าไปอยู่ในช่วง <code>0-10</code> ทันที!</li>
+                <li>• ทดสอบค่าขอบรอยต่อทุกตัว: <code>-1, 0, 10, 11, 20, 21, 30, 31</code></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 5-4 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 5-4 ค่ามากสุดจาก 3 จำนวน</h3>
+            <span class="tag-chip yellow">🚨 ระวังเลขมากสุดซ้ำกัน!</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> รับค่าตัวเลข 3 จำนวน แล้วหาค่าที่มากที่สุดออกมาแสดงผล</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>❌ บั๊กคลาสสิก (ตก Testcase!)</strong>if (a &gt; b &amp;&amp; a &gt; c) ...
+else if (b &gt; a &amp;&amp; b &gt; c) ...
+เมื่อป้อน 50 50 10 ทั้งสองเงื่อนไขจะเป็นเท็จคู่ แล้วหลุดไปตอบ c (10) ผิดทันที!</div>
+              <div class="io-box"><strong>✅ แนวทางที่ไร้ช่องโหว่</strong>ใช้ Running Max (ตั้งแชมป์ที่ตัวแรกแล้วเทียบทีละตัว) หรือหากใช้เงื่อนไขเปรียบเทียบต้องใช้ &gt;= ร่วมด้วยอย่างรัดกุม</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 5-5 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 5-5 หาทั้ง Max และ Min ของ 3 จำนวน (+ตรวจขอบเขต)</h3>
+            <span class="tag-chip sage">Validation + Max/Min</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> แบ่งการทำงานเป็น 2 ชั้น (Nested Structure):<br />
+              <strong>ขั้นที่ 1:</strong> ตรวจเงื่อนไขความถูกต้องของข้อมูลนำเข้าทั้ง 3 ตัวก่อน (เช่น เงื่อนไขค่าไม่เกิน <code>1000</code> หรือขอบเขตตามที่โจทย์ระบุ) หากมีตัวใดตัวหนึ่งผิดเงื่อนไข (เชื่อมด้วย <code>||</code>) ให้แสดงข้อความแจ้งเตือนตามโจทย์ทันที<br />
+              <strong>ขั้นที่ 2:</strong> หากข้อมูลถูกต้องทั้งหมด จึงเข้าบล็อกคำนวณหาทั้งค่าสูงสุด (Max) และค่าต่ำสุด (Min) ด้วยรูปแบบ Running Max/Min
+            </p>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases:</strong> ทดสอบกรณีทั้ง 3 ตัวเท่ากันหมด (เช่น <code>42 42 42</code> → ทั้ง Max และ Min คือ <code>42</code>) และกรณีตัวใดตัวหนึ่งเกิน <code>1000</code> (เช่น <code>10 1001 20</code>)
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 5-6 -->
+        <article class="lab-card" style="grid-column: 1 / -1;">
+          <div class="lab-card-hdr">
+            <h3>Lab 5-6 ระบบแกนพิกัดฉาก 2 มิติ (ครบทั้ง 7 ตำแหน่ง!)</h3>
+            <span class="tag-chip dark">🚨 บอสประจำบทที่ 5 · 7 กรณี</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ลำดับความสำคัญของการเช็คเงื่อนไข (สำคัญที่สุด!):</strong> พิกัด <code>(x, y)</code> บนระนาบไม่ได้มีแค่ 4 จตุภาค แต่มีทั้งหมด <strong>7 ตำแหน่ง</strong> ซึ่งต้องเรียงลำดับการเช็คในบันได <code>if - else if</code> จากกรณีจำเพาะที่สุดไปหากรณีทั่วไปดังนี้:</p>
+            <div class="neo-table-wrap">
+              <table class="neo-table">
+                <thead>
+                  <tr><th>ลำดับการเช็ค</th><th>ตำแหน่งบนระนาบ</th><th>เงื่อนไขทางคณิตศาสตร์</th><th>เหตุผลที่ต้องเช็คตามลำดับนี้</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>ขั้นที่ 1 (บนสุด)</strong></td><td><strong>จุดกำเนิด (Origin)</strong></td><td><code>x == 0</code> <strong>และ</strong> <code>y == 0</code></td><td>ต้องเช็คก่อนแกน X และแกน Y ไม่เช่นนั้น <code>(0,0)</code> จะถูกดักว่าเป็นแกนไปเสียก่อน!</td></tr>
+                  <tr><td><strong>ขั้นที่ 2</strong></td><td><strong>อยู่บนแกน X (X-axis)</strong></td><td><code>y == 0</code> (เมื่อผ่านขั้น 1 มาแล้ว แปลว่า <code>x != 0</code> แน่นอน)</td><td>จุดเช่น <code>(5, 0)</code> หรือ <code>(-3, 0)</code> มีค่า <code>y</code> เป็นศูนย์ จึงอยู่ทับบนแกน X</td></tr>
+                  <tr><td><strong>ขั้นที่ 3</strong></td><td><strong>อยู่บนแกน Y (Y-axis)</strong></td><td><code>x == 0</code> (เมื่อผ่านขั้น 1 มาแล้ว แปลว่า <code>y != 0</code> แน่นอน)</td><td>จุดเช่น <code>(0, 4)</code> หรือ <code>(0, -7)</code> มีค่า <code>x</code> เป็นศูนย์ จึงอยู่ทับบนแกน Y</td></tr>
+                  <tr><td><strong>ขั้นที่ 4–7</strong></td><td><strong>จตุภาคที่ 1, 2, 3, 4 (Q1–Q4)</strong></td><td><strong>Q1:</strong> <code>x &gt; 0, y &gt; 0</code> · <strong>Q2:</strong> <code>x &lt; 0, y &gt; 0</code><br /><strong>Q3:</strong> <code>x &lt; 0, y &lt; 0</code> · <strong>Q4:</strong> <code>x &gt; 0, y &lt; 0</code></td><td>เมื่อไม่เป็น 0 ทั้งสองแกนแล้ว จึงแยกเครื่องหมายบวก/ลบออกเป็น 4 จตุภาคได้อย่างปลอดภัย 100%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 ข้อควรระวังเพิ่มเติมสำหรับ Lab 5-6:</strong> ตรวจดูชนิดข้อมูลของพิกัดในโจทย์ว่าเป็นจำนวนเต็ม (<code>int</code>) หรือทศนิยม (<code>float</code>) และคัดลอกข้อความผลลัพธ์ของทั้ง 7 กรณีจากโจทย์ให้สะกดตรงตัวอักษรทุกประการ
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>เช็คความพร้อม 3 ข้อสุดท้ายก่อนลุย Lab 5 และสอบกลางภาค</h2>
+      </div>
+
+      <div id="ch05-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch04.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 4 ผังงานเบื้องต้น &amp; if-else สองทาง</a>
+      <a href="w09-debugging.html" class="btn btn-push-lg">ถัดไป (หลังสอบกลางภาค 19–26 ธ.ค. 69): W9 โมดูลพิเศษ Debugging →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 5</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      window.initSimulator('ch05-sim', {
+        scenarios: [
+          {
+            id: 'aqi_ladder',
+            label: '1) บันได if - else if ร่วมกับ && และ || (จัดระดับ AQI)',
+            windowTitle: 'sim://ch05-aqi-else-if-ladder.c',
+            inputs: [
+              { key: 'aqi', label: 'ค่าดัชนีอากาศ AQI (-20 ถึง 600):', type: 'number', value: 78, min: -50, max: 600 }
+            ],
+            build: function (inp) {
+              var aqi = parseInt(inp.aqi, 10);
+              if (isNaN(aqi)) aqi = 78;
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int aqi = ' + aqi + ';',
+                '    if (aqi < 0 || aqi > 500) {',
+                '        printf("Invalid Sensor\\n");',
+                '    } else if (aqi >= 0 && aqi <= 50) {',
+                '        printf("Level: Good\\n");',
+                '    } else if (aqi <= 100) {',
+                '        printf("Level: Moderate\\n");',
+                '    } else {',
+                '        printf("Level: Unhealthy\\n");',
+                '    }',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'q1', shape: 'oval', text: 'START (aqi = ' + aqi + ')' },
+                { id: 'q2', shape: 'cond', text: 'ขั้น 1: aqi < 0 || aqi > 500 ?' },
+                { id: 'q3', shape: 'cond', text: 'ขั้น 2: aqi >= 0 && aqi <= 50 ?' },
+                { id: 'q4', shape: 'cond', text: 'ขั้น 3: aqi <= 100 ?' },
+                { id: 'q5', shape: 'io', text: 'พิมพ์ข้อความของกิ่งแรกที่เป็นจริง แล้วข้ามที่เหลือ' },
+                { id: 'q6', shape: 'oval', text: 'END (return 0)' }
+              ];
+
+              var steps = [
+                {
+                  badge: 'กำหนดค่า aqi = ' + aqi,
+                  line: 3,
+                  flowId: 'q1',
+                  ram: [
+                    { name: 'aqi', type: 'int', addr: '0x800', val: String(aqi), changed: true }
+                  ],
+                  console: '',
+                  explain: 'เริ่มต้นด้วยค่า aqi = ' + aqi + ' เตรียมเข้าสู่บันไดตรวจสอบเงื่อนไขจากบนลงล่าง'
+                }
+              ];
+
+              var c1 = (aqi < 0 || aqi > 500);
+              steps.push({
+                badge: 'ตรวจขั้นที่ 1 (ดักขอบเขตผิดพลาดด้วย ||)',
+                line: 4,
+                flowId: 'q2',
+                ram: [
+                  { name: 'aqi < 0', type: 'bool', addr: 'L', val: aqi < 0 ? '1' : '0', changed: true },
+                  { name: 'aqi > 500', type: 'bool', addr: 'R', val: aqi < 0 ? '(ข้าม Short-circuit)' : (aqi > 500 ? '1' : '0'), changed: true },
+                  { name: 'ผลลัพธ์ ||', type: 'cond', addr: 'flag', val: c1 ? '1 (จริง)' : '0 (เท็จ)', changed: true }
+                ],
+                console: '',
+                explain: c1
+                  ? 'ค่า aqi อยู่นอกช่วง 0..500 ทำให้เงื่อนไข || เป็นจริงตั้งแต่ด่านแรก!'
+                  : 'ทั้ง (aqi < 0) และ (aqi > 500) เป็นเท็จทั้งคู่ จึงเลื่อนลงไปตรวจ else if ขั้นถัดไป'
+              });
+
+              var outMsg = '';
+              if (c1) {
+                outMsg = 'Invalid Sensor';
+                steps.push({
+                  badge: 'เข้าทำบล็อกที่ 1 และข้ามขั้นที่เหลือทั้งหมด',
+                  line: 5,
+                  flowId: 'q5',
+                  ram: [
+                    { name: 'aqi', type: 'int', addr: '0x800', val: String(aqi), changed: false },
+                    { name: 'matched', type: 'branch', addr: 'PC', val: 'if #1 (Invalid)', changed: true }
+                  ],
+                  console: outMsg,
+                  explain: 'พิมพ์ Invalid Sensor แล้วกระโดดข้าม else if / else ที่เหลือทั้งหมดไปที่บรรทัด 13 ทันที'
+                });
+              } else {
+                var c2 = (aqi >= 0 && aqi <= 50);
+                steps.push({
+                  badge: 'ตรวจขั้นที่ 2: aqi >= 0 && aqi <= 50',
+                  line: 6,
+                  flowId: 'q3',
+                  ram: [
+                    { name: 'aqi >= 0', type: 'bool', addr: 'L', val: '1', changed: true },
+                    { name: 'aqi <= 50', type: 'bool', addr: 'R', val: aqi <= 50 ? '1' : '0', changed: true },
+                    { name: 'ผลลัพธ์ &&', type: 'cond', addr: 'flag', val: c2 ? '1 (จริง)' : '0 (เท็จ)', changed: true }
+                  ],
+                  console: '',
+                  explain: c2
+                    ? 'ทั้งสองฝั่งของ && เป็นจริงทั้งคู่ (อยู่ในช่วง 0 ถึง 50 รวมขอบ)'
+                    : 'aqi (' + aqi + ') มากกว่า 50 ทำให้ฝั่งขวาเป็นเท็จ เงื่อนไข && จึงเป็นเท็จ ไปตรวจขั้นที่ 3 ต่อ'
+                });
+
+                if (c2) {
+                  outMsg = 'Level: Good';
+                  steps.push({
+                    badge: 'เข้าทำบล็อกที่ 2 (Good) และข้ามที่เหลือ',
+                    line: 7,
+                    flowId: 'q5',
+                    ram: [
+                      { name: 'aqi', type: 'int', addr: '0x800', val: String(aqi), changed: false },
+                      { name: 'matched', type: 'branch', addr: 'PC', val: 'else if #2 (Good)', changed: true }
+                    ],
+                    console: outMsg,
+                    explain: 'พบเงื่อนไขแรกที่เป็นจริงแล้ว พิมพ์ Level: Good และไม่ตรวจเงื่อนไข aqi <= 100 ข้างล่างอีก!'
+                  });
+                } else {
+                  var c3 = (aqi <= 100);
+                  steps.push({
+                    badge: 'ตรวจขั้นที่ 3: aqi <= 100',
+                    line: 8,
+                    flowId: 'q4',
+                    ram: [
+                      { name: 'aqi', type: 'int', addr: '0x800', val: String(aqi), changed: false },
+                      { name: 'aqi <= 100', type: 'cond', addr: 'flag', val: c3 ? '1 (จริง)' : '0 (เท็จ)', changed: true }
+                    ],
+                    console: '',
+                    explain: c3
+                      ? 'เมื่อมาถึงขั้นนี้ เรารู้แน่ชัดแล้วว่า aqi > 50 พอตรวจ aqi <= 100 เป็นจริง จึงหมายถึงช่วง 51..100'
+                      : 'aqi (' + aqi + ') มากกว่า 100 เงื่อนไขเป็นเท็จ จึงตกลงไปเข้าบล็อก else สุดท้าย'
+                  });
+
+                  if (c3) {
+                    outMsg = 'Level: Moderate';
+                    steps.push({
+                      badge: 'เข้าทำบล็อกที่ 3 (Moderate)',
+                      line: 9,
+                      flowId: 'q5',
+                      ram: [
+                        { name: 'matched', type: 'branch', addr: 'PC', val: 'else if #3 (Moderate)', changed: true }
+                      ],
+                      console: outMsg,
+                      explain: 'พิมพ์ Level: Moderate และข้ามบล็อก else สุดท้าย'
+                    });
+                  } else {
+                    outMsg = 'Level: Unhealthy';
+                    steps.push({
+                      badge: 'ตกลงบล็อก else สุดท้าย (101..500)',
+                      line: 11,
+                      flowId: 'q5',
+                      ram: [
+                        { name: 'matched', type: 'branch', addr: 'PC', val: 'else (Unhealthy)', changed: true }
+                      ],
+                      console: outMsg,
+                      explain: 'เมื่อไม่ตรงกับ if และ else if ใดเลย จึงทำงานในบล็อก else พิมพ์ Level: Unhealthy'
+                    });
+                  }
+                }
+              }
+
+              steps.push({
+                badge: 'จบการทำงานฟังก์ชัน main',
+                line: 13,
+                flowId: 'q6',
+                ram: [
+                  { name: 'exit code', type: 'return', addr: 'OS', val: '0', changed: true }
+                ],
+                console: outMsg,
+                explain: 'จบโครงสร้างบันไดทางเลือกหลายทางและคืนค่า 0'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'running_max_min',
+            label: '2) อัลกอริทึม Running Max & Min ของ 3 ตัวเลข (รองรับเลขซ้ำ!)',
+            windowTitle: 'sim://ch05-running-hi-lo-pattern.c',
+            inputs: [
+              { key: 'n1', label: 'ตัวที่ 1 (x):', type: 'number', value: 50, min: -999, max: 999 },
+              { key: 'n2', label: 'ตัวที่ 2 (y):', type: 'number', value: 50, min: -999, max: 999 },
+              { key: 'n3', label: 'ตัวที่ 3 (z):', type: 'number', value: 12, min: -999, max: 999 }
+            ],
+            build: function (inp) {
+              var x = parseInt(inp.n1, 10);
+              if (isNaN(x)) x = 50;
+              var y = parseInt(inp.n2, 10);
+              if (isNaN(y)) y = 50;
+              var z = parseInt(inp.n3, 10);
+              if (isNaN(z)) z = 12;
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int x = ' + x + ', y = ' + y + ', z = ' + z + ';',
+                '    int hi = x, lo = x;     // ตั้งแชมป์เริ่มต้นที่ตัวแรก',
+                '    if (y > hi) { hi = y; } // เทียบตัวที่ 2 กับค่าสูงสุด',
+                '    if (z > hi) { hi = z; } // เทียบตัวที่ 3 กับค่าสูงสุด',
+                '    if (y < lo) { lo = y; } // เทียบตัวที่ 2 กับค่าต่ำสุด',
+                '    if (z < lo) { lo = z; } // เทียบตัวที่ 3 กับค่าต่ำสุด',
+                '    printf("Hi=%d, Lo=%d\\n", hi, lo);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'm1', shape: 'oval', text: 'START' },
+                { id: 'm2', shape: 'proc', text: 'ตั้งค่าเริ่มต้น hi = x, lo = x (' + x + ')' },
+                { id: 'm3', shape: 'cond', text: 'ตรวจ y (' + y + ') และ z (' + z + ') เทียบกับ hi' },
+                { id: 'm4', shape: 'cond', text: 'ตรวจ y (' + y + ') และ z (' + z + ') เทียบกับ lo' },
+                { id: 'm5', shape: 'io', text: 'แสดงผลค่าสูงสุด hi และค่าต่ำสุด lo' },
+                { id: 'm6', shape: 'oval', text: 'END' }
+              ];
+
+              var hi = x;
+              var lo = x;
+              var steps = [
+                {
+                  badge: 'ตั้งค่าแชมป์เริ่มต้น hi = x และ lo = x',
+                  line: 4,
+                  flowId: 'm2',
+                  ram: [
+                    { name: 'x, y, z', type: 'inputs', addr: '0x900', val: x + ', ' + y + ', ' + z, changed: true },
+                    { name: 'hi (แชมป์สูงสุด)', type: 'int', addr: '0x910', val: String(hi), changed: true },
+                    { name: 'lo (แชมป์ต่ำสุด)', type: 'int', addr: '0x914', val: String(lo), changed: true }
+                  ],
+                  console: '',
+                  explain: 'กำหนดให้ทั้ง hi และ lo เริ่มต้นเท่ากับตัวเลขตัวแรก x = ' + x + ' (แม้จะมีเลขซ้ำกัน 50, 50 แชมป์ก็เป็น 50 อยู่แล้ว!)'
+                }
+              ];
+
+              var chgHiY = y > hi;
+              if (chgHiY) hi = y;
+              steps.push({
+                badge: 'เทียบ y กับ hi: (' + y + ' > ' + x + ') ?',
+                line: 5,
+                flowId: 'm3',
+                ram: [
+                  { name: 'y > hi', type: 'cond', addr: 'ALU', val: chgHiY ? '1 (อัปเดต hi)' : '0 (คงค่าเดิม)', changed: true },
+                  { name: 'hi', type: 'int', addr: '0x910', val: String(hi), changed: chgHiY },
+                  { name: 'lo', type: 'int', addr: '0x914', val: String(lo), changed: false }
+                ],
+                console: '',
+                explain: chgHiY
+                  ? 'เพราะ y (' + y + ') มากกว่า hi เดิม จึงอัปเดตแชมป์ hi = ' + hi
+                  : 'เพราะ y (' + y + ') ไม่ได้มากกว่า hi (' + hi + ') จึงคงค่า hi = ' + hi + ' ไว้ตามเดิมอย่างปลอดภัย'
+              });
+
+              var prevHi = hi;
+              var chgHiZ = z > hi;
+              if (chgHiZ) hi = z;
+              steps.push({
+                badge: 'เทียบ z กับ hi: (' + z + ' > ' + prevHi + ') ?',
+                line: 6,
+                flowId: 'm3',
+                ram: [
+                  { name: 'z > hi', type: 'cond', addr: 'ALU', val: chgHiZ ? '1 (อัปเดต hi)' : '0 (คงค่าเดิม)', changed: true },
+                  { name: 'hi', type: 'int', addr: '0x910', val: String(hi), changed: chgHiZ },
+                  { name: 'lo', type: 'int', addr: '0x914', val: String(lo), changed: false }
+                ],
+                console: '',
+                explain: chgHiZ
+                  ? 'เพราะ z (' + z + ') มากกว่า hi เดิม (' + prevHi + ') จึงอัปเดตแชมป์ hi = ' + hi
+                  : 'z (' + z + ') ไม่มากกว่า hi (' + prevHi + ') จึงได้ค่าสูงสุดสรุปคือ hi = ' + hi
+              });
+
+              var prevLo1 = lo;
+              var chgLoY = y < lo;
+              if (chgLoY) lo = y;
+              var prevLo2 = lo;
+              var chgLoZ = z < lo;
+              if (chgLoZ) lo = z;
+
+              steps.push({
+                badge: 'เทียบ y และ z เพื่ออัปเดตค่าต่ำสุด lo',
+                line: 8,
+                flowId: 'm4',
+                ram: [
+                  { name: 'hi (สูงสุด)', type: 'int', addr: '0x910', val: String(hi), changed: false },
+                  { name: 'lo (ต่ำสุด)', type: 'int', addr: '0x914', val: String(lo), changed: chgLoY || chgLoZ }
+                ],
+                console: '',
+                explain: 'ตรวจสอบฝั่งค่าต่ำสุด: เทียบ y (' + y + ' < ' + prevLo1 + ' → ' + (chgLoY ? 'อัปเดตเป็น ' + prevLo2 : 'คงเดิม') + ') และเทียบ z (' + z + ' < ' + prevLo2 + ' → ' + (chgLoZ ? 'อัปเดตเป็น ' + lo : 'คงเดิม') + ')'
+              });
+
+              steps.push({
+                badge: 'แสดงผลค่าสูงสุดและค่าต่ำสุด',
+                line: 9,
+                flowId: 'm5',
+                ram: [
+                  { name: 'hi', type: 'int', addr: '0x910', val: String(hi), changed: true },
+                  { name: 'lo', type: 'int', addr: '0x914', val: String(lo), changed: true }
+                ],
+                console: 'Hi=' + hi + ', Lo=' + lo,
+                explain: 'สังเกตว่าใช้ Single if แยกกันเพียง 4 บรรทัด โค้ดสั้น อ่านง่าย และไม่เคยพังแม้จะมีตัวเลขเท่ากัน 2 หรือ 3 ตัว!'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch05-quiz', [
+        {
+          q: 'ต้องการตรวจสอบว่าตัวแปร int n มีค่าอยู่ในช่วงตั้งแต่ 10 ถึง 100 (รวม 10 และ 100 ด้วย) ข้อใดเขียนเงื่อนไขในภาษา C ได้ถูกต้อง?',
+          options: [
+            'ก. if (10 <= n <= 100)',
+            'ข. if (n > 10 && n < 100)',
+            'ค. if (n >= 10 && n <= 100)',
+            'ง. if (n >= 10 || n <= 100)'
+          ],
+          answer: 2,
+          explain: 'ต้องแยกเป็น 2 นิพจน์เชื่อมด้วย && (และ) พร้อมใช้ >= 10 และ <= 100 เพื่อรวมค่าขอบ 10 และ 100 (ห้ามใช้ || เพราะจะทำให้ทุกจำนวนในโลกเป็นจริงหมด และห้ามเขียน 10 <= n <= 100)'
+        },
+        {
+          q: 'ในคำสั่ง switch (ch) หากตรงกับ case \'A\': แต่ผู้เขียนลืมใส่คำสั่ง break; ไว้ท้าย case \'A\': จะเกิดอะไรขึ้น?',
+          options: [
+            'ก. คอมไพเลอร์แจ้ง Syntax Error ไม่ยอมแปลโปรแกรม',
+            'ข. โปรแกรมออกจาก switch ทันทีหลังจบ case \'A\' เองอัตโนมัติ',
+            'ค. เกิด Fall-through ไหลลงไปทำคำสั่งใน case ถัดไปด้านล่างต่อจนกว่าจะเจอ break หรือจบ switch',
+            'ง. กระโดดข้ามไปทำเฉพาะส่วน default: เสมอ'
+          ],
+          answer: 2,
+          explain: 'ในภาษา C หากไม่มี break; กั้นท้าย case โปรแกรมจะไหลทะลุ (Fall-through) รันคำสั่งของ case ถัดไปด้านล่างโดยไม่เช็คเงื่อนไขซ้ำจนกว่าจะพบ break; หรือจบบล็อก switch'
+        },
+        {
+          q: 'ในการตรวจสอบตำแหน่งของพิกัด (x, y) ทั้ง 7 ตำแหน่งบนระนาบพิกัดฉาก ข้อใดคือเงื่อนไขที่ควรตรวจสอบเป็น "ลำดับแรกสุด" ในบันได if - else if?',
+          options: [
+            'ก. ตรวจจตุภาคที่ 1 (x > 0 && y > 0) ก่อนเสมอ',
+            'ข. ตรวจจุดกำเนิด (x == 0 && y == 0) ก่อนตรวจแกน X และแกน Y',
+            'ค. ตรวจแกน X (y == 0) ก่อนตรวจจุดกำเนิด',
+            'ง. ตรวจลำดับใดก่อนก็ได้ ผลลัพธ์เหมือนกันทุกกรณี'
+          ],
+          answer: 1,
+          explain: 'ต้องเช็คจุดกำเนิด (x == 0 && y == 0) ก่อนเช็คแกน X (y == 0) และแกน Y (x == 0) เสมอ เพราะที่จุด (0, 0) ทั้ง x และ y ต่างก็เป็น 0 หากเอา y == 0 ไว้บนสุด จุด (0, 0) จะถูกตอบผิดว่าอยู่บนแกน X'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

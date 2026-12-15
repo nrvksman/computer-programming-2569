@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 9 อาเรย์ แถวลำดับ (Arrays 1D &amp; 2D) — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 9</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch10.html" class="btn btn-sm btn-black">บทที่ 10 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 13 · 25–29 ม.ค. 2570</span>
+        <span class="pill-badge">CLO 4, 5</span>
+        <span class="pill-badge sage">ใบงานที่ 9 + Lab 9-1 ถึง 9-4</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 9 อาเรย์ แถวลำดับ (Arrays 1D &amp; 2D)</h1>
+      <p class="lesson-lead">
+        จัดการชุดข้อมูลชนิดเดียวกันจำนวนมากอย่างเป็นระบบในหน่วยความจำต่อเนื่อง เรียนรู้กฎเหล็กของดัชนี <code>0</code> ถึง <code>N - 1</code> การใช้ลูป <code>for</code> วนเดินหน้าและย้อนกลับ ตารางข้อมูล 2 มิติ และการป้องกันบั๊กอันตราย Array Index Out-of-Bounds
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลองอาเรย์ 1D &amp; 2D ใน RAM</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำใบงาน 9 &amp; Lab 9-1..9-4</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวข้อหลักของแถวลำดับ (Arrays) สัปดาห์ที่ 13</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 9.1 1D Array & Zero-based Indexing -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">9.1</span> แนวคิดและการประกาศอาเรย์ 1 มิติ</h3>
+          <p>
+            <strong>อาเรย์ (Array)</strong> คือตัวแปรชุดที่จองพื้นที่ในหน่วยความจำ (RAM) เรียงต่อกันเป็นช่อง ๆ เพื่อเก็บข้อมูล<strong>ชนิดเดียวกัน</strong>ภายใต้ชื่อตัวแปรเดียว โดยอ้างอิงแต่ละช่องผ่าน <strong>ดัชนี (Index)</strong> ในเครื่องหมายก้ามปู <code>[ ]</code>
+          </p>
+          <pre class="code-block"><span class="cmt">// รูปแบบ: ชนิดข้อมูล ชื่ออาเรย์[ขนาดจำนวนช่อง];</span>
+<span class="kw">int</span> arr[<span class="num">5</span>];                      <span class="cmt">// จอง 5 ช่อง (ยังเป็นค่าขยะหากเป็นตัวแปร local)</span>
+<span class="kw">int</span> score[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>};     <span class="cmt">// ช่อง [0]=10, [1]=20, [2]=30 ที่เหลือ [3],[4] เป็น 0!</span>
+<span class="kw">int</span> zeros[<span class="num">5</span>] = {<span class="num">0</span>};              <span class="cmt">// เคลียร์ทุกช่องเป็น 0 ทั้งหมด</span></pre>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ช่องหน่วยความจำ</th><th><code>score[0]</code></th><th><code>score[1]</code></th><th><code>score[2]</code></th><th><code>score[3]</code></th><th><code>score[4]</code></th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>ค่าที่เก็บ</strong></td><td><code>10</code></td><td><code>20</code></td><td><code>30</code></td><td><code>0</code> (อัตโนมัติ)</td><td><code>0</code> (อัตโนมัติ)</td></tr>
+                <tr><td><strong>ดัชนี (Index)</strong></td><td>ตัวที่ 1 = <code>0</code></td><td>ตัวที่ 2 = <code>1</code></td><td>ตัวที่ 3 = <code>2</code></td><td>ตัวที่ 4 = <code>3</code></td><td>ตัวสุดท้าย = <code>N-1</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>📌 กฎเหล็ก Zero-Based Indexing:</strong> อาเรย์ขนาด <code>N</code> ช่อง จะมีดัชนีที่ใช้ได้ตั้งแต่ <strong><code>0</code> ถึง <code>N - 1</code> เสมอ</strong> (ไม่มีช่องที่ <code>score[5]</code> สำหรับอาเรย์ขนาด 5 ช่อง!)
+          </div>
+        </article>
+
+        <!-- 9.2 For Loop with 1D Array -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">9.2</span> การใช้ <code>for</code> loop ร่วมกับอาเรย์</h3>
+          <p>
+            คำสั่ง <code>for</code> เป็นคู่หูหลักของอาเรย์ เพราะเราสามารถใช้ตัวแปรนับรอบ <code>i</code> แทนตำแหน่งดัชนี <code>arr[i]</code> ได้โดยตรง ทั้งการวนรับค่า หาผลรวม/ค่าเฉลี่ย และการวนย้อนลำดับ:
+          </p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> data[<span class="num">4</span>];
+    <span class="kw">int</span> sum = <span class="num">0</span>;
+
+    <span class="cmt">// 1) วนเดินหน้ารับค่าและบวกสะสม: i = 0 ถึง n - 1</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {
+        scanf(<span class="str">"%d"</span>, &amp;data[i]);   <span class="cmt">// อย่าลืม &amp; หน้า data[i]</span>
+        sum += data[i];
+    }
+    printf(<span class="str">"Avg = %.2f\n"</span>, (<span class="kw">float</span>)sum / <span class="num">4</span>);
+
+    <span class="cmt">// 2) วนย้อนกลับจากหลังมาหน้า: เริ่มที่ n - 1 ลงมาจนถึง 0</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">4</span> - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) {
+        printf(<span class="str">"%d "</span>, data[i]);
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="callout sage">
+            <strong>สังเกตลูปย้อนกลับ:</strong> เริ่มต้นที่ช่องสุดท้าย <code>i = n - 1</code> เงื่อนไขคือ <strong><code>i &gt;= 0</code></strong> (เพื่อให้ทำงานช่อง <code>0</code> ด้วย) และปรับค่าลดลงทีละหนึ่งด้วย <code>i--</code>
+          </div>
+        </article>
+
+        <!-- 9.3 2D Array -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">9.3</span> อาเรย์ 2 มิติ (<code>table[ROW][COL]</code>)</h3>
+          <p>
+            อาเรย์ 2 มิติเปรียบเสมือนตารางที่มี <strong>แถวแนวนอน (Row)</strong> และ <strong>หลักแนวตั้ง (Column)</strong> โดยตัวเลขก้ามปูตัวแรกคือจำนวนแถว และตัวหลังคือจำนวนหลักเสมอ: <code>ชนิดข้อมูล ชื่อ[แถว][หลัก];</code>
+          </p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="cmt">// ตาราง 2 แถว × 3 หลัก กำหนดค่าเริ่มต้นด้วยปีกกาซ้อนปีกกา</span>
+    <span class="kw">int</span> table[<span class="num">2</span>][<span class="num">3</span>] = {
+        {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>},   <span class="cmt">// แถวที่ 0: [0][0]=1, [0][1]=2, [0][2]=3</span>
+        {<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>}    <span class="cmt">// แถวที่ 1: [1][0]=4, [1][1]=5, [1][2]=6</span>
+    };
+
+    <span class="cmt">// ใช้ Nested for loop: ลูปนอกคุมแถว (r), ลูปในคุมหลัก (c)</span>
+    <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">0</span>; r &lt; <span class="num">2</span>; r++) {
+        <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">0</span>; c &lt; <span class="num">3</span>; c++) {
+            printf(<span class="str">"%d "</span>, table[r][c]);
+        }
+        printf(<span class="str">"\n"</span>); <span class="cmt">// ขึ้นบรรทัดใหม่เมื่อจบแต่ละแถว</span>
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="callout white">
+            <strong>จำนวนช่องทั้งหมดในตาราง:</strong> อาเรย์ <code>int matrix[3][4];</code> จะเก็บข้อมูลจำนวนเต็มได้ทั้งหมด <code>3 × 4 = 12</code> ช่อง (แถว <code>0..2</code> และหลัก <code>0..3</code>)
+          </div>
+        </article>
+
+        <!-- 9.4 Out of Bounds & Sizing Pitfalls -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">9.4</span> จุดผิดพลาดร้ายแรง: Out-of-Bounds</h3>
+          <p>
+            ภาษา C <strong>ไม่ตรวจสอบขอบเขตอาเรย์อัตโนมัติขณะรัน!</strong> หากเขียนดัชนีทะลุขนาดที่จองไว้ (<strong>Array Index Out-of-Bounds</strong>) โปรแกรมจะไปอ่านค่าขยะหรือเขียนทับหน่วยความจำของตัวแปรอื่น จนผลลัพธ์เพี้ยนหรือแครช (<code>Segmentation fault</code>)
+          </p>
+          <pre class="code-block"><span class="kw">int</span> x[<span class="num">10</span>]; <span class="cmt">// ดัชนีที่ถูกต้องมีแค่ x[0] ถึง x[9] เท่านั้น!</span>
+
+<span class="cmt">// ❌ ผิดร้ายแรง: ใช้ i &lt;= 10 ทำให้รอบสุดท้ายเผลอเข้าถึง x[10] ที่อยู่นอกอาเรย์!</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= <span class="num">10</span>; i++) {
+    x[i] = <span class="num">0</span>;
+}
+
+<span class="cmt">// ✅ ถูกต้อง: ใช้เครื่องหมาย &lt; ขนาดอาเรย์เสมอ</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">10</span>; i++) {
+    x[i] = <span class="num">0</span>;
+}</pre>
+          <div class="callout">
+            <strong>⚠️ การจองขนาดอาเรย์ตามเงื่อนไขโจทย์:</strong> หากโจทย์ระบุว่าข้อมูลมีจำนวน <code>n</code> ตัว โดย <code>2 &lt;= n &lt;= 20</code> ต้องประกาศขนาดอาเรย์ให้รองรับค่าสูงสุดของโจทย์เสมอ เช่น <code>float score[20];</code> (หรือเผื่อเป็น <code>score[25]</code>) แล้ววนลูปใช้งานจริงเพียง <code>0</code> ถึง <code>n - 1</code>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>กระดานจำลองอาเรย์ 1 มิติย้อนกลับ &amp; ตารางอาเรย์ 2 มิติ</h2>
+        <p class="section-sub">ปรับชุดตัวเลขในช่อง Input แล้วกด <strong>⚡ จำลองค่าใหม่</strong> และ <strong>▶ Step ถัดไป</strong> เพื่อดูดัชนีอาเรย์แต่ละช่องใน RAM แบบเห็นภาพชัดเจน (โจทย์คู่ขนาน Spoiler-Free)</p>
+      </div>
+
+      <div id="ch09-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ (Spoiler-Free)</span>
+        <h2>แนวทางทำใบงานที่ 9 และ <code>Lab 9-1</code> ถึง <code>Lab 9-4</code></h2>
+        <p class="section-sub">สรุปแนวคิด ขั้นตอนอัลกอริทึม รูปแบบ Input/Output และจุดระวังก่อนลงมือเขียนโค้ดจริงใน OnlineGDB</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <!-- Worksheet 9 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 9 อาเรย์ 1 มิติ และ 2 มิติ</h3>
+            <span class="tag-chip yellow">กระดาษ / ใบงาน</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>ขอบเขตเนื้อหา:</strong> ฝึกเขียนคำสั่งประกาศและกำหนดค่าเริ่มต้นให้อาเรย์ ไล่ผลลัพธ์ (Trace) ของลูปที่อ่าน/แก้ไขค่าในอาเรย์ 1D และตาราง 2D รวมถึงจับผิดโค้ดที่อ้างอิง Index เกินขอบเขต</p>
+            <div class="edge-box">
+              <strong>📌 จุดที่มักพลาดในใบงาน:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• หากกำหนดค่าเริ่มต้นไม่ครบทุกช่อง เช่น <code>int a[5] = {4, 9};</code> ช่องที่เหลือ <code>a[2], a[3], a[4]</code> จะมีค่าเป็น <strong><code>0</code></strong> (ไม่ใช่ค่าขยะ)</li>
+                <li>• เวลาไล่ตาราง 2 มิติ <code>a[r][c]</code> ต้องดูเลขแถว <code>r</code> (แนวนอน เริ่มจาก 0) ก่อน แล้วค่อยไล่เลขหลัก <code>c</code> (แนวตั้ง เริ่มจาก 0)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 9-1 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 9-1 แสดงค่าในอาเรย์ &amp; นับจำนวนเลขคี่</h3>
+            <span class="tag-chip sage">เติมโค้ดในโครงสร้าง</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> โจทย์เตรียมโครงสร้างโปรแกรมและอาเรย์เริ่มต้นไว้ให้แล้ว ให้นักศึกษาเติมลูปเพื่อ (1) พิมพ์สมาชิกทุกตัวอยู่ในวงเล็บก้ามปู <code>[...]</code> และ (2) นับว่าในอาเรย์มี<strong>เลขคี่</strong>ทั้งหมดกี่จำนวน</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>แนวคิดอัลกอริทึม</strong>1. พิมพ์ '[' ก่อนเข้าลูป
+2. วน i = 0 ถึง N-1 พิมพ์ค่าแต่ละช่อง
+   คั่นช่องว่างเฉพาะระหว่างตัวเลข!
+3. เช็คเลขคี่ (val % 2 != 0) เพื่อ count++
+4. จบลูปพิมพ์ ']' และแสดงจำนวนเลขคี่</div>
+              <div class="io-box"><strong>ข้อสังเกตรูปแบบ Output</strong>[10 15 22 7 9]
+ระวัง! ห้ามมีช่องว่างเกินหน้าตัวแรก
+หรือหลังตัวสุดท้ายก่อนเครื่องหมาย ']'
+เช่น [10 15 22 7 9 ]  &lt;-- ผิด!</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>แก้ปัญหาช่องว่างท้ายก้ามปู:</strong> พิมพ์ช่องว่างคั่นเฉพาะเมื่อ <code>i &lt; N - 1</code> (หรือพิมพ์ช่องว่างหน้าตัวเลขเมื่อ <code>i &gt; 0</code>) เพื่อให้ตัวสุดท้ายติดกับ <code>]</code> พอดี</li>
+                <li>• การเช็คเลขคี่แนะนำให้ใช้ <code>arr[i] % 2 != 0</code> (รองรับทั้งบวกและลบได้ดีกว่า <code>== 1</code>) และอย่าลืมตั้งตัวแปรนับเริ่มต้นเป็น <code>0</code></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 9-2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 9-2 รับค่า 10 จำนวนแล้วพิมพ์ย้อนลำดับ</h3>
+            <span class="tag-chip sage">Reverse Traversal</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> รับจำนวนเต็ม <code>10</code> จำนวนจากผู้ใช้มาเก็บลงในอาเรย์ 1 มิติขนาด 10 ช่อง แล้วแสดงผลเรียงย้อนกลับจากตัวสุดท้ายมาหาตัวแรก</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>ขั้นตอนการทำงาน</strong>1. ประกาศ int arr[10];
+2. ลูปที่ 1: i = 0 ถึง 9
+   รับค่าด้วย scanf("%d", &amp;arr[i]);
+3. ลูปที่ 2: i = 9 ลดลงถึง 0 (i--)
+   พิมพ์ค่า arr[i] ตามรูปแบบโจทย์</div>
+              <div class="io-box"><strong>ทิศทางดัชนี (Index)</strong>เก็บเข้า: arr[0] → arr[1] → ... → arr[9]
+พิมพ์ออก: arr[9] → arr[8] → ... → arr[0]</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• อาเรย์ 10 ช่อง ตัวสุดท้ายคือดัชนี <strong><code>9</code></strong> (ห้ามเริ่มลูปย้อนกลับที่ <code>i = 10</code> เด็ดขาด เพราะ <code>arr[10]</code> อยู่นอกอาเรย์!)</li>
+                <li>• เงื่อนไขลูปย้อนกลับต้องเป็น <code>i &gt;= 0</code> หากเผลอเขียน <code>i &gt; 0</code> ข้อมูลตัวแรกสุดใน <code>arr[0]</code> จะหายไป</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 9-3 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 9-3 แสดงย้อนลำดับเฉพาะเลขคู่</h3>
+            <span class="tag-chip sage">Reverse + Filter</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> ต่อยอดจาก <code>Lab 9-2</code> โดยรับจำนวนเต็ม 10 จำนวนเก็บลงอาเรย์เหมือนเดิม แต่ตอนวนลูปแสดงผลจากหลังมาหน้า (<code>index 9</code> ลงไป <code>0</code>) ให้คัดกรองแสดง<strong>เฉพาะเลขคู่</strong>เท่านั้น</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>ขั้นตอนการคัดกรอง</strong>ภายในลูปย้อนกลับ (i = 9 ลงมา 0):
+  ตรวจสอบเงื่อนไขเลขคู่
+  (หารด้วย 2 ลงตัว เศษเป็น 0)
+  ถ้าเป็นจริง จึงสั่ง printf ออกมา</div>
+              <div class="io-box"><strong>ตัวอย่างแนวคิด (สมมติ 5 ตัว)</strong>รับเข้า: 3  8  12  5  10
+ย้อนกลับทั้งหมด: 10, 5, 12, 8, 3
+กรองเฉพาะเลขคู่: 10 12 8</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• เลข <code>0</code> และเลขคู่ติดลบ (เช่น <code>-4</code>) เมื่อนำมา <code>% 2 == 0</code> จะเป็นจริงและถือเป็นเลขคู่ตามคณิตศาสตร์</li>
+                <li>• ตรวจสอบตัวคั่นระหว่างตัวเลข (เว้นวรรค หรือ ขึ้นบรรทัดใหม่) และข้อความนำหน้าผลลัพธ์ให้ตรงกับตัวอย่างโจทย์ใน OnlineGDB ทุกตัวอักษร</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 9-4 -->
+        <article class="lab-card" style="grid-column: 1 / -1;">
+          <div class="lab-card-hdr">
+            <h3>Lab 9-4 คำนวณคะแนนเฉลี่ยของนักเรียน <code>n</code> คน (<code>2 &lt;= n &lt;= 20</code>)</h3>
+            <span class="tag-chip yellow">Float Array &amp; Average</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> รับจำนวนนักเรียน <code>n</code> คนก่อน (โดยโจทย์กำหนดช่วง <code>2 &lt;= n &lt;= 20</code>) จากนั้นวนรับคะแนนของนักเรียนแต่ละคนซึ่งเป็นทศนิยมได้ เก็บลงในอาเรย์ <code>float</code> แล้วคำนวณหาค่าเฉลี่ยแสดงผลทศนิยม 2 ตำแหน่ง</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>ขั้นตอนอัลกอริทึม</strong>1. เตรียม float scores[20]; และ float sum = 0.0f;
+2. รับจำนวนคน n ด้วย scanf("%d", &amp;n);
+3. วนลูป i = 0 ถึง n - 1:
+   รับคะแนนเข้า scores[i] ด้วย "%f"
+4. วนลูปนำ scores[i] บวกสะสมเข้า sum
+5. คำนวณ avg = sum / n แล้วแสดงผลด้วย "%.2f"</div>
+              <div class="io-box"><strong>ทำไมต้องจองขนาด 20 ช่อง?</strong>เนื่องจาก 2 &lt;= n &lt;= 20
+เมื่อจอง float scores[20]; ไว้ล่วงหน้า
+ไม่ว่า testcase จะส่ง n = 2, 10 หรือ 20
+ก็จะใช้ดัชนีสูงสุดไม่เกิน scores[19] ปลอดภัย 100%!</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• ตัวแปรเก็บคะแนนแต่ละช่องและผลรวม <code>sum</code> ต้องเป็นชนิดทศนิยม (<code>float</code> หรือ <code>double</code>) หากเผลอใช้ <code>int</code> ทศนิยมของคะแนนจะถูกตัดทิ้งตั้งแต่ตอนรับค่า!</li>
+                <li>• ตรวจสอบ Format Specifier ตอนรับค่า (<code>%f</code> คู่กับ <code>float</code>, <code>%lf</code> คู่กับ <code>double</code>) และตอนแสดงผลต้องใช้ <strong><code>%.2f</code></strong> เพื่อให้ได้ทศนิยม 2 ตำแหน่งเป๊ะ</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>เช็กความแม่นยำเรื่อง Array 1D &amp; 2D ก่อนเข้าห้องแล็บ</h2>
+      </div>
+
+      <div id="ch09-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch08.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 8 ฟังก์ชัน (Functions)</a>
+      <a href="ch10.html" class="btn btn-push-lg">บทถัดไป: บทที่ 10 ข้อความและตัวชี้ (Strings &amp; Pointers) →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 9 อาเรย์ 1D &amp; 2D</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      function parseNumbers(raw, count, fallback) {
+        var parts = String(raw || '').replace(/^\s+|\s+$/g, '').split(/[\s,]+/);
+        var res = [];
+        for (var i = 0; i < parts.length && res.length < count; i++) {
+          var v = parseInt(parts[i], 10);
+          if (!isNaN(v)) {
+            if (v > 999) v = 999;
+            if (v < -999) v = -999;
+            res.push(v);
+          }
+        }
+        while (res.length < count) {
+          res.push(fallback[res.length] || 0);
+        }
+        return res;
+      }
+
+      window.initSimulator('ch09-sim', {
+        scenarios: [
+          {
+            id: 'arr1d_rev_filter',
+            label: '1) อาเรย์ 1 มิติ (5 ช่อง): วนย้อนกลับ + กรองค่า > 10',
+            windowTitle: 'sim://ch09-array1d-reverse-filter.c',
+            inputs: [
+              { key: 'vals', label: 'ค่า 5 ช่อง (คั่นช่องว่าง):', type: 'text', value: '12 7 25 8 15', wide: true }
+            ],
+            build: function (inp) {
+              var arr = parseNumbers(inp.vals, 5, [12, 7, 25, 8, 15]);
+
+              var code = [
+                '#include <stdio.h>',
+                '// ตัวอย่างคู่ขนาน: วนอาเรย์ 5 ช่องย้อนจากหลังมาหน้า กรองค่า > 10',
+                'int main(void) {',
+                '    int box[5] = {' + arr.join(', ') + '};',
+                '    for (int i = 4; i >= 0; i--) {',
+                '        if (box[i] > 10) {',
+                '            printf("%d ", box[i]);',
+                '        }',
+                '    }',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'a1', shape: 'oval', text: 'START' },
+                { id: 'a2', shape: 'proc', text: 'จอง box[0..4] ใน RAM' },
+                { id: 'a3', shape: 'cond', text: 'ลูปย้อนกลับ: i >= 0 ?', arrowLabel: 'จริง' },
+                { id: 'a4', shape: 'cond', text: 'ตรวจ box[i] > 10 ?', arrowLabel: 'จริง' },
+                { id: 'a5', shape: 'io', text: 'พิมพ์ค่า box[i] ออกหน้าจอ' },
+                { id: 'a6', shape: 'proc', text: 'ลดค่าดัชนี i--' },
+                { id: 'a7', shape: 'oval', text: 'END' }
+              ];
+
+              function buildRam(activeIdx, extraCells) {
+                var cells = [];
+                for (var k = 0; k < 5; k++) {
+                  cells.push({
+                    name: 'box[' + k + ']',
+                    type: 'int',
+                    addr: '0x10' + (k * 4).toString(16).toUpperCase(),
+                    val: String(arr[k]),
+                    changed: k === activeIdx
+                  });
+                }
+                return cells.concat(extraCells || []);
+              }
+
+              var steps = [];
+              var printed = [];
+
+              steps.push({
+                badge: 'จองอาเรย์ box[5] ใน RAM',
+                line: 4,
+                flowId: 'a2',
+                ram: buildRam(-1, []),
+                console: '',
+                explain: 'ประกาศ int box[5] จองหน่วยความจำต่อเนื่อง 5 ช่อง ดัชนีเริ่มจาก box[0] ถึง box[4] (ช่องละ 4 bytes)'
+              });
+
+              for (var i = 4; i >= 0; i--) {
+                var curVal = arr[i];
+                var pass = curVal > 10;
+
+                steps.push({
+                  badge: 'รอบ i = ' + i + ' (ตรวจ box[' + i + '] = ' + curVal + ')',
+                  line: 6,
+                  flowId: 'a4',
+                  ram: buildRam(i, [
+                    { name: 'i (ดัชนี)', type: 'int', addr: '0x200', val: String(i), changed: true },
+                    { name: 'box[i] > 10', type: 'cond', addr: 'ALU', val: pass ? 'จริง (1)' : 'เท็จ (0)', changed: true }
+                  ]),
+                  console: printed.join(' '),
+                  explain: 'อ้างอิงช่อง box[' + i + '] ซึ่งเก็บค่า ' + curVal + ' นำมาเทียบ ' + curVal + ' > 10 ได้ผลเป็น' + (pass ? 'จริง จึงเข้าไปพิมพ์ค่า' : 'เท็จ จึงข้ามคำสั่ง printf')
+                });
+
+                if (pass) {
+                  printed.push(curVal);
+                  steps.push({
+                    badge: 'พิมพ์ box[' + i + '] = ' + curVal,
+                    line: 7,
+                    flowId: 'a5',
+                    ram: buildRam(i, [
+                      { name: 'i (ดัชนี)', type: 'int', addr: '0x200', val: String(i), changed: false }
+                    ]),
+                    console: printed.join(' ') + ' ',
+                    explain: 'พิมพ์ค่า ' + curVal + ' ออกทางหน้าจอ แล้วเตรียมลดค่า i ลง 1 (i--)'
+                  });
+                }
+              }
+
+              steps.push({
+                badge: 'i ลดเหลือ -1 (จบการวนลูป)',
+                line: 10,
+                flowId: 'a7',
+                ram: buildRam(-1, [
+                  { name: 'i (ดัชนี)', type: 'int', addr: '0x200', val: '-1 (หยุดลูป)', changed: true }
+                ]),
+                console: printed.length ? printed.join(' ') + ' ' : '(ไม่มีค่าที่มากกว่า 10)',
+                explain: 'เมื่อ i ลดลงเหลือ -1 เงื่อนไข i >= 0 จึงเป็นเท็จ ออกจากลูปและจบการทำงานอย่างปลอดภัยโดยไม่หลุดขอบอาเรย์'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'arr2d_sum',
+            label: '2) อาเรย์ 2 มิติ (2×3): ไล่แถว r × หลัก c หาผลรวม',
+            windowTitle: 'sim://ch09-array2d-grid-sum.c',
+            inputs: [
+              { key: 'gridVals', label: 'ตาราง 2×3 (6 จำนวน):', type: 'text', value: '4 10 6 5 8 7', wide: true }
+            ],
+            build: function (inp) {
+              var flat = parseNumbers(inp.gridVals, 6, [4, 10, 6, 5, 8, 7]);
+              var g = [
+                [flat[0], flat[1], flat[2]],
+                [flat[3], flat[4], flat[5]]
+              ];
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int grid[2][3] = {{' + g[0].join(', ') + '}, {' + g[1].join(', ') + '}};',
+                '    int total = 0;',
+                '    for (int r = 0; r < 2; r++) {',
+                '        for (int c = 0; c < 3; c++) {',
+                '            total += grid[r][c];',
+                '        }',
+                '    }',
+                '    printf("Grid Sum = %d\\n", total);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'm1', shape: 'oval', text: 'START' },
+                { id: 'm2', shape: 'proc', text: 'จอง grid[2][3] และ total = 0' },
+                { id: 'm3', shape: 'cond', text: 'ลูปนอก (แถว): r < 2 ?', arrowLabel: 'จริง' },
+                { id: 'm4', shape: 'cond', text: 'ลูปใน (หลัก): c < 3 ?', arrowLabel: 'จริง' },
+                { id: 'm5', shape: 'proc', text: 'total += grid[r][c] ; c++' },
+                { id: 'm6', shape: 'io', text: 'แสดงผลรวม Grid Sum' },
+                { id: 'm7', shape: 'oval', text: 'END' }
+              ];
+
+              function buildGridRam(actR, actC, totalVal, totalChanged, extra) {
+                var cells = [];
+                var offset = 0;
+                for (var rr = 0; rr < 2; rr++) {
+                  for (var cc = 0; cc < 3; cc++) {
+                    cells.push({
+                      name: 'grid[' + rr + '][' + cc + ']',
+                      type: 'แถว ' + rr + ',หลัก ' + cc,
+                      addr: '0x3' + (offset < 16 ? '0' : '') + offset.toString(16).toUpperCase(),
+                      val: String(g[rr][cc]),
+                      changed: rr === actR && cc === actC
+                    });
+                    offset += 4;
+                  }
+                }
+                cells.push({
+                  name: 'total',
+                  type: 'int',
+                  addr: '0x320',
+                  val: String(totalVal),
+                  changed: !!totalChanged
+                });
+                return cells.concat(extra || []);
+              }
+
+              var steps = [];
+              var total = 0;
+              var traceLog = [];
+
+              steps.push({
+                badge: 'จองตาราง 2×3 (6 ช่อง) ใน RAM',
+                line: 3,
+                flowId: 'm2',
+                ram: buildGridRam(-1, -1, 0, true, []),
+                console: '',
+                explain: 'ตาราง grid[2][3] มี 2 แถว (r = 0..1) แถวละ 3 หลัก (c = 0..2) เรียงต่อเนื่องกันใน RAM ทั้งหมด 6 ช่อง'
+              });
+
+              for (var r = 0; r < 2; r++) {
+                for (var c = 0; c < 3; c++) {
+                  var cellVal = g[r][c];
+                  var prevTotal = total;
+                  total += cellVal;
+                  traceLog.push('อ่าน grid[' + r + '][' + c + '] = ' + cellVal + ' -> total = ' + prevTotal + ' + ' + cellVal + ' = ' + total);
+
+                  steps.push({
+                    badge: 'แถว r=' + r + ', หลัก c=' + c + ' (บวก ' + cellVal + ')',
+                    line: 7,
+                    flowId: 'm5',
+                    ram: buildGridRam(r, c, total, true, [
+                      { name: 'r , c', type: 'index', addr: 'loop', val: 'r=' + r + ', c=' + c, changed: true }
+                    ]),
+                    console: traceLog.join('\n'),
+                    explain: 'ลูปนอกอยู่ที่แถว r = ' + r + ' ลูปในเลื่อนมาหลัก c = ' + c + ' ดึงค่า grid[' + r + '][' + c + '] (' + cellVal + ') บวกสะสมเข้า total เป็น ' + total
+                  });
+                }
+              }
+
+              steps.push({
+                badge: 'ครบทุกแถวและหลัก แสดงผลรวม',
+                line: 10,
+                flowId: 'm6',
+                ram: buildGridRam(-1, -1, total, true, []),
+                console: traceLog.join('\n') + '\nGrid Sum = ' + total,
+                explain: 'เมื่อลูปในวิ่งครบ 3 หลักทั้ง 2 แถว (รวม 6 รอบ) จะออกจาก Nested loop และพิมพ์ผลรวมทั้งหมด = ' + total
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch09-quiz', [
+        {
+          q: 'หากประกาศอาเรย์ int scores[8] = {15, 20, 25}; ข้อใดกล่าวถูกต้องทั้งหมด?',
+          options: [
+            'ก. ดัชนีช่องสุดท้ายคือ scores[8] และมีค่าเป็น 0',
+            'ข. scores[0] มีค่า 15, scores[3] มีค่า 0 และดัชนีช่องสุดท้ายที่ใช้ได้คือ scores[7]',
+            'ค. scores[1] มีค่า 15 และช่องที่ไม่ได้ระบุค่าจะเก็บค่าขยะเสมอ',
+            'ง. อาเรย์นี้เก็บข้อมูลได้ทั้งหมด 9 ช่อง คือดัชนี 0 ถึง 8'
+          ],
+          answer: 1,
+          explain: 'อาเรย์ขนาด 8 ช่องมีดัชนี 0 ถึง 7 (N-1) โดย scores[0]=15, scores[1]=20, scores[2]=25 และเมื่อมีการกำหนดค่าเริ่มต้นบางส่วน ช่องที่เหลือ (scores[3] ถึง scores[7]) จะถูกตั้งเป็น 0 อัตโนมัติ'
+        },
+        {
+          q: 'ถ้าต้องการวนลูปแสดงผลสมาชิกทุกตัวของ int data[10]; ย้อนกลับจากตัวสุดท้ายมาตัวแรก ต้องเขียนหัวลูป for อย่างไร?',
+          options: [
+            'ก. for (int i = 10; i >= 0; i--)',
+            'ข. for (int i = 10; i > 0; i--)',
+            'ค. for (int i = 9; i >= 0; i--)',
+            'ง. for (int i = 9; i > 0; i--)'
+          ],
+          answer: 2,
+          explain: 'ข้อมูล 10 ช่องมีดัชนีตั้งแต่ 0 ถึง 9 ดังนั้นตัวสุดท้ายต้องเริ่มที่ i = 9 และวนลดค่า i-- จนถึงช่องแรกสุดคือ i >= 0 (หากเริ่มที่ 10 จะเกิด Out-of-Bounds และหากใช้ i > 0 จะตกช่อง data[0] ไป)'
+        },
+        {
+          q: 'จากอาเรย์ 2 มิติ int mat[2][3] = {{4, 7, 9}, {1, 5, 8}}; นิพจน์ mat[1][2] อ้างอิงถึงค่าใด?',
+          options: [
+            'ก. 4',
+            'ข. 7',
+            'ค. 5',
+            'ง. 8'
+          ],
+          answer: 3,
+          explain: 'ดัชนีตัวแรก [1] คือแถวที่ 2 (แถว {1, 5, 8} เพราะเริ่มนับแถวแรกเป็น 0) และดัชนีตัวหลัง [2] คือหลักที่ 3 ในแถวนั้น (เริ่มนับหลัก 0=1, หลัก 1=5, หลัก 2=8) จึงได้ค่า 8'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (2/2569) — Interactive Course Hub</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500,600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- 1. FIXED NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/>
+          </svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="#lab0-setup">เตรียมระบบ W1</a>
+        <a href="#curriculum">บทเรียน 16 สัปดาห์</a>
+        <a href="#how-it-works">วิธีเรียน</a>
+        <a href="#grading">เกณฑ์คะแนน</a>
+      </nav>
+
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="เลือกบทเรียน"></select>
+        <a href="lessons/ch01.html" class="btn btn-sm btn-black">เริ่มบทที่ 1 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- 2. HERO SECTION -->
+  <section class="bg-yellow-dots border-b-2">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill-badge">⚡ ภาคการศึกษา 2/2569 · รหัสวิชา 31-407-100-101</span>
+        <h1 class="hero-title">
+          เรียนเขียนโค้ด <span class="stroke-word">ภาษา C</span><br />
+          เข้าใจถึงระดับ RAM
+        </h1>
+        <p class="hero-lead">
+          สื่อการสอนและห้องแล็บจำลองแบบ <strong>Interactive Step-by-Step</strong> ยึดตาม Course Schedule รายวิชาการโปรแกรมคอมพิวเตอร์ มทร.อีสาน ครบทั้งทฤษฎี ผังงาน การไล่ค่าตัวแปร และแนวคิดเตรียมลุยโจทย์ OnlineGDB โดยไม่สปอยล์เฉลย
+        </p>
+        <div class="cta-group">
+          <a href="#curriculum" class="btn btn-lg btn-push-lg">ดูตารางเรียน 16 สัปดาห์ →</a>
+          <a href="#lab0-setup" class="btn btn-lg btn-white">ตรวจรูปแบบส่ง Lab 0</a>
+        </div>
+      </div>
+
+      <!-- Browser Mockup Dashboard -->
+      <div class="browser-mockup">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <span class="browser-dot red"></span>
+            <span class="browser-dot yellow"></span>
+            <span class="browser-dot green"></span>
+          </div>
+          <div class="browser-title">rmuti-compro://2-2569/dashboard.c</div>
+          <span class="tag-chip yellow">3 (2-3-5)</span>
+        </div>
+        <div class="browser-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+            <div style="background:var(--sage);border:var(--border);border-radius:12px;padding:14px;">
+              <div class="mono" style="font-size:0.75rem;font-weight:700;">LECTURE (ทุกกลุ่ม)</div>
+              <div style="font-family:var(--font-heading);font-size:1.3rem;font-weight:800;margin-top:4px;">จันทร์ 17:00–19:00</div>
+              <div style="font-size:0.84rem;">Online ผ่าน MS Teams (<code>yhi7mup</code>)</div>
+            </div>
+            <div style="background:var(--charcoal);color:var(--white);border:var(--border);border-radius:12px;padding:14px;">
+              <div class="mono" style="font-size:0.75rem;font-weight:700;color:var(--yellow);">PRACTICE &amp; LAB</div>
+              <div style="font-family:var(--font-heading);font-size:1.3rem;font-weight:800;margin-top:4px;color:var(--white);">11 บท · 46 โจทย์</div>
+              <div style="font-size:0.84rem;color:var(--sage);">ใบงานในห้อง + OnlineGDB</div>
+            </div>
+          </div>
+
+          <div class="code-block" style="margin-top:0;">
+<span class="cmt">/* ตัวอย่างมาตรฐาน C11 ที่ใช้ตลอดรายวิชา 2/2569 */</span>
+<span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> chapters = <span class="num">11</span>;
+    printf(<span class="str">"Ready for ComPro 2/2569 (%d Chapters)!\n"</span>, chapters);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:2px solid var(--gray-100);">
+            <span class="tag-chip">กลางภาค: 19–26 ธ.ค. 69</span>
+            <span class="tag-chip sage">ปลายภาค: 20–28 ก.พ. 70</span>
+            <a href="lessons/ch01.html" class="btn btn-sm btn-yellow">ทดลอง Simulator →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MARQUEE BAR -->
+  <div class="marquee-bar" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item">NUMBER SYSTEMS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">PRINTF &amp; SCANF</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">FLOWCHART DESIGN</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">IF-ELSE &amp; SWITCH</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">WHILE &amp; FOR LOOPS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">TRACE TABLE &amp; DEBUGGING</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">FUNCTIONS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">1D &amp; 2D ARRAYS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">STRINGS &amp; POINTERS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">STRUCT &amp; FILE I/O</span>
+      <span class="marquee-item">•</span>
+      <!-- Duplicate for seamless loop -->
+      <span class="marquee-item">NUMBER SYSTEMS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">PRINTF &amp; SCANF</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">FLOWCHART DESIGN</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">IF-ELSE &amp; SWITCH</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">WHILE &amp; FOR LOOPS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">TRACE TABLE &amp; DEBUGGING</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">FUNCTIONS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">1D &amp; 2D ARRAYS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">STRINGS &amp; POINTERS</span>
+      <span class="marquee-item">•</span>
+      <span class="marquee-item">STRUCT &amp; FILE I/O</span>
+    </div>
+  </div>
+
+  <!-- 4. PROBLEM VS SOLUTION + W1 LAB 0 VALIDATOR -->
+  <section class="section-pad bg-white" id="lab0-setup">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ทำไมต้องเรียนแบบ Step-by-Step?</span>
+        <h2>เปลี่ยนจากการท่องจำโค้ด เป็นการมองเห็นกลไกการทำงานจริง</h2>
+        <p class="section-sub">ออกแบบมาเพื่อแก้จุดที่นักศึกษาวิศวกรรมศาสตร์มักติดขัดเวลาเริ่มต้นเขียนภาษา C ครั้งแรก</p>
+      </div>
+
+      <div class="prob-sol-grid">
+        <div class="card-problem">
+          <span class="tag-chip">รูปแบบที่มักพลาด</span>
+          <h3 style="font-size:1.55rem;margin-top:12px;">ท่องจำหรือก๊อปวางโค้ดโดยไม่เห็นภาพ</h3>
+          <ul class="check-list">
+            <li><span class="list-icon x">✕</span><span>ไม่เข้าใจว่าทำไม <code>22 / 7</code> ได้ <code>3</code> แต่ <code>22.0 / 7.0</code> ได้ทศนิยม</span></li>
+            <li><span class="list-icon x">✕</span><span>ไล่ลูป <code>while</code> / <code>for</code> ในกระดาษไม่ได้เมื่อเจอข้อสอบข้อเขียน</span></li>
+            <li><span class="list-icon x">✕</span><span>สับสนเครื่องหมาย <code>&amp;</code> และ <code>*</code> ใน <code>scanf</code> กับ Pointer</span></li>
+            <li><span class="list-icon x">✕</span><span>ติด Error แดงใน OnlineGDB แล้วไม่รู้ต้องแก้บรรทัดไหน</span></li>
+          </ul>
+        </div>
+
+        <div class="card-solution">
+          <span class="tag-chip dark">แนวทางของเว็บนี้</span>
+          <h3 style="font-size:1.55rem;margin-top:12px;">เข้าใจผังงาน + จำลอง RAM + เตรียม Edge Cases</h3>
+          <ul class="check-list">
+            <li><span class="list-icon ok">✓</span><span>เรียงเนื้อหาตรงตาม <strong>Course Schedule 2/2569</strong> ทุกสัปดาห์</span></li>
+            <li><span class="list-icon ok">✓</span><span>กดเดินหน้า-ถอยหลังดูค่าตัวแปรใน RAM และหน้าจอ Console ทีละบรรทัด</span></li>
+            <li><span class="list-icon ok">✓</span><span>ใช้<strong>โจทย์คู่ขนาน (Spoiler-Free)</strong> ฝึกคิดเองก่อนลงมือทำ Lab จริง</span></li>
+            <li><span class="list-icon ok">✓</span><span>ชี้จุดดัก (Edge Cases) เช่น <code>0! = 1</code>, ข้อความมีเว้นวรรค, การอ่านไฟล์จนจบ <code>EOF</code></span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Week 1 Onboarding & Lab 0 Checker -->
+      <div class="neo-card" style="margin-top:32px;background:var(--gray-100);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+          <div>
+            <span class="pill-badge yellow">สัปดาห์ที่ 1 (2–6 พ.ย. 69) · ปฐมนิเทศ &amp; เตรียมระบบ</span>
+            <h3 style="margin-top:10px;font-size:1.45rem;">เครื่องมือตรวจรูปแบบก่อนส่ง <code>Lab 0 ทดลองรับข้อมูลและส่งงาน</code></h3>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span class="tag-chip">MS Teams: yhi7mup</span>
+            <span class="tag-chip sage">eLearning: compro692</span>
+          </div>
+        </div>
+        <p style="font-size:0.95rem;margin-bottom:14px;">
+          ใน <strong>Lab 0</strong> นักศึกษา<strong>ไม่ต้องเขียนโค้ดภาษา C และไม่ต้องกด Run</strong> เพียงตั้งชื่อบัญชี OnlineGDB เป็น <code>กลุ่มเรียน รหัสนักศึกษาไม่ใส่ขีด</code> (เช่น <code>EME1NA 683322102529</code>) แล้วพิมพ์ข้อความ 2 บรรทัดด้านล่างเพื่อกด <strong>Submit</strong> ทดสอบความถูกต้องได้เลย:
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+          <div>
+            <textarea id="lab0-input" rows="3" class="sim-input" style="width:100%;font-size:0.9rem;padding:12px;" placeholder="Name: EME1NA 683322102529&#10;Email: student.st@rmuti.ac.th">Name: EME1NA 683322102529
+Email: somchai.ja@rmuti.ac.th</textarea>
+            <div style="margin-top:10px;display:flex;gap:10px;">
+              <button type="button" class="btn btn-sm btn-black" id="lab0-check-btn">ตรวจรูปแบบ Lab 0</button>
+              <a href="https://onlinegdb.com/classroom/invite/d11VeGg48" target="_blank" rel="noopener" class="btn btn-sm btn-white">เปิดห้อง OnlineGDB ↗</a>
+            </div>
+          </div>
+          <div id="lab0-result" class="callout white" style="margin-top:0;">
+            กรอกข้อความ 2 บรรทัดด้านซ้ายแล้วกด <strong>"ตรวจรูปแบบ Lab 0"</strong> เพื่อเช็คว่ารหัสไม่ใส่ขีดและอีเมล <code>@rmuti.ac.th</code> ถูกต้องก่อนส่งจริง
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CURRICULUM FEATURE GRID (16 WEEKS / 12 INTERACTIVE MODULES) -->
+  <section class="section-pad bg-yellow-dots border-y-2" id="curriculum">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">Course Schedule ภาค 2/2569</span>
+        <h2>โครงสร้างบทเรียนและปฏิบัติการทั้ง 16 สัปดาห์</h2>
+        <p class="section-sub">ยึดหัวข้อตามตารางสอนหลักครบทั้ง 11 บท พร้อมโมดูลพิเศษสัปดาห์ที่ 9 (Debugging &amp; Trace Table)</p>
+      </div>
+
+      <!-- Part 1 Header -->
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;">
+        <span class="pill-badge dark">ครึ่งเทอมแรก · สัปดาห์ที่ 1–8 (ก่อนสอบกลางภาค 19–26 ธ.ค. 69)</span>
+        <span class="pill-badge">หยุด BUFFER วันพ่อ/รัฐธรรมนูญ: สัปดาห์ที่ 6 (7–11 ธ.ค. 69)</span>
+      </div>
+
+      <div class="feature-grid" style="margin-bottom:40px;">
+        <!-- Ch 1 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">01</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 2 · 9–13 พ.ย. 69</span>
+          </div>
+          <h3>บทที่ 1 ความรู้เบื้องต้นเกี่ยวกับคอมพิวเตอร์</h3>
+          <p>ประวัติและยุคคอมพิวเตอร์ องค์ประกอบ Hardware/Software มัลแวร์ หลักการ IPO ระบบเลขฐาน 2, 8, 10, 16 และการตัดทศนิยมชนิดข้อมูล</p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 1 + Lab 1 (10 ข้อ)</span>
+            <a href="lessons/ch01.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+
+        <!-- Ch 2 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">02</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 3 · 16–20 พ.ย. 69</span>
+          </div>
+          <h3>บทที่ 2 โครงสร้างภาษา C และคำสั่ง printf()</h3>
+          <p>ขั้นตอนการแก้ปัญหา โครงสร้างโปรแกรมภาษา C มาตรฐาน <code>int main(void)</code> กฎการตั้งชื่อตัวแปร ชนิดข้อมูล และการจัดรูปแบบ <code>printf()</code></p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 2 + Lab 2-1..2-6</span>
+            <a href="lessons/ch02.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+
+        <!-- Ch 3 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">03</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 4 · 23–27 พ.ย. 69</span>
+          </div>
+          <h3>บทที่ 3 คำสั่งรับข้อมูล scanf() และนิพจน์</h3>
+          <p>การรับค่าด้วย <code>scanf()</code> และแอดเดรส <code>&amp;</code> ตัวดำเนินการคณิตศาสตร์ <code>%</code> การหารจำนวนเต็ม vs ทศนิยม และลำดับความสำคัญเครื่องหมาย</p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 3 + Lab 3-1..3-6</span>
+            <a href="lessons/ch03.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+
+        <!-- Ch 4 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">04</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 5 · 30 พ.ย.–4 ธ.ค. 69</span>
+          </div>
+          <h3>บทที่ 4 ผังงานเบื้องต้น &amp; if-else สองทาง</h3>
+          <p>สัญลักษณ์ Flowchart มาตรฐาน ผังงานแบบลำดับ/เลือกทำ/ทำซ้ำเบื้องต้น และการตัดสินใจด้วย <code>if</code> ทางเดียว กับ <code>if-else</code> สองทาง</p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 4 + Lab 4-1..4-5</span>
+            <a href="lessons/ch04.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+
+        <!-- W6 Buffer Info Card -->
+        <article class="feature-card" style="background:var(--gray-100);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box" style="background:var(--yellow);">W6</div>
+            <span class="tag-chip">สัปดาห์ที่ 6 · 7–11 ธ.ค. 69</span>
+          </div>
+          <h3>⭐ สัปดาห์ BUFFER กลางภาค (วันหยุดราชการ)</h3>
+          <p>งดบรรยายออนไลน์และงดปฏิบัติการทุกกลุ่มเรียน (หยุดชดเชยวันพ่อแห่งชาติและวันรัฐธรรมนูญ) ใช้ทบทวนบทที่ 1–4 และเคลียร์แล็บคงค้าง</p>
+          <div class="feature-meta">
+            <span class="tag-chip">CLO 1, 2, 3, 4</span>
+            <a href="lessons/ch04.html" class="btn btn-sm btn-white">ทบทวนบท 1–4</a>
+          </div>
+        </article>
+
+        <!-- Ch 5 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">05</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 7 · 14–18 ธ.ค. 69</span>
+          </div>
+          <h3>บทที่ 5 ทางเลือกหลายทางและตรรกศาสตร์</h3>
+          <p>บันไดเงื่อนไข <code>if - else if - else</code>, <code>nested if</code>, <code>switch-case</code> ตัวดำเนินการตรรกะ <code>&amp;&amp;</code>, <code>||</code>, <code>!</code> การหาค่า Max/Min และพิกัดฉาก</p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 5 + Lab 5-1..5-6 + กว.1</span>
+            <a href="lessons/ch05.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- Part 2 Header -->
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;">
+        <span class="pill-badge dark">ครึ่งเทอมหลัง · สัปดาห์ที่ 9–16 (หลังกลางภาค → สอบปลายภาค 20–28 ก.พ. 70)</span>
+        <span class="pill-badge">W16 (15–19 ก.พ. 70): สรุปปลายภาค, ปิดรับแล็บ 100% &amp; สอบ กว.2</span>
+      </div>
+
+      <div class="feature-grid">
+        <!-- W9 Debugging -->
+        <article class="feature-card" style="border-width:2px;background:#fffdf5;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box" style="background:var(--yellow);">W9</div>
+            <span class="tag-chip yellow">สัปดาห์ที่ 9 · 28 ธ.ค. 69–1 ม.ค. 70</span>
+          </div>
+          <h3>⭐ โมดูลพิเศษ: เครื่องมือและการแก้บั๊ก (Debugging)</h3>
+          <p>กิจกรรมศึกษาด้วยตนเองช่วงหยุดสิ้นปี: วิธีอ่าน Compiler Warnings &amp; Errors แยกแยะ Syntax / Runtime / Logical Errors และสร้าง Trace Table</p>
+          <div class="feature-meta">
+            <span class="tag-chip dark">CLO 7 · Self-Study</span>
+            <a href="lessons/w09-debugging.html" class="btn btn-sm btn-black">ฝึกแก้บั๊ก →</a>
+          </div>
+        </article>
+
+        <!-- Ch 6 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">06</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 10 · 4–8 ม.ค. 70</span>
+          </div>
+          <h3>บทที่ 6 การวนรอบ (while &amp; do-while Loop)</h3>
+          <p>ผังงานแบบวนซ้ำ ความแตกต่างของ <code>while</code> (ตรวจก่อนทำ) กับ <code>do-while</code> (ทำก่อนตรวจ) ตัวแปรสะสมผลคูณ และการป้องกัน Infinite Loop</p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 6 + Lab 6-1..6-3</span>
+            <a href="lessons/ch06.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+
+        <!-- Ch 7 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">07</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 11 · 11–15 ม.ค. 70</span>
+          </div>
+          <h3>บทที่ 7 การวนรอบเชิงนับรอบ (for Loop)</h3>
+          <p>โครงสร้าง 3 ส่วนของ <code>for (เริ่ม; เงื่อนไข; ปรับค่า)</code> การเทียบ <code>while</code> ↔ <code>for</code> ลูปซ้อน (Nested Loop) และคำสั่ง <code>break</code> / <code>continue</code></p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 7 + Lab 7-1..7-4</span>
+            <a href="lessons/ch07.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+
+        <!-- Ch 8 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">08</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 12 · 18–22 ม.ค. 70</span>
+          </div>
+          <h3>บทที่ 8 ฟังก์ชัน (Functions)</h3>
+          <p>การเรียกใช้ C Standard Library (<code>&lt;math.h&gt;</code>, <code>&lt;stdio.h&gt;</code>) และการสร้าง User-defined Function (Prototype, Parameter, <code>return</code>)</p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 8 + Lab 8-1..8-4</span>
+            <a href="lessons/ch08.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+
+        <!-- Ch 9 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">09</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 13 · 25–29 ม.ค. 70</span>
+          </div>
+          <h3>บทที่ 9 อาเรย์ แถวลำดับ (Arrays 1D &amp; 2D)</h3>
+          <p>การจองพื้นที่หน่วยความจำต่อเนื่อง ดัชนี <code>0</code> ถึง <code>n-1</code> การวนรับและแสดงผลย้อนกลับ การหาค่าเฉลี่ย อาเรย์ 2 มิติ และการระวัง Index เกินขอบเขต</p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 9 + Lab 9-1..9-4</span>
+            <a href="lessons/ch09.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+
+        <!-- Ch 10 -->
+        <article class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="feature-icon-box">10</div>
+            <span class="tag-chip sage">สัปดาห์ที่ 14 · 1–5 ก.พ. 70</span>
+          </div>
+          <h3>บทที่ 10 ข้อความและตัวชี้ (Strings &amp; Pointers)</h3>
+          <p>อักขระปิดท้าย <code>'\0'</code> การอ่านข้อความทั้งบรรทัดที่มีช่องว่าง <code>&lt;string.h&gt;</code> / <code>&lt;ctype.h&gt;</code> และผังหน่วยความจำตัวชี้ <code>&amp;</code> กับ <code>*</code></p>
+          <div class="feature-meta">
+            <span class="tag-chip">ใบงาน 10 + Lab 10-1..10-4</span>
+            <a href="lessons/ch10.html" class="btn btn-sm btn-black">เข้าเรียน →</a>
+          </div>
+        </article>
+
+        <!-- Ch 11 -->
+        <article class="feature-card" style="grid-column: 1 / -1;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="feature-icon-box">11</div>
+              <div>
+                <span class="tag-chip sage">สัปดาห์ที่ 15–16 · 8–19 ก.พ. 70 (พร้อมสรุปทบทวนปลายภาค Final Review)</span>
+                <h3 style="margin-top:6px;">บทที่ 11 โครงสร้างข้อมูลและไฟล์ (Struct &amp; File I/O) + สรุปเตรียมสอบปลายภาค</h3>
+              </div>
+            </div>
+            <a href="lessons/ch11.html" class="btn btn-black">เข้าเรียนบทที่ 11 &amp; สรุปปลายภาค →</a>
+          </div>
+          <p>การสร้างชนิดข้อมูล <code>struct</code> การเข้าถึงสมาชิกด้วยจุด (<code>.</code>) การเปิดและปิดไฟล์ <code>fopen()</code> / <code>fclose()</code> การอ่านข้อมูลตัวเลขด้วย <code>fscanf()</code> วนลูปจนจบไฟล์ <code>EOF</code> การเขียนไฟล์ <code>fprintf()</code> และสรุปจุดมักผิดบทที่ 6–11 ก่อนสอบปลายภาค (<code>Lab 11-1</code> &amp; <code>Lab 11-2</code>)</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. HOW IT WORKS (DARK MODE #171e19) -->
+  <section class="section-pad bg-charcoal border-b-2" id="how-it-works">
+    <div class="container">
+      <div class="section-header center">
+        <span class="pill-badge yellow">ขั้นตอนการเรียนในแต่ละสัปดาห์</span>
+        <h2>3 ขั้นตอนเรียนให้เข้าใจจริงก่อนลงมือทำแล็บ</h2>
+        <p class="section-sub" style="color:var(--sage);">เชื่อมโยงคาบบรรยายวันจันทร์ เข้ากับใบงานและโจทย์ปฏิบัติการ OnlineGDB</p>
+      </div>
+
+      <div class="steps-flow">
+        <div class="step-node">
+          <div class="step-circle c-sage">1</div>
+          <h3>ศึกษาทฤษฎี &amp; ผังงาน</h3>
+          <p>ทบทวนแนวคิดหลักจากคาบบรรยายวันจันทร์ พร้อมตารางสรุปไวยากรณ์ภาษา C และตัวอย่างที่คัดกรองตรงตามตารางสอน</p>
+        </div>
+
+        <div class="step-node">
+          <div class="step-circle c-yellow">2</div>
+          <h3>กดรัน Step-by-Step Simulator</h3>
+          <p>ลองเปลี่ยนค่า Input สดๆ แล้วกดเดินทีละขั้น เพื่อสังเกตการไหลของ Flowchart การเปลี่ยนค่าใน RAM และผลลัพธ์บน Console</p>
+        </div>
+
+        <div class="step-node">
+          <div class="step-circle c-white">3</div>
+          <h3>เช็ค Edge Cases &amp; ลุยแล็บจริง</h3>
+          <p>อ่านแนวคิดและจุดดักของโจทย์แต่ละข้อ (เช่น กรณีค่าเป็น 0 หรือข้อความมีช่องว่าง) แล้วเขียนโค้ดด้วยตนเองใน OnlineGDB</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. GRADING & ASSESSMENT BENTO GRID -->
+  <section class="section-pad bg-white border-b-2" id="grading">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">เกณฑ์การวัดผล 100%</span>
+        <h2>สัดส่วนคะแนนและเกณฑ์ตัดเกรด (A ≥ 80)</h2>
+        <p class="section-sub">วางแผนเก็บคะแนนอย่างเป็นระบบทั้งภาคทฤษฎี ใบงานในห้องปฏิบัติการ และระบบตรวจอัตโนมัติ OnlineGDB</p>
+      </div>
+
+      <div class="bento-grid">
+        <div class="bento-card sage">
+          <div><span class="pill-badge">ฝึกปฏิบัติการ · 35%</span></div>
+          <h3 style="font-size:1.7rem;">เก็บคะแนนต่อเนื่องทุกสัปดาห์</h3>
+          <p>• <strong>LAB OnlineGDB:</strong> 20%<br />• <strong>ใบงาน 11 ชุด:</strong> 10%<br />• <strong>เช็คชื่อเข้าแล็บ:</strong> 5%</p>
+          <div class="tag-chip" style="align-self:flex-start;">ปิดรับงานแล็บ 100% ในสัปดาห์ที่ 16</div>
+        </div>
+
+        <div class="bento-card yellow">
+          <div><span class="pill-badge">สอบกลางภาค · 30%</span></div>
+          <h3 style="font-size:1.7rem;">บทที่ 1–5 (CLO 1–4)</h3>
+          <p>• <strong>สอบปรนัยในห้องแล็บ:</strong> 5%<br />• <strong>สอบอัตนัยข้อเขียน:</strong> 25%<br />• ช่วงสอบ: <strong>19–26 ธ.ค. 2569</strong></p>
+          <div class="tag-chip dark" style="align-self:flex-start;">เลขฐาน · printf/scanf · Flowchart · if-else</div>
+        </div>
+
+        <div class="bento-card dark">
+          <div><span class="pill-badge yellow">สอบปลายภาค 30% + ทฤษฎี 5%</span></div>
+          <h3 style="font-size:1.7rem;">บทที่ 6–11 (CLO 1–7)</h3>
+          <p style="color:var(--sage);">• <strong>สอบปรนัยในห้องแล็บ:</strong> 5%<br />• <strong>สอบอัตนัยข้อเขียน:</strong> 25% (20–28 ก.พ. 70)<br />• <strong>แบบทดสอบท้ายคาบทฤษฎีวันจันทร์:</strong> 5%</p>
+          <div class="tag-chip yellow" style="align-self:flex-start;">Loop · Function · Array · Pointer · Struct/File</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. ASYMMETRIC SURVIVAL TIPS (SAGE BACKGROUND #b7c6c2) -->
+  <section class="section-pad bg-sage border-b-2">
+    <div class="container">
+      <div class="section-header center">
+        <span class="pill-badge">5-Star Survival Rules</span>
+        <h2>3 กฎเหล็กที่ช่วยให้รอดทุกข้อสอบและ Testcase</h2>
+      </div>
+
+      <div class="asym-grid">
+        <article class="asym-card">
+          <div class="star-row" aria-label="ความสำคัญ 5 ดาว">★★★★★</div>
+          <h3>ระวังชนิดข้อมูล &amp; เครื่องหมาย <code>&amp;</code></h3>
+          <p>ตรวจทุกครั้งว่าใช้ <code>%d</code> กับ <code>int</code>, <code>%f</code> กับ <code>float</code> ไม่เผลอเขียน <code>22/7</code> เมื่อต้องการทศนิยม และไม่ลืมใส่ <code>&amp;</code> หน้าตัวแปรเดี่ยวใน <code>scanf()</code></p>
+          <span class="tag-chip yellow" style="align-self:flex-start;">พบบ่อยใน บทที่ 2–4</span>
+        </article>
+
+        <article class="asym-card">
+          <div class="star-row" aria-label="ความสำคัญ 5 ดาว">★★★★★</div>
+          <h3>แยกแยะ <code>=</code> กับ <code>==</code> และค่าเริ่มต้นลูป</h3>
+          <p>ในเงื่อนไข <code>if</code> / <code>while</code> ต้องใช้ <code>==</code> เพื่อเปรียบเทียบเสมอ ส่วนตัวแปรสะสมผลบวกเริ่มที่ <code>0</code> แต่สะสมผลคูณ (เช่น $n!$ หรือ $2^n$) ต้องเริ่มที่ <code>1</code></p>
+          <span class="tag-chip yellow" style="align-self:flex-start;">พบบ่อยใน บทที่ 4–7</span>
+        </article>
+
+        <article class="asym-card">
+          <div class="star-row" aria-label="ความสำคัญ 5 ดาว">★★★★★</div>
+          <h3>ระวังขอบเขต Array, <code>'\0'</code> และ <code>EOF</code></h3>
+          <p>อาร์เรย์ขนาด <code>N</code> เข้าถึงได้เฉพาะ <code>0</code> ถึง <code>N-1</code> สตริงต้องเผื่อช่องให้ <code>'\0'</code> เสมอ และการอ่านไฟล์หลายบรรทัดต้องวนเช็ค <code>fscanf(...) != EOF</code></p>
+          <span class="tag-chip yellow" style="align-self:flex-start;">พบบ่อยใน บทที่ 9–11</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. FINAL CTA & FOOTER -->
+  <section class="section-pad bg-yellow-dots">
+    <div class="container" style="text-align:center;max-width:760px;">
+      <span class="pill-badge">พร้อมเริ่มต้นภาคการศึกษา 2/2569</span>
+      <h2 style="font-size:clamp(2.1rem,4.5vw,3.3rem);margin:16px 0;">เริ่มต้นปูพื้นฐานตั้งแต่บทที่ 1 ไปจนถึงการจัดการไฟล์ในบทที่ 11</h2>
+      <p style="font-size:1.06rem;margin-bottom:26px;">เลือกบทเรียนตามสัปดาห์ที่เรียนอยู่ หรือทดลองกด Simulator ไล่การทำงานทีละขั้นได้ทันทีบนทุกอุปกรณ์</p>
+      <div class="cta-group" style="justify-content:center;">
+        <a href="lessons/ch01.html" class="btn btn-lg btn-push-lg">เริ่มเรียนบทที่ 1 (สัปดาห์ที่ 2) →</a>
+        <a href="lessons/w09-debugging.html" class="btn btn-lg btn-white">เปิดโมดูลฝึกแก้บั๊ก (W9)</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>31-407-100-101 การโปรแกรมคอมพิวเตอร์</h4>
+          <p style="font-size:0.9rem;color:var(--sage);">
+            สาขาวิชาวิศวกรรมคอมพิวเตอร์ คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์ มทร.อีสาน<br />
+            ห้องพักอาจารย์: อาคาร 3 ชั้น 3 ห้อง 331L (ผู้ประสานงาน: อ.ดร.ธีรศักดิ์ เพียงพรานทอง)
+          </p>
+          <div class="social-squares">
+            <a class="social-sq" href="https://class.eng.rmuti.ac.th/login/index.php" target="_blank" rel="noopener" title="eLearning">LMS</a>
+            <a class="social-sq" href="https://onlinegdb.com/classroom/invite/d11VeGg48" target="_blank" rel="noopener" title="OnlineGDB">GDB</a>
+            <a class="social-sq" href="#curriculum" title="ตารางสอน">W16</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>ครึ่งเทอมแรก (W1–W7)</h4>
+          <ul>
+            <li><a href="#lab0-setup">W1 · ปฐมนิเทศ &amp; Lab 0</a></li>
+            <li><a href="lessons/ch01.html">W2 · บทที่ 1 คอมพิวเตอร์ &amp; เลขฐาน</a></li>
+            <li><a href="lessons/ch02.html">W3 · บทที่ 2 โครงสร้าง C &amp; printf()</a></li>
+            <li><a href="lessons/ch03.html">W4 · บทที่ 3 scanf() &amp; นิพจน์</a></li>
+            <li><a href="lessons/ch04.html">W5 · บทที่ 4 ผังงาน &amp; if-else</a></li>
+            <li><a href="lessons/ch05.html">W7 · บทที่ 5 ทางเลือกหลายทาง &amp; ตรรกะ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>ครึ่งเทอมหลัง (W9–W16)</h4>
+          <ul>
+            <li><a href="lessons/w09-debugging.html">W9 · โมดูลพิเศษ Debugging</a></li>
+            <li><a href="lessons/ch06.html">W10 · บทที่ 6 while &amp; do-while</a></li>
+            <li><a href="lessons/ch07.html">W11 · บทที่ 7 for Loop</a></li>
+            <li><a href="lessons/ch08.html">W12 · บทที่ 8 ฟังก์ชัน</a></li>
+            <li><a href="lessons/ch09.html">W13 · บทที่ 9 อาเรย์ 1D &amp; 2D</a></li>
+            <li><a href="lessons/ch10.html">W14 · บทที่ 10 Strings &amp; Pointers</a></li>
+            <li><a href="lessons/ch11.html">W15 · บทที่ 11 Struct &amp; File I/O</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>ระบบที่ใช้ในรายวิชา</h4>
+          <ul>
+            <li><a href="https://class.eng.rmuti.ac.th/login/index.php" target="_blank" rel="noopener">eLearning (รหัสวิชา: compro692)</a></li>
+            <li><a href="https://onlinegdb.com/classroom/invite/d11VeGg48" target="_blank" rel="noopener">OnlineGDB Classroom 2/2569</a></li>
+            <li><span>MS Teams Code: <strong style="color:var(--yellow);">yhi7mup</strong></span></li>
+            <li><span>เกรด A: 80–100 | F: 0–49</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2/2569 Computer Programming · RMUTI Engineering</span>
+        <span>Neo-Brutalist Interactive Edition · Spoiler-Free Lab Preparation</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      var btn = document.getElementById('lab0-check-btn');
+      var inp = document.getElementById('lab0-input');
+      var res = document.getElementById('lab0-result');
+      if (!btn || !inp || !res) return;
+
+      btn.addEventListener('click', function () {
+        var lines = inp.value.trim().split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        var issues = [];
+        if (lines.length !== 2) {
+          issues.push('ต้องมีข้อความพอดี 2 บรรทัด (บรรทัดที่ 1 Name: ... และบรรทัดที่ 2 Email: ...)');
+        }
+        var nameLine = lines[0] || '';
+        var emailLine = lines[1] || '';
+
+        if (!/^Name:\s+[A-Za-z0-9]+\s+\d{11,13}$/.test(nameLine)) {
+          if (nameLine.indexOf('-') !== -1) {
+            issues.push('บรรทัด Name ห้ามใส่ขีด (-) ในรหัสนักศึกษา');
+          } else {
+            issues.push('บรรทัดที่ 1 ต้องอยู่ในรูปแบบ "Name: กลุ่มเรียน รหัสนักศึกษาไม่ใส่ขีด" เช่น Name: EME1NA 683322102529');
+          }
+        }
+
+        if (!/^Email:\s+[^\s@]+@rmuti\.ac\.th$/i.test(emailLine)) {
+          issues.push('บรรทัดที่ 2 ต้องอยู่ในรูปแบบ "Email: อีเมลนักศึกษา@rmuti.ac.th"');
+        }
+
+        if (issues.length === 0) {
+          res.style.backgroundColor = 'var(--yellow)';
+          res.innerHTML = '✅ <strong>รูปแบบถูกต้องสมบูรณ์!</strong> ตรวจสอบให้แน่ใจว่าชื่อโปรไฟล์ (Name) ในบัญชี OnlineGDB ตรงกับหลังคำว่า <code>Name:</code> แล้วกด Submit ใน Lab 0 ได้เลย (ไม่ต้องกด Run)';
+        } else {
+          res.style.backgroundColor = 'var(--sage)';
+          res.innerHTML = '⚠️ <strong>พบจุดที่ต้องแก้ก่อนส่ง:</strong><br>• ' + issues.join('<br>• ');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

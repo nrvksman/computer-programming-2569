@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 8 ฟังก์ชัน (Functions) — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 8</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch09.html" class="btn btn-sm btn-black">บทที่ 9 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 12 · 18–22 ม.ค. 2570</span>
+        <span class="pill-badge">CLO 4, 6</span>
+        <span class="pill-badge sage">ใบงานที่ 8 + Lab 8-1 ถึง 8-4</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 8 ฟังก์ชัน (Modular Programming &amp; Functions)</h1>
+      <p class="lesson-lead">
+        ยกระดับการเขียนโปรแกรมแบบแยกส่วนย่อย (Modular Programming): เรียกใช้ฟังก์ชันมาตรฐานจากไลบรารี ออกแบบฟังก์ชันขึ้นใช้งานเอง (User-defined Function) เข้าใจกลไกการคัดลอกค่าผ่าน <code>Pass by Value</code> คำสั่ง <code>return</code> และลูปรับข้อมูลจนเจอรหัสหยุด (Sentinel Loop)
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลอง Call Stack / RAM &amp; ค่าเฉลี่ยทศนิยม</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำ Lab 8-1 ถึง 8-4</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 12</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 8.1 Modular Programming & Standard Library -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">8.1</span> Modular Programming &amp; C Standard Library</h3>
+          <p>
+            <strong>การโปรแกรมเชิงโมดูล (Modular Programming)</strong> คือการแบ่งงานใหญ่ที่ซับซ้อนออกเป็นหน่วยย่อยที่เรียกว่า <strong>ฟังก์ชัน (Function)</strong> ช่วยให้โค้ดอ่านง่าย เรียกใช้ซ้ำได้ (Reusable) และตรวจแก้บั๊กได้สะดวก โดยภาษา C มีฟังก์ชันมาตรฐานพร้อมใช้เมื่อ <code>#include</code> เฮดเดอร์ที่เกี่ยวข้อง:
+          </p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>Header File</th><th>ฟังก์ชันสำคัญ</th><th>หน้าที่ &amp; ตัวอย่างการใช้งาน</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>&lt;stdio.h&gt;</code></td>
+                  <td><code>printf()</code>, <code>scanf()</code></td>
+                  <td>แสดงผลออกหน้าจอ และรับข้อมูลจากแป้นพิมพ์</td>
+                </tr>
+                <tr>
+                  <td><code>&lt;math.h&gt;</code></td>
+                  <td><code>sqrt(x)</code>, <code>pow(a, b)</code></td>
+                  <td>รากที่สอง (<code>sqrt(25.0)</code> → <code>5.0</code>) และยกกำลัง $a^b$ (คืนค่า <code>double</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>&lt;math.h&gt;</code></td>
+                  <td><code>fabs(x)</code>, <code>ceil(x)</code>, <code>floor(x)</code></td>
+                  <td>ค่าสัมบูรณ์ทศนิยม, ปัดขึ้นเป็นจำนวนเต็มใกล้สุด, ปัดลงเป็นจำนวนเต็มใกล้สุด</td>
+                </tr>
+                <tr>
+                  <td><code>&lt;stdlib.h&gt;</code></td>
+                  <td><code>abs(n)</code></td>
+                  <td>ค่าสัมบูรณ์ของ<strong>จำนวนเต็ม <code>int</code></strong> เช่น <code>abs(-15)</code> ได้ <code>15</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 8.2 User-defined Function Structure -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">8.2</span> โครงสร้างการสร้าง User-defined Function</h3>
+          <p>
+            การสร้างฟังก์ชันขึ้นเองประกอบด้วย 3 ส่วนสำคัญ ได้แก่ <strong>1. Prototype</strong> (ประกาศหัวไว้เหนือ <code>main</code> หากนิยามตัวจริงไว้ด้านล่าง), <strong>2. Definition</strong> (นิยามการทำงานจริง) และ <strong>3. Function Call</strong> (การเรียกใช้งาน):
+          </p>
+          <div class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="cmt">// 1. Function Prototype (บอกคอมไพเลอร์ล่วงหน้า มี ; ปิดท้าย)</span>
+<span class="kw">int</span> rect_area(<span class="kw">int</span> w, <span class="kw">int</span> h);
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> ans = rect_area(<span class="num">4</span>, <span class="num">5</span>); <span class="cmt">// 3. Function Call (ส่ง Arguments 4, 5)</span>
+    printf(<span class="str">"Area = %d\n"</span>, ans);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="cmt">// 2. Function Definition (ส่วนนิยามการทำงานจริง ไม่มี ; บนหัว!)</span>
+<span class="kw">int</span> rect_area(<span class="kw">int</span> w, <span class="kw">int</span> h) {  <span class="cmt">// return_type name(parameter_list)</span>
+    <span class="kw">return</span> w * h;              <span class="cmt">// คืนค่า int กลับไปยังจุดที่เรียก</span>
+}</div>
+          <div class="callout white">
+            <strong>หมายเหตุ:</strong> หากเราเขียน <strong>Function Definition</strong> ไว้<strong>ด้านบนเหนือ <code>main()</code></strong> เลย (เหมือนในโค้ดตั้งต้นของ OnlineGDB หลายข้อ) ก็สามารถเรียกใช้ใน <code>main()</code> ได้ทันทีโดยไม่ต้องเขียน Prototype ซ้ำอีกบรรทัด และหากฟังก์ชันไม่คืนค่าใดๆ ให้ใช้ชนิดคืนค่าเป็น <code>void</code>
+          </div>
+        </article>
+
+        <!-- 8.3 Pass by Value & return -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">8.3</span> กลไก Pass by Value &amp; คำสั่ง <code>return</code></h3>
+          <p>
+            การส่งตัวแปรพื้นฐานเข้าฟังก์ชันในภาษา C เป็นแบบ <strong>Pass by Value (การส่งสำเนาค่า)</strong> เสมอ:
+          </p>
+          <ul style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+            <li>• เมื่อ <code>main()</code> เรียกฟังก์ชันย่อย ระบบจะจองพื้นที่ RAM กล่องใหม่ (Stack Frame ของฟังก์ชันย่อย) แล้ว<strong>คัดลอกเฉพาะ "ค่าตัวเลข"</strong> จาก Argument ไปใส่ในตัวแปร Parameter</li>
+            <li>• แม้พารามิเตอร์ในฟังก์ชันย่อยจะตั้งชื่อซ้ำกับตัวแปรใน <code>main()</code> (เช่น ชื่อ <code>a, b</code> เหมือนกัน) <strong>แต่ใน RAM คือคนละกล่องกัน!</strong> การแก้ค่าพารามิเตอร์ในฟังก์ชันย่อยจะไม่กระทบตัวแปรต้นฉบับใน <code>main()</code></li>
+            <li>• ทันทีที่ทำงานถึงคำสั่ง <code>return ค่าผลลัพธ์;</code> ฟังก์ชันย่อยจะ<strong>จบการทำงานทันที</strong> ส่งค่ากลับไปยังจุดที่ถูกเรียก และคืนพื้นที่ RAM ของฟังก์ชันย่อยทิ้ง</li>
+          </ul>
+          <div class="callout">
+            <strong>⚠️ กฎชนิดข้อมูลของค่าที่ <code>return</code>:</strong> หากหัวฟังก์ชันประกาศเป็น <code>float</code> หรือ <code>double</code> (เช่น ฟังก์ชันหาค่าเฉลี่ย) ตัวหารในสูตรต้องเป็นทศนิยม เช่น <code>/ 5.0f</code> (หากเผลอหารด้วย <code>/ 5</code> ขณะตัวตั้งเป็น <code>int</code> จะถูกตัดเศษทิ้งก่อนคืนค่า!)
+          </div>
+        </article>
+
+        <!-- 8.4 Refactoring Loop to Function & Sentinel Loop -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">8.4</span> จากลูปใน <code>main()</code> สู่ฟังก์ชันย่อย &amp; Sentinel Loop</h3>
+          <p>
+            <strong>1) การห่อลูปเป็นฟังก์ชันย่อย (Refactoring):</strong> เวลาเจอโจทย์ให้เขียนฟังก์ชันคำนวณ ให้แยกหน้าที่ชัดเจนว่า <strong><code>main()</code> ทำหน้าที่รับค่า (<code>scanf</code>) และแสดงผล (<code>printf</code>)</strong> ส่วน<strong>ฟังก์ชันย่อยทำหน้าที่คำนวณด้วยลูปแล้ว <code>return</code> คำตอบอย่างเดียว</strong> (ห้ามใส่ <code>scanf</code> หรือ <code>printf</code> ซ้ำในฟังก์ชันย่อย ถ้าโจทย์สั่งให้คืนค่า!)
+          </p>
+          <p>
+            <strong>2) ลูปรับข้อมูลจนเจอรหัสหยุด (Sentinel-controlled Loop):</strong> ใช้เมื่อไม่ทราบจำนวนข้อมูลล่วงหน้า แต่กำหนดค่ายาม (Sentinel Value เช่น <code>-1</code> หรือ <code>0</code>) เป็นสัญญาณบอกเลิก:
+          </p>
+          <div class="code-block"><span class="cmt">/* โครงสร้างมาตรฐาน Sentinel Loop: รับก่อนเช็ค เพื่อไม่เอารหัสหยุดไปคำนวณ! */</span>
+<span class="kw">int</span> val, total = <span class="num">0</span>;
+scanf(<span class="str">"%d"</span>, &amp;val);            <span class="cmt">// รับค่าตัวแรกก่อนเข้าลูป</span>
+<span class="kw">while</span> (val != <span class="num">-99</span>) {          <span class="cmt">// ถ้าไม่ใช่รหัสหยุด -99 ค่อยนำมาบวก</span>
+    total += val;
+    scanf(<span class="str">"%d"</span>, &amp;val);        <span class="cmt">// รับค่าตัวถัดไปท้ายลูป</span>
+}</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>จำลอง Call Stack ระหว่าง <code>main()</code> กับฟังก์ชันย่อย &amp; การคืนค่าทศนิยม</h2>
+        <p class="section-sub">สังเกตการแยกกล่องหน่วยความจำ RAM ของ <code>[main]</code> กับ <code>[func]</code> ตอนส่งค่า Pass by Value และเปรียบเทียบการหารด้วย <code>3.0f</code> vs <code>3</code></p>
+      </div>
+
+      <div id="ch08-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ (Spoiler-Free)</span>
+        <h2>แนวทางทำใบงานที่ 8 และ <code>Lab 8-1</code> ถึง <code>Lab 8-4</code></h2>
+        <p class="section-sub">ปูทางตั้งแต่ลูป Sentinel การเขียนลูปนับจำนวนใน <code>main</code> แล้วต่อยอดเป็นฟังก์ชันตามเทมเพลตล็อกโค้ดของ OnlineGDB</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <!-- Worksheet 8 & Lab 8-1 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 8 &amp; Lab 8-1 ผลรวมค่าสินค้า (Sentinel <code>-1</code>)</h3>
+            <span class="tag-chip yellow">Sentinel Loop</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด <code>Lab 8-1</code>:</strong> รับราคาสินค้า (จำนวนเต็ม) จากแป้นพิมพ์ไปเรื่อยๆ โดยไม่รู้ล่วงหน้าว่ามีกี่ชิ้น <strong>จนกว่าผู้ใช้จะป้อน <code>-1</code> จึงหยุดรับ</strong> แล้วพิมพ์ผลรวมราคาสินค้าทั้งหมดออกทางหน้าจอ</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>ตัวอย่าง Input มีสินค้า</strong>Input:
+12
+32
+-1
+Output:
+44</div>
+              <div class="io-box"><strong>กรณีขอบ: ป้อน -1 ตัวแรก</strong>Input:
+-1
+Output:
+0</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases สำคัญที่สุดของ Lab 8-1:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong><code>-1</code> คือรหัสหยุด (Sentinel) ไม่ใช่ราคาสินค้า!</strong> ห้ามเผลอบวก <code>-1</code> เข้าไปในผลรวมเด็ดขาด (เช่น <code>12 + 32</code> ต้องได้ <code>44</code> ไม่ใช่ <code>43</code>!)</li>
+                <li>• <strong>หากป้อน <code>-1</code> ตั้งแต่ตัวแรก:</strong> หมายถึงไม่มีสินค้าเลย โปรแกรมต้องแสดงผลรวมเป็น <strong><code>0</code></strong> ทันที</li>
+                <li>• <strong>แสดงเฉพาะตัวเลขผลรวมล้วนๆ</strong> (ห้ามพิมพ์คำว่า <code>บาท</code> และห้ามมีข้อความ Prompt ก่อนรับค่า)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 8-2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 8-2 นับจำนวนเลขคู่ระหว่าง <code>a</code> ถึง <code>b</code></h3>
+            <span class="tag-chip sage">Counter in main()</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; อัลกอริทึม:</strong> เป็นบันไดขั้นแรกก่อนไปทำ <code>Lab 8-3</code>! รับจำนวนเต็ม <code>a</code> และ <code>b</code> (กำหนดให้ $a \le b$) แล้ว<strong>นับว่ามีเลขคู่อยู่ทั้งหมดกี่จำนวน</strong>ในช่วงตั้งแต่ <code>a</code> ถึง <code>b</code></p>
+            <ul style="display:flex;flex-direction:column;gap:4px;">
+              <li>1. ตั้งตัวแปรนับจำนวนเริ่มต้นเป็น <code>0</code> (สังเกตข้อนี้ให้<strong>นับจำนวนตัว</strong> <code>count++</code> ไม่ใช่หาผลบวกเหมือนบทที่ 7!)</li>
+              <li>2. วนลูปตั้งแต่ <code>a</code> ถึง <code>b</code> (รวมขอบทั้งคู่) หากตัวเลขนั้น <code>% 2 == 0</code> ให้เพิ่มค่าตัวนับขึ้น <code>1</code></li>
+              <li>3. จบลูปแล้วพิมพ์เฉพาะตัวเลขจำนวนที่นับได้</li>
+            </ul>
+            <div class="io-sample">
+              <div class="io-box"><strong>ตัวอย่าง Input: 2 และ 10</strong>Output:
+5
+(ได้แก่ 2, 4, 6, 8, 10)</div>
+              <div class="io-box"><strong>กรณีขอบ Input: 9 และ 9</strong>Output:
+0
+(ไม่มีเลขคู่เลย)</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ของ Lab 8-2:</strong>
+              เช็ครวมขอบ <code>a</code> และ <code>b</code> ด้วยเงื่อนไข <code>&lt;= b</code> เสมอ รองรับกรณี <code>a == b</code> (เช่น <code>9, 9</code> ได้ <code>0</code> หรือ <code>8, 8</code> ได้ <code>1</code>) และหากทดสอบกับเลขศูนย์หรือเลขคู่ติดลบ <code>% 2 == 0</code> ก็ยังทำงานได้ถูกต้องทั้งหมด
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 8-3 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 8-3 ฟังก์ชันนับจำนวนเลขคู่ <code>count_even</code></h3>
+            <span class="tag-chip yellow">Readonly main()</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; กติกาเทมเพลตล็อกโค้ด:</strong> นำลอจิกการนับเลขคู่จาก <code>Lab 8-2</code> มาห่อใส่ในฟังก์ชัน <strong><code>int count_even(int a, int b)</code></strong> ที่ OnlineGDB เตรียมโครงไว้ให้ โดย<strong>ระบบล็อกโค้ดใน <code>main()</code> ไว้เป็น Readonly (ห้ามแก้ <code>main</code>)!</strong></p>
+            <div class="io-sample">
+              <div class="io-box"><strong>สิ่งที่ main() ทำไว้ให้แล้ว</strong>• รับ scanf ตัวแปร a และ b
+• เรียก c = count_even(a, b);
+• พิมพ์ printf("%d", c);</div>
+              <div class="io-box"><strong>สิ่งที่นักศึกษาต้องเขียน</strong>เขียนเฉพาะในปีกกาของ
+int count_even(int a, int b)
+เพื่อนับแล้ว return จำนวนที่นับได้</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 ข้อควรระวังสำคัญใน Lab 8-3:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ห้ามใส่ <code>scanf</code> หรือ <code>printf</code> ข้างในฟังก์ชัน <code>count_even</code> เด็ดขาด!</strong> เพราะ <code>main()</code> รับค่าและพิมพ์ผลให้แล้ว หากพิมพ์ซ้ำในฟังก์ชันย่อย ตัวเลขจะเบิ้ลติดกัน (เช่น <code>55</code> แทนที่จะเป็น <code>5</code>)</li>
+                <li>• <strong>ต้องจบฟังก์ชันด้วยคำสั่ง <code>return ตัวแปรที่นับได้;</code></strong> เพื่อส่งค่าจำนวนเต็มกลับไปเก็บในตัวแปร <code>c</code> ของ <code>main()</code></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 8-4 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 8-4 ฟังก์ชันหาค่าเฉลี่ยของเลข 5 จำนวน</h3>
+            <span class="tag-chip sage">float Return Function</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; กติกาเทมเพลตล็อกโค้ด:</strong> ในเทมเพลตของ OnlineGDB ฟังก์ชัน <code>main()</code> ถูกล็อกไว้ (Readonly) โดยกำหนดตัวแปร <code>float num1..num5</code> มาให้เสร็จ และเรียกพิมพ์ผลด้วย <code>%.2f</code> นักศึกษาต้อง<strong>สร้างฟังก์ชันย่อยไว้ด้านบนเหนือ <code>main()</code></strong> เพื่อรับค่าทศนิยม 5 ตัวมาคำนวณค่าเฉลี่ยแล้ว <code>return</code> กลับไป</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>Input ของโจทย์</strong>(ไม่มี Input — main กำหนดค่า
+5, 4, 3, 2, 5 ไว้ให้แล้ว)</div>
+              <div class="io-box"><strong>Output ที่ต้องแสดง</strong>Average of num1-num5 is 3.80</div>
+            </div>
+            <div class="edge-box" style="background-color:var(--yellow);">
+              <strong>🚨 จุดตายที่ต้องสังเกตในโค้ด Readonly ของ <code>main()</code>!</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ดูตัวสะกดชื่อฟังก์ชันที่ <code>main()</code> เรียกใช้ให้ดี!</strong> ในเทมเพลตที่ล็อกไว้ของโจทย์ข้อนี้ <code>main()</code> สะกดชื่อฟังก์ชันที่เรียกว่า <strong><code>average_fucntion</code></strong> (สังเกตตัว <code>c</code> กับ <code>n</code> สลับที่เป็น <code>fucntion</code>!) ดังนั้นหัวฟังก์ชันที่เราสร้างด้านบน<strong>ต้องตั้งชื่อให้ตรงกับชื่อที่ <code>main()</code> เรียกใช้ทุกตัวอักษร</strong> จึงจะคอมไพล์ผ่าน!</li>
+                <li>• ตั้งชนิดข้อมูลที่คืนค่าและพารามิเตอร์ทั้ง 5 ตัวเป็น <code>float</code> (เช่น <code>float ชื่อฟังก์ชัน(float a, float b, float c, float d, float e)</code>) และหารผลรวมด้วย <code>5.0f</code> ก่อน <code>return</code></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>ทดสอบความแม่นยำเรื่องฟังก์ชันและ Pass by Value 3 ข้อ</h2>
+      </div>
+
+      <div id="ch08-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch07.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 7 โครงสร้างควบคุมแบบวนรอบ for Loop</a>
+      <a href="ch09.html" class="btn btn-push-lg">บทถัดไป: บทที่ 9 อาเรย์ 1 มิติ และ 2 มิติ (Arrays) →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 8</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      window.initSimulator('ch08-sim', {
+        scenarios: [
+          {
+            id: 'call_stack_count3',
+            label: '1) Call Stack & Pass by Value: count_multiples_of_3(low, high)',
+            windowTitle: 'sim://ch08-function-call-stack-pass-by-value.c',
+            inputs: [
+              { key: 'x', label: 'ค่า x ใน main (1–10):', type: 'number', value: 2, min: 1, max: 10 },
+              { key: 'y', label: 'ค่า y ใน main (3–15):', type: 'number', value: 9, min: 3, max: 15 }
+            ],
+            build: function (inp) {
+              var x = parseInt(inp.x, 10);
+              var y = parseInt(inp.y, 10);
+              if (isNaN(x) || x < 1) x = 2;
+              if (x > 10) x = 10;
+              if (isNaN(y) || y < x) y = x + 4;
+              if (y - x > 8) y = x + 8;
+
+              var code = [
+                '#include <stdio.h>',
+                '// โจทย์คู่ขนาน: ฟังก์ชันนับตัวเลขที่หาร 3 ลงตัวในช่วง low ถึง high',
+                'int count_multiples_of_3(int low, int high) {',
+                '    int cnt = 0;',
+                '    for (int i = low; i <= high; i++) {',
+                '        if (i % 3 == 0) cnt++;',
+                '    }',
+                '    return cnt; // ส่งค่ากลับไปยังจุดที่เรียกใน main()',
+                '}',
+                'int main(void) {',
+                '    int x = ' + x + ', y = ' + y + ';',
+                '    int ans = count_multiples_of_3(x, y);',
+                '    printf("Count = %d\\n", ans);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'c1', shape: 'oval', text: 'START ที่ main()' },
+                { id: 'c2', shape: 'proc', text: 'main: จอง x=' + x + ', y=' + y },
+                { id: 'c3', shape: 'proc', text: 'CALL: คัดลอกค่า x→low, y→high' },
+                { id: 'c4', shape: 'cond', text: 'func: วนลูป i = low..high นับ i%3==0', arrowLabel: 'จบลูป' },
+                { id: 'c5', shape: 'proc', text: 'RETURN cnt กลับสู่ ans ใน main()' },
+                { id: 'c6', shape: 'io', text: 'main: พิมพ์ Count = ans แล้ว END' }
+              ];
+
+              var steps = [];
+
+              steps.push({
+                badge: 'เริ่มทำงานที่ main() เสมอ',
+                line: 11,
+                flowId: 'c2',
+                ram: [
+                  { name: '[main] x', type: 'int', addr: '0x100', val: String(x), changed: true },
+                  { name: '[main] y', type: 'int', addr: '0x104', val: String(y), changed: true },
+                  { name: '[main] ans', type: 'int', addr: '0x108', val: '(รอรับค่าคืน)', changed: false }
+                ],
+                console: '(เริ่มรันโปรแกรมจากฟังก์ชัน main)',
+                explain: 'แม้ฟังก์ชัน count_multiples_of_3 จะเขียนไว้ด้านบน แต่โปรแกรมภาษา C เริ่มทำงานบรรทัดแรกที่ main() เสมอ'
+              });
+
+              steps.push({
+                badge: 'Function Call (Pass by Value: คัดลอกค่าเข้าพารามิเตอร์)',
+                line: 3,
+                flowId: 'c3',
+                ram: [
+                  { name: '[main] x, y', type: 'int', addr: '0x100', val: x + ', ' + y, changed: false },
+                  { name: '[func] low', type: 'param', addr: '0x200', val: String(x) + ' (สำเนาจาก x)', changed: true },
+                  { name: '[func] high', type: 'param', addr: '0x204', val: String(y) + ' (สำเนาจาก y)', changed: true },
+                  { name: '[func] cnt', type: 'local', addr: '0x208', val: '0', changed: true }
+                ],
+                console: '(กระโดดเข้าสู่ฟังก์ชัน count_multiples_of_3)',
+                explain: 'ระบบจอง RAM คนละที่ (0x200, 0x204) ให้พารามิเตอร์ low และ high แล้วคัดลอกค่า ' + x + ' และ ' + y + ' มาใส่'
+              });
+
+              var cnt = 0;
+              var found = [];
+              for (var i = x; i <= y; i++) {
+                var ok = (i % 3 === 0);
+                if (ok) {
+                  cnt++;
+                  found.push(i);
+                }
+                steps.push({
+                  badge: '[func] ตรวจ i = ' + i + (ok ? ' (หาร 3 ลงตัว → cnt=' + cnt + ')' : ' (ไม่ลงตัว)'),
+                  line: ok ? 6 : 5,
+                  flowId: 'c4',
+                  ram: [
+                    { name: '[main] x, y', type: 'int', addr: '0x100', val: x + ', ' + y, changed: false },
+                    { name: '[func] low..high', type: 'param', addr: '0x200', val: x + '..' + y, changed: false },
+                    { name: '[func] i', type: 'local', addr: '0x20C', val: String(i), changed: true },
+                    { name: '[func] cnt', type: 'local', addr: '0x208', val: String(cnt), changed: ok }
+                  ],
+                  console: '(ฟังก์ชันย่อยทำงานเงียบๆ ไม่พิมพ์ออกจอ... พบ: ' + (found.length ? found.join(', ') : 'ยังไม่มี') + ')',
+                  explain: ok
+                    ? 'i = ' + i + ' หาร 3 ลงตัว เพิ่มตัวนับท้องถิ่น cnt เป็น ' + cnt
+                    : 'i = ' + i + ' หาร 3 ไม่ลงตัว ขยับ i ไปตัวถัดไป'
+                });
+              }
+
+              steps.push({
+                badge: 'คำสั่ง return cnt; ส่งค่า ' + cnt + ' กลับและคืนพื้นที่ RAM ฟังก์ชันย่อย',
+                line: 8,
+                flowId: 'c5',
+                ram: [
+                  { name: '[main] x, y', type: 'int', addr: '0x100', val: x + ', ' + y, changed: false },
+                  { name: '[main] ans', type: 'int', addr: '0x108', val: String(cnt) + ' (รับค่า return)', changed: true },
+                  { name: '[func] stack', type: 'freed', addr: '0x200', val: '(คืนหน่วยความจำแล้ว)', changed: true }
+                ],
+                console: '(ส่งค่า ' + cnt + ' กลับไปเก็บในตัวแปร ans ของ main)',
+                explain: 'เมื่อเจอ return ' + cnt + '; ฟังก์ชันย่อยจะสลายตัวแปรท้องถิ่นทั้งหมด และส่งค่า ' + cnt + ' กลับไปให้ ans ใน main()'
+              });
+
+              steps.push({
+                badge: 'main() แสดงผลลัพธ์ทางหน้าจอ',
+                line: 13,
+                flowId: 'c6',
+                ram: [
+                  { name: '[main] x', type: 'int', addr: '0x100', val: String(x), changed: false },
+                  { name: '[main] y', type: 'int', addr: '0x104', val: String(y), changed: false },
+                  { name: '[main] ans', type: 'int', addr: '0x108', val: String(cnt), changed: false }
+                ],
+                console: 'Count = ' + cnt,
+                explain: 'main() รับหน้าที่พิมพ์ Count = ' + cnt + ' ออกทางหน้าจออย่างสะอาดและแยกหน้าที่ชัดเจน!'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'float_mean_div',
+            label: '2) ฟังก์ชันคืนค่าทศนิยม: calc_mean3() & กับดักการหาร 3.0f vs 3',
+            windowTitle: 'sim://ch08-float-return-mean3.c',
+            inputs: [
+              { key: 'a', label: 'เลขตัวที่ 1:', type: 'number', value: 5, min: 0, max: 100 },
+              { key: 'b', label: 'เลขตัวที่ 2:', type: 'number', value: 4, min: 0, max: 100 },
+              { key: 'c', label: 'เลขตัวที่ 3:', type: 'number', value: 2, min: 0, max: 100 },
+              {
+                key: 'divmode',
+                label: 'ตัวหารในฟังก์ชัน:',
+                type: 'select',
+                value: 'float_div',
+                options: [
+                  { value: 'float_div', label: '✅ หารด้วย 3.0f (ทศนิยมถูกต้อง)' },
+                  { value: 'int_div', label: '❌ หารด้วย 3 (ติดกับดัก int/int!)' }
+                ]
+              }
+            ],
+            build: function (inp) {
+              var a = parseInt(inp.a, 10);
+              var b = parseInt(inp.b, 10);
+              var c = parseInt(inp.c, 10);
+              if (isNaN(a)) a = 5;
+              if (isNaN(b)) b = 4;
+              if (isNaN(c)) c = 2;
+              var isFloatDiv = String(inp.divmode) !== 'int_div';
+              var sum = a + b + c;
+              var retVal = isFloatDiv ? (sum / 3.0) : (sum < 0 ? Math.ceil(sum / 3) : Math.floor(sum / 3));
+
+              var divExpr = isFloatDiv ? '(p + q + r) / 3.0f' : '(p + q + r) / 3';
+              var code = [
+                '#include <stdio.h>',
+                '// โจทย์คู่ขนาน: ฟังก์ชันคืนค่าเฉลี่ยเลข 3 จำนวนเป็น float',
+                'float calc_mean3(int p, int q, int r) {',
+                '    float avg = ' + divExpr + ';',
+                '    return avg;',
+                '}',
+                'int main(void) {',
+                '    int a = ' + a + ', b = ' + b + ', c = ' + c + ';',
+                '    printf("Mean = %.2f\\n", calc_mean3(a, b, c));',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'm1', shape: 'oval', text: 'START main()' },
+                { id: 'm2', shape: 'proc', text: 'ส่งค่า a=' + a + ', b=' + b + ', c=' + c + ' เข้า calc_mean3' },
+                { id: 'm3', shape: 'proc', text: 'คำนวณ avg = ' + divExpr },
+                { id: 'm4', shape: 'proc', text: 'return ค่า float กลับไปให้ printf' },
+                { id: 'm5', shape: 'io', text: 'แสดงผลด้วย %.2f' }
+              ];
+
+              var steps = [
+                {
+                  badge: 'main() เตรียมข้อมูลและเรียก calc_mean3(a, b, c)',
+                  line: 9,
+                  flowId: 'm2',
+                  ram: [
+                    { name: '[main] a, b, c', type: 'int', addr: '0x100', val: a + ', ' + b + ', ' + c, changed: true },
+                    { name: '[func] p, q, r', type: 'param', addr: '0x200', val: a + ', ' + b + ', ' + c, changed: true }
+                  ],
+                  console: '(เรียกใช้ calc_mean3 ภายในคำสั่ง printf ได้โดยตรง)',
+                  explain: 'สามารถเรียกฟังก์ชันที่คืนค่าอยู่ข้างใน printf("Mean = %.2f", calc_mean3(...)) ได้ทันทีโดยไม่ต้องสร้างตัวแปรมารับก่อนก็ได้'
+                },
+                {
+                  badge: isFloatDiv ? '✅ หารด้วยทศนิยม 3.0f ได้ทศนิยมแม่นยำ' : '❌ กับดัก! int หารด้วย int 3 ถูกตัดเศษทิ้งก่อนเก็บใน float',
+                  line: 4,
+                  flowId: 'm3',
+                  ram: [
+                    { name: 'ผลบวก p+q+r', type: 'int', addr: 'alu', val: String(sum), changed: true },
+                    { name: 'ตัวหารที่ใช้', type: isFloatDiv ? 'float' : 'int', addr: 'div', val: isFloatDiv ? '3.0f' : '3 (จำนวนเต็ม!)', changed: true },
+                    { name: '[func] avg', type: 'float', addr: '0x20C', val: retVal.toFixed(4), changed: true }
+                  ],
+                  console: '(กำลังคำนวณค่าเฉลี่ยในฟังก์ชันย่อย...)',
+                  explain: isFloatDiv
+                    ? 'นำ ' + sum + ' / 3.0f ตัวหารเป็น float จึงเกิดการหารทศนิยมจริง ได้ avg ≈ ' + retVal.toFixed(4)
+                    : 'ระวัง! แม้ตัวแปร avg จะเป็น float แต่นิพจน์ขวามือ (' + sum + ' / 3) เป็น int หาร int จึงถูกตัดเศษเหลือ ' + retVal + ' ก่อนนำไปแปลงเป็น ' + retVal.toFixed(2) + '!'
+                },
+                {
+                  badge: 'return avg กลับสู่ printf("%.2f") ใน main()',
+                  line: 9,
+                  flowId: 'm5',
+                  ram: [
+                    { name: 'ค่าที่ return', type: 'float', addr: 'ret', val: retVal.toFixed(2), changed: true },
+                    { name: 'ค่าเฉลี่ยจริง', type: 'exact', addr: 'check', val: (sum / 3.0).toFixed(2), changed: false }
+                  ],
+                  console: 'Mean = ' + retVal.toFixed(2),
+                  explain: isFloatDiv
+                    ? 'พิมพ์ทศนิยม 2 ตำแหน่งด้วย %.2f ได้ Mean = ' + retVal.toFixed(2) + ' ถูกต้อง!'
+                    : 'ผลลัพธ์เพี้ยนเป็น ' + retVal.toFixed(2) + ' แทนที่จะเป็น ' + (sum / 3.0).toFixed(2) + ' เพราะลืมใส่ .0f ที่ตัวหาร!'
+                }
+              ];
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch08-quiz', [
+        {
+          q: 'พิจารณาโค้ด: void addTen(int x) { x = x + 10; } หากใน main() มี int x = 5; addTen(x); printf("%d", x); ผลลัพธ์ที่แสดงบนหน้าจอคือข้อใด?',
+          options: [
+            'ก. 15 เพราะตัวแปรชื่อ x เหมือนกัน',
+            'ข. 5 เพราะภาษา C ส่งค่าแบบ Pass by Value ตัวแปร x ใน addTen เป็นเพียงสำเนาคนละกล่องกับ x ใน main()',
+            'ค. 10',
+            'ง. คอมไพล์ไม่ผ่านเพราะตั้งชื่อพารามิเตอร์ซ้ำกับตัวแปรใน main()'
+          ],
+          answer: 1,
+          explain: 'Pass by Value จะคัดลอกเฉพาะค่า 5 ไปใส่พารามิเตอร์ x กล่องใหม่ในฟังก์ชัน addTen การบวก 10 ในฟังก์ชันย่อยจึงไม่เปลี่ยนค่า x ต้นฉบับใน main() หน้าจอจึงแสดง 5'
+        },
+        {
+          q: 'ในการเขียน Sentinel Loop เพื่อรับราคาสินค้าไปบวกสะสมเรื่อยๆ จนกว่าผู้ใช้จะป้อนรหัสหยุด -1 ข้อใดเป็นวิธีเขียนที่ถูกต้องเพื่อป้องกันไม่ให้ -1 ถูกนำไปบวกเข้าในผลรวม?',
+          options: [
+            'ก. ใช้ do-while บวกค่าเข้า sum ก่อน แล้วค่อยตรวจ while (price != -1); โดยไม่ต้องหักออก',
+            'ข. รับค่าตัวแรกด้วย scanf ก่อนเข้า while (price != -1) เมื่อไม่ใช่ -1 จึงบวกเข้า sum แล้วรับค่าตัวถัดไปท้ายลูป',
+            'ค. ตั้งค่าเริ่มต้น sum = 1 เพื่อชดเชยค่า -1 เสมอ',
+            'ง. ใช้ for (int i = 1; i <= 10; i++) รับค่าคงที่ 10 ชิ้นเสมอ'
+          ],
+          answer: 1,
+          explain: 'การรับค่าตัวแรกก่อนแล้วตรวจ while (price != -1) ก่อนบวก จะทำให้เมื่อผู้ใช้ป้อน -1 (แม้ตั้งแต่ตัวแรก) โปรแกรมจะหลุดลูปทันทีโดยไม่นำ -1 ไปรวมกับราคาสินค้า'
+        },
+        {
+          q: 'หากในโจทย์ OnlineGDB ล็อกโค้ดใน main() ไว้ว่า: int ans = my_calc(a, b); printf("%d", ans); นักศึกษาควรเขียนคำสั่งภายในฟังก์ชัน int my_calc(int a, int b) อย่างไร?',
+          options: [
+            'ก. คำนวณผลลัพธ์แล้วใช้คำสั่ง return ผลลัพธ์; โดยห้ามใส่ scanf หรือ printf ซ้ำในฟังก์ชัน my_calc',
+            'ข. ต้องใส่ scanf รับค่า a, b ใหม่อีกครั้งใน my_calc',
+            'ค. ใช้ printf พิมพ์คำตอบใน my_calc แล้วเขียน return 0; เสมอ',
+            'ง. เปลี่ยนหัวฟังก์ชันเป็น void my_calc(void)'
+          ],
+          answer: 0,
+          explain: 'เมื่อ main() รับค่า ส่งอาร์กิวเมนต์ และสั่ง printf ค่าที่คืนกลับมาให้แล้ว ฟังก์ชันย่อยต้องทำหน้าที่คำนวณจากพารามิเตอร์แล้ว return คำตอบกลับไปเท่านั้น ห้ามรับค่าหรือพิมพ์ซ้ำ'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

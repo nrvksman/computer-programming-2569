@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 6 โครงสร้างควบคุมแบบวนรอบ while &amp; do-while — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+  <style>
+    /* ---------- Chapter 6 Visual Lab (scoped) ---------- */
+    .viz-figure { margin-top: 14px; background: #ffffff; border: 2px solid #000; border-radius: 12px; box-shadow: 4px 4px 0 0 #000; padding: 12px; }
+    .viz-figure figcaption { margin-top: 8px; padding-top: 8px; border-top: 2px solid #f4f4f5; font-size: 0.86rem; font-weight: 700; }
+    .viz-svg { width: 100%; height: auto; display: block; }
+    .viz-svg text { font-family: 'Noto Sans Thai', sans-serif; font-size: 16px; font-weight: 700; fill: #000; }
+    .viz-svg text.mono { font-family: 'JetBrains Mono', monospace; font-size: 18px; }
+    .step-number { font-family: 'Noto Sans Thai', sans-serif; font-weight: 800; }
+    .viz-svg .step-number { font-size: 20px; }
+    .viz-svg text.condition-label { font-size: 16px; }
+    .viz-svg text.condition-label .step-number { font-size: 18px; }
+    .viz-svg text.fit-mono { font-size: 15px; }
+    .viz-chip .step-number { font-size: 1.15em; }
+    .viz-svg text.light { fill: #ffffff; }
+    .viz-svg text.lbl { font-size: 14px; font-weight: 800; }
+    .viz-svg text.sm { font-size: 14px; font-weight: 700; }
+    .viz-svg .ln { stroke: #000; stroke-width: 2.5; fill: none; }
+    .viz-svg .nd { stroke: #000; stroke-width: 2; transition: fill 0.25s ease, stroke-width 0.25s ease; }
+    .viz-svg .nd.hot { fill: #ffe17c; stroke-width: 4; }
+    .viz-token { transition: transform 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+    .viz-block { margin-top: 44px; }
+    .viz-block:first-of-type { margin-top: 0; }
+    .viz-block-hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .viz-block-hdr h3 { font-size: 1.5rem; }
+    .viz-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .viz-panel { background: #ffffff; border: 2px solid #000; border-radius: 16px; box-shadow: 8px 8px 0 0 #000; overflow: hidden; display: flex; flex-direction: column; }
+    .viz-panel-hdr { padding: 12px 16px; border-bottom: 2px solid #000; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .viz-panel-hdr h3 { font-size: 1.18rem; }
+    .viz-panel-hdr.y { background: #ffe17c; }
+    .viz-panel-hdr.d { background: #171e19; color: #ffffff; }
+    .viz-panel-hdr.d h3 { color: #ffe17c; }
+    .viz-panel-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 0.94rem; }
+    .viz-art { border-bottom: 2px solid #000; }
+    .viz-art .viz-svg { max-height: 300px; }
+    .viz-map { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 0.9rem; }
+
+    .viz-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: #ffffff; border: 2px solid #000; border-radius: 16px; box-shadow: 4px 4px 0 0 #000; margin-bottom: 22px; }
+    .viz-controls .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .viz-controls label { font-weight: 700; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px; }
+    .viz-controls input { width: 70px; }
+    .viz-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .viz-stat { border: 2px solid #000; border-radius: 10px; padding: 6px 10px; background: #f4f4f5; }
+    .viz-stat small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700; }
+    .viz-stat b { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; word-break: break-all; }
+    .viz-status { border: 2px solid #000; border-radius: 10px; padding: 8px 12px; background: #ffe17c; font-weight: 700; font-size: 0.9rem; min-height: 46px; }
+    .viz-status.no { background: #b7c6c2; }
+    .viz-mini-code { background: #171e19; color: #ffffff; border: 2px solid #000; border-radius: 10px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.6; white-space: pre; overflow-x: auto; }
+    .viz-mini-code .kw { color: #ffe17c; font-weight: 700; }
+    .viz-mini-code .hl { background: #ffe17c; color: #000; font-weight: 800; padding: 0 3px; border-radius: 3px; }
+
+    .viz-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .viz-chip { border: 2px solid #000; border-radius: 10px; padding: 7px 12px; font-weight: 800; font-size: 0.86rem; background: #ffffff; box-shadow: 4px 4px 0 0 #000; font-family: 'JetBrains Mono', 'Noto Sans Thai', monospace; }
+    .viz-chip.y { background: #ffe17c; }
+    .viz-chip.s { background: #b7c6c2; }
+    .viz-chip.d { background: #171e19; color: #ffffff; }
+    .viz-chip.ghost { background: #f4f4f5; border-style: dashed; box-shadow: none; color: #71717a; text-decoration: line-through; }
+    .viz-arrow { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.1rem; }
+    .theory-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+    .theory-step { min-width: 0; padding: 12px; border: 2px solid #000; border-radius: 10px; background: #ffffff; box-shadow: 3px 3px 0 #000; font-size: 0.88rem; }
+    .theory-step.y { background: #ffe17c; }
+    .theory-step.s { background: #b7c6c2; }
+    .theory-step strong { display: block; margin-bottom: 5px; }
+    .theory-step code { display: inline-block; margin: 3px 0; font-size: 0.95rem; font-weight: 800; }
+    .theory-trace { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 12px 0; padding: 12px; border: 2px dashed #000; border-radius: 10px; background: #fafafa; }
+    .theory-trace span:not(.viz-arrow) { padding: 5px 9px; border: 2px solid #000; border-radius: 8px; background: #ffffff; font-family: 'JetBrains Mono', 'Noto Sans Thai', monospace; font-weight: 800; }
+    .theory-trace span.stop { background: #ffe17c; }
+    .theory-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
+    .viz-row { display: grid; grid-template-columns: 130px 1fr; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 2px dashed #b7c6c2; }
+    .viz-row:last-child { border-bottom: none; }
+    .viz-result { margin-top: 10px; display: inline-block; border: 2px solid #000; border-radius: 8px; padding: 4px 10px; font-weight: 800; font-size: 0.86rem; background: #f4f4f5; }
+
+    .viz-bars { display: flex; flex-direction: column; gap: 8px; }
+    .viz-bar-row { display: grid; grid-template-columns: 70px 1fr 56px; gap: 10px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; }
+    .viz-bar-track { height: 26px; border: 2px solid #000; border-radius: 6px; background: #f4f4f5; overflow: hidden; }
+    .viz-bar-fill { height: 100%; width: 0; background: #ffe17c; border-right: 2px solid #000; transition: width 0.5s ease; }
+    .viz-bar-fill.s { background: #b7c6c2; }
+    .viz-bar-fill.zero { border-right: none; }
+
+    .viz-bug-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .viz-bug { background: #ffffff; border: 2px solid #000; border-radius: 2px 24px 2px 24px; box-shadow: 4px 4px 0 0 #000; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .viz-bug h4 { font-size: 1.12rem; }
+    .viz-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    @media (max-width: 980px) {
+      .viz-grid-2, .viz-bug-grid { grid-template-columns: 1fr; }
+      .viz-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#visuals">ภาพอธิบาย</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 6</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch07.html" class="btn btn-sm btn-black">บทที่ 7 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 10 · 4–8 ม.ค. 2570</span>
+        <span class="pill-badge">CLO 4</span>
+        <span class="pill-badge sage">ใบงานที่ 6 + Lab 6-1 ถึง 6-3</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 6 โครงสร้างควบคุมแบบวนรอบ (<code>while</code> &amp; <code>do-while</code>)</h1>
+      <p class="lesson-lead">
+        ก้าวสู่พลังที่แท้จริงของคอมพิวเตอร์ในการทำงานซ้ำอย่างเป็นระบบ: เข้าใจองค์ประกอบ 3 ส่วนของลูป เปรียบเทียบการตรวจเงื่อนไขก่อนทำ (<code>while</code>) กับทำก่อนตรวจ (<code>do-while</code>) เทคนิคตั้งตัวแปรสะสมผลคูณ และการป้องกันลูปไม่รู้จบ (Infinite Loop)
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#visuals" class="btn btn-sm btn-yellow">🖼 ภาพอธิบาย 5 ชุด (ดูให้เห็นภาพ)</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลองคูณสะสม 3^k &amp; ตรวจรหัส PIN</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำ Lab 6-1 ถึง 6-3</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 10</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 6.1 Loop Concept & Flowchart -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">6.1</span> แนวคิดผังงานแบบวนรอบ &amp; องค์ประกอบ 3 ส่วน</h3>
+          <p><strong>ลูป</strong> คือการสั่งให้โปรแกรมทำงานเดิมซ้ำ จนกว่าจะถึงเงื่อนไขหยุด ลองมองเป็น 3 จังหวะนี้:</p>
+          <div class="theory-steps" aria-label="สามส่วนสำคัญของลูป">
+            <div class="theory-step y"><strong>① ตั้งต้น</strong><code>int i = 1;</code><span>เริ่มนับที่ 1 (ทำครั้งเดียว)</span></div>
+            <div class="theory-step"><strong>② ตรวจ</strong><code>i &lt;= 4 ?</code><span>จริง = ทำต่อ · เท็จ = จบ</span></div>
+            <div class="theory-step s"><strong>③ ขยับค่า</strong><code>i++</code><span>เพิ่มเป็นเลขถัดไป แล้วย้อนตรวจ</span></div>
+          </div>
+          <p><strong>อ่านโค้ดเหมือนอ่านป้ายสั้น ๆ:</strong> <code>int</code> สร้างกล่องเก็บจำนวนเต็ม, <code>=</code> ใส่ค่า, <code>==</code> ถามว่าเท่ากันไหม, <code>i++</code> เพิ่ม 1 และ <code>i--</code> ลด 1</p>
+          <div class="theory-steps" aria-label="คำสั่งพื้นฐานที่ใช้ในตัวอย่าง">
+            <div class="theory-step"><strong>📦 เก็บค่า</strong><code>int i = 1;</code><span>ตัวแปร <code>i</code> เก็บเลข 1</span></div>
+            <div class="theory-step"><strong>🖥️ แสดง / รับ</strong><code>printf / scanf</code><span>แสดงผล / รับตัวเลขจากผู้ใช้</span></div>
+            <div class="theory-step"><strong>↕️ ปรับค่า</strong><code>i++ · i-- · i += 2</code><span>เพิ่ม 1 · ลด 1 · เพิ่ม 2</span></div>
+            <div class="theory-step"><strong>🔎 เปรียบเทียบ</strong><code>&lt; · &lt;= · &gt; · &gt;=</code><span>ใช้ตัดสินใจว่าจะทำซ้ำหรือหยุด</span></div>
+          </div>
+          <figure class="viz-figure">
+            <svg class="viz-svg" viewBox="0 0 560 390" role="img" aria-label="ผังงานกายวิภาคของลูป: ค่าเริ่มต้น เงื่อนไข ทำคำสั่ง ปรับค่า แล้ววนกลับไปตรวจเงื่อนไข">
+              <defs>
+                <marker id="mk-a61" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+              </defs>
+              <line class="ln" x1="260" y1="44" x2="260" y2="62" marker-end="url(#mk-a61)"/>
+              <line class="ln" x1="260" y1="108" x2="260" y2="140" marker-end="url(#mk-a61)"/>
+              <line class="ln" x1="260" y1="238" x2="260" y2="262" marker-end="url(#mk-a61)"/>
+              <line class="ln" x1="260" y1="308" x2="260" y2="326" marker-end="url(#mk-a61)"/>
+              <path class="ln" d="M160 350 H80 V125 H256" marker-end="url(#mk-a61)"/>
+              <line class="ln" x1="350" y1="190" x2="416" y2="190" marker-end="url(#mk-a61)"/>
+
+              <rect class="nd" x="200" y="8" width="120" height="36" rx="18" fill="#b7c6c2"/>
+              <text x="260" y="31" text-anchor="middle">START</text>
+
+              <rect class="nd" x="170" y="64" width="180" height="44" fill="#ffe17c"/>
+              <text class="mono" x="260" y="91" text-anchor="middle"><tspan class="step-number">①</tspan> int i = 1;</text>
+
+              <polygon class="nd" points="260,142 350,190 260,238 170,190" fill="#ffffff"/>
+              <text class="mono" x="260" y="195" text-anchor="middle"><tspan class="step-number">②</tspan> i &lt;= 4 ?</text>
+              <text class="lbl" x="268" y="256">TRUE</text>
+              <text class="lbl" x="383" y="181" text-anchor="middle">FALSE</text>
+
+              <rect class="nd" x="160" y="264" width="200" height="44" fill="#b7c6c2"/>
+              <text class="mono" x="260" y="291" text-anchor="middle">printf("%d ", i);</text>
+
+              <rect class="nd" x="160" y="328" width="200" height="44" fill="#ffffff"/>
+              <text class="mono" x="260" y="355" text-anchor="middle"><tspan class="step-number">③</tspan> i++;</text>
+
+              <rect class="nd" x="420" y="170" width="130" height="40" rx="20" fill="#171e19"/>
+              <text class="light" x="485" y="195" text-anchor="middle">ออกจากลูป</text>
+
+              <text class="sm" x="40" y="236" text-anchor="middle">↺ วนกลับ</text>
+              <text class="sm" x="40" y="254" text-anchor="middle">ไปตรวจ <tspan class="step-number">②</tspan></text>
+            </svg>
+            <div class="viz-legend">
+              <span class="viz-chip y"><span class="step-number">①</span> ค่าเริ่มต้น (ทำครั้งเดียว)</span>
+              <span class="viz-chip"><span class="step-number">②</span> เงื่อนไข (ตรวจทุกรอบ)</span>
+              <span class="viz-chip s">งานในลูป</span>
+              <span class="viz-chip"><span class="step-number">③</span> ปรับค่า (ขยับเข้าหาจุดจบ)</span>
+            </div>
+            <figcaption>ภาพที่ 6.1 — ลูกศรวนกลับต้องชี้ไป <strong>ก่อนรูปเพชร ②</strong> เสมอ (ไม่ใช่กลับไปที่ ① ไม่อย่างนั้น i จะถูกรีเซ็ตเป็น 1 ทุกรอบ) ผลลัพธ์บนจอ: <code>1 2 3 4</code></figcaption>
+          </figure>
+          <p style="margin-top:14px;"><strong>ไล่ค่าเหมือนนับนิ้ว:</strong> พิมพ์ค่าปัจจุบัน แล้วเพิ่ม 1 ทุกครั้ง เมื่อถึง 5 เงื่อนไข <code>i &lt;= 4</code> เป็นเท็จจึงหยุด</p>
+          <div class="theory-trace" aria-label="ลำดับค่าของตัวแปร i">
+            <span>i = 1</span><span class="viz-arrow">→</span>
+            <span>i = 2</span><span class="viz-arrow">→</span>
+            <span>i = 3</span><span class="viz-arrow">→</span>
+            <span>i = 4</span><span class="viz-arrow">→</span>
+            <span class="stop">i = 5 · หยุด</span>
+          </div>
+          <p>หน้าจอจึงแสดง <code>1 2 3 4</code> — ค่า 5 ใช้ตรวจเพื่อหยุด แต่ไม่ถูกพิมพ์</p>
+        </article>
+
+        <!-- 6.2 while Loop -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">6.2</span> คำสั่ง <code>while</code> (Pre-test Loop: ตรวจก่อนทำ)</h3>
+          <p>
+            คำสั่ง <code>while</code> จะ<strong>ตรวจสอบเงื่อนไขก่อนเข้าไปทำคำสั่งในปีกกาทุกครั้ง</strong> ดังนั้นหากเงื่อนไขเป็นเท็จตั้งแต่ครั้งแรก คำสั่งในปีกกาจะถูกข้ามไปทันที (ทำงาน <strong>0 รอบ</strong>)
+          </p>
+          <div class="theory-steps" aria-label="ลำดับการทำงานของ while">
+            <div class="theory-step y"><strong>① ตรวจ</strong><code>while (เงื่อนไข)</code><span>เท็จ → จบทันที (อาจ 0 รอบ)</span></div>
+            <div class="theory-step"><strong>② ทำ</strong><code>{ คำสั่ง }</code><span>ทำเมื่อเงื่อนไขเป็นจริง</span></div>
+            <div class="theory-step s"><strong>③ ปรับ</strong><code>i++</code><span>เปลี่ยนค่า แล้วย้อนกลับไปข้อ ①</span></div>
+          </div>
+          <div class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> i = <span class="num">1</span>;                 <span class="cmt">// 1. Initialization</span>
+    <span class="kw">while</span> (i &lt;= <span class="num">4</span>) {           <span class="cmt">// 2. Condition (ตรวจก่อนเข้าทำ)</span>
+        printf(<span class="str">"%d "</span>, i);
+        i++;                   <span class="cmt">// 3. Update (เพิ่มค่าทีละ 1)</span>
+    }
+    <span class="kw">return</span> <span class="num">0</span>;                  <span class="cmt">// ผลลัพธ์บนจอ: 1 2 3 4</span>
+}</div>
+          <p style="margin-top:14px;"><strong>โจทย์ตัวอย่าง 1 — นับถอยหลังจาก 5 ถึง 1:</strong> เริ่มที่ 5, ทำต่อเมื่อยังไม่น้อยกว่า 1 และลดค่าลงครั้งละ 1</p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> i = <span class="num">5</span>;
+    <span class="kw">while</span> (i &gt;= <span class="num">1</span>) {
+        printf(<span class="str">"%d "</span>, i);
+        i--;
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="theory-trace" aria-label="ผลลัพธ์นับถอยหลัง">
+            <span>จอภาพ</span><span class="viz-arrow">→</span>
+            <span>5</span><span class="viz-arrow">→</span><span>4</span><span class="viz-arrow">→</span>
+            <span>3</span><span class="viz-arrow">→</span><span>2</span><span class="viz-arrow">→</span><span>1</span>
+          </div>
+          <p>ต่อไป <code>i</code> ลดเป็น 0 ทำให้ <code>i &gt;= 1</code> เป็นเท็จ โปรแกรมจึงหยุด</p>
+          <p style="margin-top:14px;"><strong>โจทย์ตัวอย่าง 2 — แสดงเลขคู่ 2 ถึง 10:</strong> เลขคู่ถัดไปห่างกัน 2 จึงใช้ <code>i += 2</code> แทน <code>i++</code></p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> i = <span class="num">2</span>;
+    <span class="kw">while</span> (i &lt;= <span class="num">10</span>) {
+        printf(<span class="str">"%d "</span>, i);
+        i += <span class="num">2</span>;
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="theory-trace" aria-label="ผลลัพธ์แสดงเลขคู่">
+            <span>2</span><span class="viz-arrow">→</span><span>4</span><span class="viz-arrow">→</span>
+            <span>6</span><span class="viz-arrow">→</span><span>8</span><span class="viz-arrow">→</span><span>10</span>
+          </div>
+          <p>ถ้าใช้ <code>i++</code> แทน <code>i += 2</code> จะมีเลขคี่แทรกมาด้วย</p>
+        </article>
+
+        <!-- 6.3 do-while Loop -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">6.3</span> คำสั่ง <code>do-while</code> (Post-test Loop: ทำก่อนตรวจ)</h3>
+          <p>
+            คำสั่ง <code>do-while</code> จะเข้าไป<strong>ทำคำสั่งในปีกกาอย่างน้อย 1 รอบก่อนเสมอ</strong> แล้วจึงค่อยตรวจสอบเงื่อนไขตอนท้ายรอบ สังเกตไวยากรณ์บังคับว่า<strong>ต้องมีเครื่องหมายเซมิโคลอน <code>;</code> ปิดท้ายหลัง <code>while (เงื่อนไข);</code></strong>
+          </p>
+          <div class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> choice;
+    <span class="kw">do</span> {
+        printf(<span class="str">"Select menu (1-3): "</span>);
+        scanf(<span class="str">"%d"</span>, &amp;choice);
+    } <span class="kw">while</span> (choice &lt; <span class="num">1</span> || choice &gt; <span class="num">3</span>); <span class="cmt">// &lt;-- ต้องมี ; ปิดท้ายเสมอ!</span>
+    printf(<span class="str">"Selected: %d\n"</span>, choice);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+    <div class="theory-steps" aria-label="ลำดับการทำงานของ do-while">
+      <div class="theory-step y"><strong>① ทำก่อน</strong><code>do { ... }</code><span>แสดงเมนูหรือรับข้อมูลอย่างน้อย 1 ครั้ง</span></div>
+      <div class="theory-step"><strong>② ค่อยตรวจ</strong><code>while (เงื่อนไข);</code><span>จริง = วนกลับ · เท็จ = จบ</span></div>
+      <div class="theory-step s"><strong>③ สังเกต</strong><code>;</code><span>ต้องมีเซมิโคลอนหลัง while</span></div>
+          </div>
+    <div class="theory-compare" aria-label="เปรียบเทียบ while และ do-while">
+      <div class="theory-step s"><strong>while</strong><span>ตรวจ → ทำ</span><br /><span>อาจทำ 0 รอบ</span><br /><span>เหมาะเมื่องานอาจไม่มีข้อมูล</span></div>
+      <div class="theory-step y"><strong>do-while</strong><span>ทำ → ตรวจ</span><br /><span>อย่างน้อย 1 รอบ</span><br /><span>เหมาะกับเมนูและตรวจข้อมูล</span></div>
+    </div>
+          <div class="callout sage">
+            <strong>อ่านเงื่อนไขตรวจเมนูอย่างไร?</strong> เครื่องหมาย <code>||</code> แปลว่า “หรือ” โปรแกรมจึงวนถามใหม่เมื่อเลือกน้อยกว่า 1 <strong>หรือ</strong> มากกว่า 3 ส่วน <code>&amp;&amp;</code> แปลว่า “และ” ต้องเป็นจริงทั้งสองด้าน
+          </div>
+    <p style="margin-top:14px;"><strong>ลองเล่นบทเป็นคอมพิวเตอร์:</strong> ป้อน 0 แล้วถามใหม่; ป้อน 2 แล้วเงื่อนไขทั้งสองด้านเป็นเท็จ จึงออกจากลูป</p>
+    <div class="theory-trace" aria-label="ตัวอย่างตรวจค่าเมนู">
+      <span class="stop">ป้อน 0</span><span class="viz-arrow">→</span>
+      <span>ไม่อยู่ในช่วง</span><span class="viz-arrow">→</span>
+      <span>ถามใหม่</span><span class="viz-arrow">→</span>
+      <span class="stop">ป้อน 2</span><span class="viz-arrow">→</span>
+      <span>ยอมรับ · จบ</span>
+          </div>
+          <p style="margin-top:14px;"><strong>จำหลักของ <code>do-while</code>:</strong> คำสั่งใน <code>do { ... }</code> เกิดก่อนการตรวจเสมอ จึงเหมาะกับเมนูหรือการรับข้อมูลที่ต้องให้ผู้ใช้ลองอย่างน้อยหนึ่งครั้ง ถ้าต้องการอนุญาตให้ทำ 0 รอบ ให้พิจารณาใช้ <code>while</code></p>
+        </article>
+
+        <!-- 6.4 Accumulators & Infinite Loop Bugs -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">6.4</span> สะสมผลบวก vs สะสมผลคูณ &amp; การแก้บั๊ก Infinite Loop</h3>
+          <p>
+            ในโจทย์การวนรอบคำนวณ เราต้องเลือก<strong>เอกลักษณ์ทางคณิตศาสตร์ (Identity)</strong> มาเป็นค่าเริ่มต้นของตัวแปรสะสมให้ถูกต้อง:
+          </p>
+          <div class="theory-compare" aria-label="เปรียบเทียบการสะสมผลบวกและผลคูณ">
+            <div class="theory-step y"><strong>➕ สะสมผลบวก</strong><code>sum = 0</code><span>เริ่มจากศูนย์ แล้วทำ <code>sum += x</code></span><span>ตัวอย่าง: 0 → 1 → 3 → 6</span></div>
+            <div class="theory-step s"><strong>✖️ สะสมผลคูณ</strong><code>product = 1</code><span>เริ่มจากหนึ่ง แล้วทำ <code>product *= x</code></span><span>ห้ามเริ่มจาก 0 เพราะคูณอะไรก็ได้ 0</span></div>
+          </div>
+          <div class="theory-steps" aria-label="ข้อผิดพลาดที่ทำให้ลูปไม่จบ">
+            <div class="theory-step y"><strong>⚠️ ลืมปรับค่า</strong><code>i = 1</code><span>ถ้าไม่มี <code>i++</code> ค่าไม่เปลี่ยน เงื่อนไขจริงตลอด</span></div>
+            <div class="theory-step"><strong>⚠️ ใส่ ; ผิดตำแหน่ง</strong><code>while (i &lt;= n);</code><span>กลายเป็นลูปคำสั่งว่าง ไม่เข้าไปทำใน <code>{ }</code></span></div>
+          </div>
+          <p style="margin-top:14px;"><strong>โจทย์ตัวอย่าง 1 — หาผลรวม 1 + 2 + 3 + 4 + 5:</strong> ตัวแปร <code>sum</code> เริ่มที่ 0 เพราะยังไม่มีค่าใดมาบวก แล้วบวก <code>i</code> เข้าไปทีละรอบ (กำหนด <code>n = 5</code> ไว้ก่อนเพื่อให้เห็นขั้นตอนชัดเจน)</p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> n = <span class="num">5</span>;
+    <span class="kw">int</span> i = <span class="num">1</span>;
+    <span class="kw">int</span> sum = <span class="num">0</span>;
+
+    <span class="kw">while</span> (i &lt;= n) {
+        sum += i;
+        i++;
+    }
+    printf(<span class="str">"ผลรวม = %d\n"</span>, sum);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="theory-trace" aria-label="ค่าผลรวมที่เปลี่ยนในแต่ละรอบ">
+            <span>sum = 0</span><span class="viz-arrow">→ +1 →</span><span>1</span>
+            <span class="viz-arrow">→ +2 →</span><span>3</span>
+            <span class="viz-arrow">→ +3 →</span><span>6</span>
+            <span class="viz-arrow">→ ... →</span><span class="stop">15</span>
+          </div>
+          <p style="margin-top:14px;"><strong>โจทย์ตัวอย่าง 2 — หา 5! (แฟกทอเรียล):</strong> เครื่องหมาย <code>!</code> ในคณิตศาสตร์หมายถึงคูณจำนวนเต็มตั้งแต่ 1 ถึง n เช่น <code>5! = 1 × 2 × 3 × 4 × 5</code> จึงตั้ง <code>factorial</code> เริ่มที่ 1 แล้วคูณสะสม</p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> n = <span class="num">5</span>;
+    <span class="kw">int</span> i = <span class="num">1</span>;
+    <span class="kw">int</span> factorial = <span class="num">1</span>;
+
+    <span class="kw">while</span> (i &lt;= n) {
+        factorial *= i;
+        i++;
+    }
+    printf(<span class="str">"%d! = %d\n"</span>, n, factorial);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="theory-trace" aria-label="ค่าผลคูณแฟกทอเรียลแต่ละรอบ">
+            <span>1</span><span class="viz-arrow">× 1 →</span><span>1</span>
+            <span class="viz-arrow">× 2 →</span><span>2</span>
+            <span class="viz-arrow">× 3 →</span><span>6</span>
+            <span class="viz-arrow">× 4 →</span><span>24</span>
+            <span class="viz-arrow">× 5 →</span><span class="stop">120</span>
+          </div>
+          <p>ดังนั้น <code>5! = 120</code>; ถ้า <code>n = 0</code> ลูปทำ 0 รอบและได้ <code>0! = 1</code></p>
+          <div class="theory-steps" aria-label="โจทย์ฝึกคิดเพิ่มเติม">
+            <div class="theory-step"><strong>โจทย์ 1 · เลขคี่</strong><span>แสดง 1 ถึง 9</span><span>เริ่ม 1 แล้วเพิ่มทีละเท่าไร?</span></div>
+            <div class="theory-step"><strong>โจทย์ 2 · ผลรวมคู่</strong><span>รวมเลขคู่ 2 ถึง 20</span><span>ตั้ง <code>sum</code> เท่าไร?</span></div>
+            <div class="theory-step"><strong>โจทย์ 3 · ยกกำลัง</strong><span>หา <code>2<sup>n</sup></code></span><span>เมื่อ <code>n = 0</code> ต้องคูณกี่รอบ?</span></div>
+            <div class="theory-step"><strong>โจทย์ 4 · สัญญาณหยุด</strong><span>รับเลขไปเรื่อย ๆ จนเจอ 0</span><span>ควรตรวจค่า 0 ตอนไหน?</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1.5 VISUAL LAB -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="visuals">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 1.5 · ภาพอธิบาย (Visual Lab)</span>
+        <h2>มองลูปให้ออกด้วยภาพ 5 ชุด</h2>
+        <p class="section-sub">เริ่มจากภาพเปรียบเทียบในชีวิตจริง → ดูลูกบอล <code>i</code> วิ่งตามผังงานแบบเคลื่อนไหว → เทียบกรณี 0 รอบ กับ 1 รอบ → ดูตัวแปรสะสมโตขึ้นทีละรอบ → ปิดท้ายด้วยภาพบั๊กยอดฮิต</p>
+      </div>
+
+      <!-- ภาพที่ 1: Analogies -->
+      <div class="viz-block">
+        <div class="viz-block-hdr">
+          <span class="pill-badge">ภาพที่ 1</span>
+          <h3>เปรียบเทียบกับชีวิตจริง: "ตรวจก่อนค่อยทำ" vs "ทำก่อนค่อยตรวจ"</h3>
+        </div>
+        <div class="viz-grid-2">
+          <!-- while analogy -->
+          <article class="viz-panel">
+            <div class="viz-panel-hdr y">
+              <h3><code>while</code> = ไม้กั้นลานจอดรถ</h3>
+              <span class="tag-chip dark">ตรวจก่อน → ทำ</span>
+            </div>
+            <div class="viz-art bg-yellow-dots">
+              <svg class="viz-svg" viewBox="0 0 400 260" role="img" aria-label="รถจอดรอหน้าไม้กั้น เครื่องตรวจบัตรตรวจก่อนจึงยกไม้กั้น">
+                <defs>
+                  <marker id="mk-an1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+                </defs>
+                <!-- road -->
+                <rect x="0" y="212" width="400" height="48" fill="#b7c6c2" stroke="#000" stroke-width="2"/>
+                <line x1="0" y1="238" x2="400" y2="238" stroke="#ffffff" stroke-width="4" stroke-dasharray="18 12"/>
+                <!-- car shadow + car -->
+                <rect x="26" y="156" width="130" height="44" rx="10" fill="#000"/>
+                <polygon points="52,150 74,116 124,116 144,150" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <rect x="80" y="122" width="38" height="24" fill="#b7c6c2" stroke="#000" stroke-width="2"/>
+                <rect x="20" y="150" width="130" height="44" rx="10" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <rect x="138" y="160" width="12" height="10" fill="#ffe17c" stroke="#000" stroke-width="2"/>
+                <circle cx="52" cy="196" r="15" fill="#171e19" stroke="#000" stroke-width="3"/>
+                <circle cx="52" cy="196" r="5" fill="#ffffff"/>
+                <circle cx="120" cy="196" r="15" fill="#171e19" stroke="#000" stroke-width="3"/>
+                <circle cx="120" cy="196" r="5" fill="#ffffff"/>
+                <text x="85" y="178" text-anchor="middle" class="sm">รอบที่ n</text>
+                <!-- card reader -->
+                <rect x="172" y="124" width="40" height="88" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <circle cx="192" cy="148" r="13" fill="#ffe17c" stroke="#000" stroke-width="3"/>
+                <path d="M185 148 l5 6 l9 -11" fill="none" stroke="#000" stroke-width="3"/>
+                <rect x="180" y="170" width="24" height="8" fill="#171e19"/>
+                <!-- barrier -->
+                <rect x="300" y="104" width="26" height="108" fill="#171e19" stroke="#000" stroke-width="3"/>
+                <rect x="222" y="108" width="80" height="16" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <rect x="234" y="108" width="12" height="16" fill="#171e19"/>
+                <rect x="258" y="108" width="12" height="16" fill="#171e19"/>
+                <rect x="282" y="108" width="12" height="16" fill="#171e19"/>
+                <!-- condition bubble -->
+                <polygon points="192,22 262,58 192,94 122,58" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <text x="192" y="55" text-anchor="middle" class="sm">บัตรผ่าน</text>
+                <text x="192" y="72" text-anchor="middle" class="sm">หรือไม่?</text>
+                <line class="ln" x1="192" y1="94" x2="192" y2="120" marker-end="url(#mk-an1)"/>
+                <!-- loop arrow -->
+                <path class="ln" d="M330 90 A44 44 0 1 0 350 30" marker-end="url(#mk-an1)"/>
+                <text x="360" y="145" text-anchor="middle" class="sm" style="font-size:12px;">คันถัดไป</text>
+              </svg>
+            </div>
+            <div class="viz-panel-body">
+              <p>เครื่องจะ <strong>ตรวจบัตรก่อนทุกครั้ง</strong> ผ่านแล้วไม้กั้นจึงยกให้รถผ่าน ถ้าคันแรกไม่มีบัตร ไม้กั้นก็ไม่เปิดเลย → ลูปทำงาน <strong>0 รอบ</strong></p>
+              <div class="viz-map">
+                <span class="viz-chip">ตรวจบัตร</span><span>= เงื่อนไขใน <code>while (...)</code> อยู่ <strong>ด้านบน</strong></span>
+                <span class="viz-chip s">รถผ่าน</span><span>= คำสั่งในปีกกา <code>{ }</code></span>
+                <span class="viz-chip y">คันถัดไป</span><span>= ปรับค่า แล้ววนกลับไปตรวจใหม่</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- do-while analogy -->
+          <article class="viz-panel">
+            <div class="viz-panel-hdr d">
+              <h3><code>do-while</code> = ร้านบุฟเฟต์</h3>
+              <span class="tag-chip yellow">ทำก่อน → ตรวจ</span>
+            </div>
+            <div class="viz-art bg-yellow-dots">
+              <svg class="viz-svg" viewBox="0 0 400 260" role="img" aria-label="นักศึกษาตักอาหารกินจานแรกก่อน แล้วค่อยถามตัวเองว่ายังหิวไหม">
+                <defs>
+                  <marker id="mk-an2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+                </defs>
+                <rect x="0" y="236" width="400" height="24" fill="#b7c6c2" stroke="#000" stroke-width="2"/>
+                <!-- buffet table -->
+                <rect x="236" y="156" width="156" height="16" fill="#000"/>
+                <rect x="230" y="150" width="156" height="16" fill="#171e19" stroke="#000" stroke-width="3"/>
+                <rect x="244" y="166" width="10" height="70" fill="#171e19" stroke="#000" stroke-width="2"/>
+                <rect x="362" y="166" width="10" height="70" fill="#171e19" stroke="#000" stroke-width="2"/>
+                <rect x="240" y="128" width="64" height="22" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <ellipse cx="258" cy="126" rx="12" ry="7" fill="#ffe17c" stroke="#000" stroke-width="2"/>
+                <ellipse cx="284" cy="126" rx="12" ry="7" fill="#ffe17c" stroke="#000" stroke-width="2"/>
+                <rect x="312" y="128" width="64" height="22" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <ellipse cx="330" cy="126" rx="12" ry="7" fill="#b7c6c2" stroke="#000" stroke-width="2"/>
+                <ellipse cx="356" cy="126" rx="12" ry="7" fill="#b7c6c2" stroke="#000" stroke-width="2"/>
+                <!-- student -->
+                <rect x="84" y="131" width="64" height="80" rx="12" fill="#000"/>
+                <rect x="78" y="125" width="64" height="80" rx="12" fill="#b7c6c2" stroke="#000" stroke-width="3"/>
+                <rect x="88" y="205" width="16" height="31" fill="#171e19" stroke="#000" stroke-width="2"/>
+                <rect x="116" y="205" width="16" height="31" fill="#171e19" stroke="#000" stroke-width="2"/>
+                <circle cx="110" cy="95" r="28" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <circle cx="100" cy="90" r="3.5" fill="#000"/>
+                <circle cx="120" cy="90" r="3.5" fill="#000"/>
+                <path d="M98 104 Q110 114 122 104" fill="none" stroke="#000" stroke-width="3"/>
+                <rect x="138" y="140" width="26" height="10" fill="#b7c6c2" stroke="#000" stroke-width="2"/>
+                <!-- plate -->
+                <ellipse cx="180" cy="150" rx="34" ry="10" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <ellipse cx="180" cy="144" rx="16" ry="7" fill="#ffe17c" stroke="#000" stroke-width="2"/>
+                <text x="180" y="182" text-anchor="middle" class="sm">จานที่ 1</text>
+                <!-- thought bubble -->
+                <circle cx="148" cy="72" r="5" fill="#ffffff" stroke="#000" stroke-width="2"/>
+                <circle cx="160" cy="58" r="7" fill="#ffffff" stroke="#000" stroke-width="2"/>
+                <ellipse cx="250" cy="40" rx="88" ry="28" fill="#ffffff" stroke="#000" stroke-width="3"/>
+                <text x="250" y="46" text-anchor="middle">ยังหิวอยู่ไหม?</text>
+                <!-- loop arrow -->
+                <path class="ln" d="M206 140 C 220 96, 250 92, 268 116" marker-end="url(#mk-an2)"/>
+                <text x="236" y="92" text-anchor="middle" class="sm">ตักอีกรอบ</text>
+              </svg>
+            </div>
+            <div class="viz-panel-body">
+              <p>ทุกคนต้อง <strong>ตักกินจานแรกก่อนเสมอ</strong> กินเสร็จแล้วจึงถามตัวเองว่า "ยังหิวไหม?" ถ้ายังหิว → กลับไปตักใหม่ ถ้าอิ่ม → หยุด จึงทำ <strong>อย่างน้อย 1 รอบ</strong> แน่นอน</p>
+              <div class="viz-map">
+                <span class="viz-chip s">กินจานแรก</span><span>= บล็อก <code>do { ... }</code> ทำทันทีโดยไม่ตรวจ</span>
+                <span class="viz-chip">ยังหิวไหม?</span><span>= เงื่อนไขอยู่ <strong>ด้านล่าง</strong> <code>} while (...);</code></span>
+                <span class="viz-chip y">ตักอีกรอบ</span><span>= เงื่อนไขเป็นจริง → วนกลับขึ้นไปทำ <code>do</code></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ภาพที่ 2: Animated flowchart runner -->
+      <div class="viz-block">
+        <div class="viz-block-hdr">
+          <span class="pill-badge">ภาพที่ 2</span>
+          <h3>ภาพเคลื่อนไหว: ลูกบอล <code>i</code> วิ่งตามผังงาน (เทียบ 2 ลูปพร้อมกัน)</h3>
+        </div>
+
+        <div class="viz-controls">
+          <div class="grp">
+            <label>ค่าเริ่มต้น i = <input type="number" id="rn-start" class="sim-input" value="1" min="0" max="9" /></label>
+            <label>limit = <input type="number" id="rn-limit" class="sim-input" value="3" min="0" max="9" /></label>
+            <button type="button" class="btn btn-sm btn-white" data-rn-preset="1,3">ตัวอย่าง A: i=1, limit=3</button>
+            <button type="button" class="btn btn-sm btn-sage" data-rn-preset="5,3">ตัวอย่าง B: เงื่อนไขเท็จตั้งแต่แรก</button>
+          </div>
+          <div class="grp">
+            <button type="button" class="btn btn-sm btn-black" id="rn-play">▶ เล่นอัตโนมัติ</button>
+            <button type="button" class="btn btn-sm btn-white" id="rn-step">⏭ ทีละขั้น</button>
+            <button type="button" class="btn btn-sm btn-white" id="rn-reset">↺ เริ่มใหม่</button>
+          </div>
+        </div>
+
+        <div class="viz-grid-2">
+          <!-- while runner -->
+          <article class="viz-panel">
+            <div class="viz-panel-hdr y">
+              <h3><code>while</code> (ตรวจก่อนทำ)</h3>
+              <span class="tag-chip">Pre-test Loop</span>
+            </div>
+            <div class="viz-panel-body">
+              <div class="viz-mini-code"><span class="kw">int</span> i = start;
+<span class="hl">while (i &lt;= limit)</span> {   <span style="opacity:.7">// ตรวจด้านบน</span>
+    printf(<span style="color:#b7c6c2">"%d "</span>, i);
+    i++;
+}</div>
+              <svg class="viz-svg" viewBox="0 0 300 425" role="img" aria-label="ผังงาน while แบบเคลื่อนไหว" style="max-height:560px;">
+                <defs>
+                  <marker id="mk-rw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+                </defs>
+                <line class="ln" x1="150" y1="44" x2="150" y2="62" marker-end="url(#mk-rw)"/>
+                <line class="ln" x1="150" y1="104" x2="150" y2="120" marker-end="url(#mk-rw)"/>
+                <line class="ln" x1="150" y1="198" x2="150" y2="220" marker-end="url(#mk-rw)"/>
+                <line class="ln" x1="150" y1="262" x2="150" y2="280" marker-end="url(#mk-rw)"/>
+                <path class="ln" d="M75 301 H14 V112 H146" marker-end="url(#mk-rw)"/>
+                <path class="ln" d="M255 160 H282 V397 H212" marker-end="url(#mk-rw)"/>
+                <text class="lbl" x="168" y="214">TRUE</text>
+                <text class="lbl" x="260" y="150">FALSE</text>
+                <text class="sm" x="32" y="330">↺ วนกลับไปตรวจ</text>
+
+                <rect id="rw-start" class="nd" data-node="start" x="90" y="10" width="120" height="34" rx="17" fill="#b7c6c2"/>
+                <text x="150" y="32" text-anchor="middle">START</text>
+                <rect id="rw-init" class="nd" data-node="init" x="75" y="64" width="150" height="40" fill="#ffffff"/>
+                <text class="mono" x="150" y="89" text-anchor="middle"><tspan class="step-number">①</tspan> i = start</text>
+                <polygon id="rw-cond" class="nd" data-node="cond" points="150,122 255,160 150,198 45,160" fill="#ffffff"/>
+                <text class="mono condition-label" x="150" y="165" text-anchor="middle"><tspan class="step-number">②</tspan> i &lt;= limit ?</text>
+                <rect id="rw-body" class="nd" data-node="body" x="75" y="222" width="150" height="40" fill="#ffffff"/>
+                <text class="mono" x="150" y="247" text-anchor="middle">printf(i)</text>
+                <rect id="rw-upd" class="nd" data-node="upd" x="75" y="282" width="150" height="38" fill="#ffffff"/>
+                <text class="mono" x="150" y="306" text-anchor="middle"><tspan class="step-number">③</tspan> i++</text>
+                <rect id="rw-end" class="nd" data-node="end" x="90" y="380" width="120" height="34" rx="17" fill="#b7c6c2"/>
+                <text x="150" y="402" text-anchor="middle">END</text>
+
+                <g id="rw-token" class="viz-token">
+                  <circle r="17" fill="#171e19" stroke="#000" stroke-width="2.5"/>
+                  <text id="rw-token-t" class="mono light" text-anchor="middle" y="4" style="font-size:14px;">i=?</text>
+                </g>
+              </svg>
+              <div class="viz-stat-row">
+                <div class="viz-stat"><small>ค่า i ใน RAM</small><b id="rw-i">?</b></div>
+                <div class="viz-stat"><small>จำนวนรอบ</small><b id="rw-r">0</b></div>
+                <div class="viz-stat"><small>หน้าจอ</small><b id="rw-out">&nbsp;</b></div>
+              </div>
+              <div class="viz-status" id="rw-status">กด ▶ เล่นอัตโนมัติ หรือ ⏭ ทีละขั้น</div>
+            </div>
+          </article>
+
+          <!-- do-while runner -->
+          <article class="viz-panel">
+            <div class="viz-panel-hdr d">
+              <h3><code>do-while</code> (ทำก่อนตรวจ)</h3>
+              <span class="tag-chip yellow">Post-test Loop</span>
+            </div>
+            <div class="viz-panel-body">
+              <div class="viz-mini-code"><span class="kw">int</span> i = start;
+do {
+    printf(<span style="color:#b7c6c2">"%d "</span>, i);
+    i++;
+} <span class="hl">while (i &lt;= limit);</span>  <span style="opacity:.7">// ตรวจด้านล่าง</span></div>
+              <svg class="viz-svg" viewBox="0 0 300 425" role="img" aria-label="ผังงาน do-while แบบเคลื่อนไหว" style="max-height:560px;">
+                <defs>
+                  <marker id="mk-rd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+                </defs>
+                <line class="ln" x1="150" y1="44" x2="150" y2="62" marker-end="url(#mk-rd)"/>
+                <line class="ln" x1="150" y1="104" x2="150" y2="122" marker-end="url(#mk-rd)"/>
+                <line class="ln" x1="150" y1="164" x2="150" y2="182" marker-end="url(#mk-rd)"/>
+                <line class="ln" x1="150" y1="222" x2="150" y2="242" marker-end="url(#mk-rd)"/>
+                <path class="ln" d="M45 282 H14 V113 H146" marker-end="url(#mk-rd)"/>
+                <line class="ln" x1="150" y1="320" x2="150" y2="378" marker-end="url(#mk-rd)"/>
+                <text class="lbl" x="28" y="302">TRUE</text>
+                <text class="lbl" x="166" y="354">FALSE</text>
+                <text class="sm" x="32" y="240">↺ วนกลับไปทำ</text>
+
+                <rect id="rd-start" class="nd" data-node="start" x="90" y="10" width="120" height="34" rx="17" fill="#b7c6c2"/>
+                <text x="150" y="32" text-anchor="middle">START</text>
+                <rect id="rd-init" class="nd" data-node="init" x="75" y="64" width="150" height="40" fill="#ffffff"/>
+                <text class="mono" x="150" y="89" text-anchor="middle"><tspan class="step-number">①</tspan> i = start</text>
+                <rect id="rd-body" class="nd" data-node="body" x="75" y="124" width="150" height="40" fill="#ffffff"/>
+                <text class="mono" x="150" y="149" text-anchor="middle">printf(i)</text>
+                <rect id="rd-upd" class="nd" data-node="upd" x="75" y="184" width="150" height="38" fill="#ffffff"/>
+                <text class="mono" x="150" y="208" text-anchor="middle"><tspan class="step-number">③</tspan> i++</text>
+                <polygon id="rd-cond" class="nd" data-node="cond" points="150,244 255,282 150,320 45,282" fill="#ffffff"/>
+                <text class="mono condition-label" x="150" y="287" text-anchor="middle"><tspan class="step-number">②</tspan> i &lt;= limit ?</text>
+                <rect id="rd-end" class="nd" data-node="end" x="90" y="380" width="120" height="34" rx="17" fill="#b7c6c2"/>
+                <text x="150" y="402" text-anchor="middle">END</text>
+
+                <g id="rd-token" class="viz-token">
+                  <circle r="17" fill="#171e19" stroke="#000" stroke-width="2.5"/>
+                  <text id="rd-token-t" class="mono light" text-anchor="middle" y="4" style="font-size:14px;">i=?</text>
+                </g>
+              </svg>
+              <div class="viz-stat-row">
+                <div class="viz-stat"><small>ค่า i ใน RAM</small><b id="rd-i">?</b></div>
+                <div class="viz-stat"><small>จำนวนรอบ</small><b id="rd-r">0</b></div>
+                <div class="viz-stat"><small>หน้าจอ</small><b id="rd-out">&nbsp;</b></div>
+              </div>
+              <div class="viz-status" id="rd-status">กด ▶ เล่นอัตโนมัติ หรือ ⏭ ทีละขั้น</div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ภาพที่ 3: 0 vs 1 round -->
+      <div class="viz-block">
+        <div class="viz-block-hdr">
+          <span class="pill-badge">ภาพที่ 3</span>
+          <h3>ถ้าเงื่อนไขเป็นเท็จตั้งแต่แรก (<code>i = 5</code>, เงื่อนไข <code>i &lt;= 3</code>) จะเกิดอะไรขึ้น?</h3>
+        </div>
+        <div class="neo-card">
+          <div class="viz-row">
+            <div><span class="viz-chip y">while</span></div>
+            <div>
+              <div class="viz-strip">
+                <span class="viz-chip s">START</span><span class="viz-arrow">→</span>
+                <span class="viz-chip">i = 5</span><span class="viz-arrow">→</span>
+                <span class="viz-chip y">ตรวจ 5 &lt;= 3 ? ✗</span><span class="viz-arrow">→</span>
+                <span class="viz-chip ghost">printf(i)</span>
+                <span class="viz-chip ghost">i++</span><span class="viz-arrow">→</span>
+                <span class="viz-chip d">END</span>
+              </div>
+              <span class="viz-result">หน้าจอ: (ว่างเปล่า) · ทำ 0 รอบ</span>
+            </div>
+          </div>
+          <div class="viz-row">
+            <div><span class="viz-chip d">do-while</span></div>
+            <div>
+              <div class="viz-strip">
+                <span class="viz-chip s">START</span><span class="viz-arrow">→</span>
+                <span class="viz-chip">i = 5</span><span class="viz-arrow">→</span>
+                <span class="viz-chip s">printf(i) → พิมพ์ 5</span><span class="viz-arrow">→</span>
+                <span class="viz-chip">i++ → 6</span><span class="viz-arrow">→</span>
+                <span class="viz-chip y">ตรวจ 6 &lt;= 3 ? ✗</span><span class="viz-arrow">→</span>
+                <span class="viz-chip d">END</span>
+              </div>
+              <span class="viz-result" style="background:#ffe17c;">หน้าจอ: 5 · ทำ 1 รอบ</span>
+            </div>
+          </div>
+          <div class="callout sage"><strong>สรุปจำง่าย:</strong> <code>while</code> = "ยามเฝ้าประตู" ยืนอยู่ <strong>หน้าห้อง</strong> · <code>do-while</code> = "ยามเฝ้าประตู" ยืนอยู่ <strong>ท้ายห้อง</strong> (เข้าไปได้ 1 รอบก่อนเสมอ)</div>
+        </div>
+      </div>
+
+      <!-- ภาพที่ 4: Accumulator -->
+      <div class="viz-block">
+        <div class="viz-block-hdr">
+          <span class="pill-badge">ภาพที่ 4</span>
+          <h3>ตัวแปรสะสมโตขึ้นทีละรอบ: ทำไม "บวกเริ่มที่ 0" แต่ "คูณเริ่มที่ 1"</h3>
+        </div>
+        <div class="viz-grid-2">
+          <article class="viz-panel">
+            <div class="viz-panel-hdr y">
+              <h3>สะสมผลบวก: <code>sum += 3</code></h3>
+              <span class="tag-chip">เริ่ม sum = 0 ✓</span>
+            </div>
+            <div class="viz-panel-body">
+              <div class="viz-bars" id="acc-sum"></div>
+              <p style="font-size:0.88rem;">บวกด้วย 0 ไม่เปลี่ยนค่า → 0 จึงเป็น <strong>จุดเริ่มที่ปลอดภัย</strong> ของการบวก</p>
+            </div>
+          </article>
+          <article class="viz-panel">
+            <div class="viz-panel-hdr d">
+              <h3>สะสมผลคูณ: <code>result *= 3</code></h3>
+              <span class="tag-chip yellow" id="acc-tag">เริ่ม result = 1 ✓</span>
+            </div>
+            <div class="viz-panel-body">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-sm btn-black" id="acc-one">ตั้งต้น result = 1</button>
+                <button type="button" class="btn btn-sm btn-white" id="acc-zero">ลองตั้งผิดเป็น result = 0</button>
+              </div>
+              <div class="viz-bars" id="acc-prod"></div>
+              <div class="viz-status" id="acc-msg">คูณด้วย 1 ไม่เปลี่ยนค่า → 1 เป็นจุดเริ่มที่ถูกต้องของการคูณ</div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ภาพที่ 5: Bug gallery -->
+      <div class="viz-block">
+        <div class="viz-block-hdr">
+          <span class="pill-badge">ภาพที่ 5</span>
+          <h3>แกลเลอรีบั๊กลูปยอดฮิต (ดูภาพแล้วจำไว้ อย่าทำตาม!)</h3>
+        </div>
+        <div class="viz-bug-grid">
+          <!-- Bug 1 -->
+          <article class="viz-bug">
+            <span class="tag-chip dark" style="align-self:flex-start;">บั๊กที่ 1 · Infinite Loop</span>
+            <h4>ลืมเขียน <code>i++</code> ในลูป</h4>
+            <svg class="viz-svg" viewBox="0 0 260 200" role="img" aria-label="ลืม i++ ค่า i เป็น 1 ตลอดไป ลูปไม่จบ">
+              <defs><marker id="mk-b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>
+              <polygon class="nd" points="130,20 200,50 130,80 60,50" fill="#ffffff"/>
+              <text class="mono" x="130" y="55" text-anchor="middle">i &lt;= 3 ?</text>
+              <line class="ln" x1="130" y1="80" x2="130" y2="106" marker-end="url(#mk-b1)"/>
+              <text class="lbl" x="112" y="98" text-anchor="end">TRUE</text>
+              <rect class="nd" x="70" y="108" width="120" height="40" fill="#b7c6c2"/>
+              <text class="mono" x="130" y="133" text-anchor="middle">printf(i);</text>
+              <path class="ln" d="M70 128 H30 V50 H58" marker-end="url(#mk-b1)"/>
+              <text x="226" y="130" text-anchor="middle" style="font-size:46px;">∞</text>
+              <text class="sm" x="130" y="182" text-anchor="middle">i = 1 → 1 → 1 → 1 ... ไม่ขยับเลย</text>
+            </svg>
+            <p style="font-size:0.9rem;">ไม่มีขั้น ③ ปรับค่า → เงื่อนไข <code>1 &lt;= 3</code> จริงตลอดกาล → OnlineGDB ค้างจน <strong>Time Limit Exceeded</strong></p>
+          </article>
+
+          <!-- Bug 2 -->
+          <article class="viz-bug">
+            <span class="tag-chip dark" style="align-self:flex-start;">บั๊กที่ 2 · Infinite Loop</span>
+            <h4>เผลอใส่ <code>;</code> หลัง <code>while (i &lt;= 3);</code></h4>
+            <svg class="viz-svg" viewBox="0 0 260 200" role="img" aria-label="เครื่องหมาย ; ทำให้ลูปวนอยู่กับที่ ไม่เคยเข้าปีกกา">
+              <defs><marker id="mk-b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>
+              <polygon class="nd" points="130,30 200,60 130,90 60,60" fill="#ffe17c"/>
+              <text class="mono" x="130" y="65" text-anchor="middle">i &lt;= 3 ?</text>
+              <path class="ln" d="M200 60 C 252 60, 250 8, 140 26" marker-end="url(#mk-b2)"/>
+              <text class="lbl" x="236" y="20" text-anchor="middle">; ว่าง</text>
+              <line x1="130" y1="90" x2="130" y2="118" stroke="#000" stroke-width="2" stroke-dasharray="5 4"/>
+              <rect x="70" y="120" width="120" height="40" fill="#f4f4f5" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>
+              <text class="mono" x="130" y="145" text-anchor="middle" style="fill:#71717a;">{ i++; }</text>
+              <text x="214" y="152" text-anchor="middle" style="font-size:30px;">✗</text>
+              <text class="sm" x="130" y="188" text-anchor="middle">วนเช็คอยู่กับที่ ไม่เคยเข้าปีกกา</text>
+            </svg>
+            <p style="font-size:0.9rem;">C มองว่า <code>;</code> คือ "คำสั่งว่าง" ที่เป็นตัวลูปเอง ส่วน <code>{ i++; }</code> ด้านล่างไม่ได้อยู่ในลูปอีกต่อไป</p>
+          </article>
+
+          <!-- Bug 3 -->
+          <article class="viz-bug">
+            <span class="tag-chip dark" style="align-self:flex-start;">บั๊กที่ 3 · ผิดในใบงาน/ผังงาน</span>
+            <h4>ลูกศรวนกลับไปทับ "ค่าเริ่มต้น"</h4>
+            <svg class="viz-svg" viewBox="0 0 260 225" role="img" aria-label="ลูกศรวนกลับผิดที่ ทำให้ i ถูกรีเซ็ตเป็น 1 ทุกรอบ">
+              <defs><marker id="mk-b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>
+              <rect class="nd" x="70" y="10" width="120" height="36" fill="#ffe17c"/>
+              <text class="mono" x="130" y="33" text-anchor="middle">i = 1</text>
+              <line class="ln" x1="130" y1="46" x2="130" y2="64" marker-end="url(#mk-b3)"/>
+              <polygon class="nd" points="130,66 190,94 130,122 70,94" fill="#ffffff"/>
+              <text class="mono fit-mono" x="130" y="99" text-anchor="middle">i &lt;= 3 ?</text>
+              <line class="ln" x1="130" y1="122" x2="130" y2="144" marker-end="url(#mk-b3)"/>
+              <rect class="nd" x="70" y="146" width="120" height="36" fill="#b7c6c2"/>
+              <text class="mono fit-mono" x="130" y="169" text-anchor="middle">printf; i++;</text>
+              <path class="ln" d="M70 164 H28 V28 H66" stroke-dasharray="7 5" marker-end="url(#mk-b3)"/>
+              <circle cx="28" cy="96" r="13" fill="#ffffff" stroke="#000" stroke-width="2"/>
+              <text x="28" y="101" text-anchor="middle">✗</text>
+              <text class="sm" x="130" y="212" text-anchor="middle">ทุกรอบ i ถูกรีเซ็ตกลับเป็น 1</text>
+            </svg>
+            <p style="font-size:0.9rem;">ที่ถูก: ลูกศรวนกลับต้องชี้ไป <strong>ระหว่างกล่องค่าเริ่มต้นกับรูปเพชร</strong> (ดูภาพที่ 6.1 ด้านบน)</p>
+          </article>
+
+          <!-- Bug 4 -->
+          <article class="viz-bug">
+            <span class="tag-chip dark" style="align-self:flex-start;">บั๊กที่ 4 · Syntax</span>
+            <h4>จุดต่างของ <code>;</code> ระหว่าง while กับ do-while</h4>
+            <div class="viz-mini-code"><span class="kw">while</span> (i &lt;= 3) {      <span style="color:#ffe17c">← หัว while ห้ามมี ;</span>
+    ...
+}</div>
+            <div class="viz-mini-code"><span class="kw">do</span> {
+    ...
+} <span class="kw">while</span> (i &lt;= 3)<span class="hl">;</span>   <span style="color:#ffe17c">← ท้าย do-while ต้องมี ;</span></div>
+            <div class="viz-strip">
+              <span class="viz-chip y">while(...) { → ไม่มี ;</span>
+              <span class="viz-chip d">} while(...); → มี ;</span>
+            </div>
+            <p style="font-size:0.9rem;">ลืม <code>;</code> ท้าย do-while → คอมไพล์ไม่ผ่าน (<code>expected ';'</code>) · ใส่ <code>;</code> หลังหัว while → คอมไพล์ผ่านแต่ค้าง (บั๊กที่ 2)</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>จำลองการทำงานของ <code>while</code> และ <code>do-while</code></h2>
+        <p class="section-sub">ตัวอย่างคูณสะสม 3<sup>k</sup> และรดน้ำต้นไม้เป็นโจทย์จำลอง แยกจากโจทย์จริงใน Lab เพื่อฝึกดูเงื่อนไขและจำนวนรอบ</p>
+      </div>
+
+      <div id="ch06-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · แบบจำลองฝึกก่อนลงมือทำ</span>
+        <h2>แนวทางทำใบงานที่ 6 และ <code>Lab 6-1</code> ถึง <code>Lab 6-3</code></h2>
+        <p class="section-sub">ลองไล่แนวคิดจากโจทย์จำลองที่สร้างขึ้นใหม่ ไม่ใช่โจทย์จริงหรือข้อมูลตัวอย่างของใบงานและ Lab กดดูทีละขั้นหรือ Skip ไปอ่านสรุปได้</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 6 · ฝึกอ่านผังงาน</h3>
+            <span class="tag-chip yellow">โจทย์จำลอง</span>
+          </div>
+          <div class="lab-card-body">
+            <p>แบบจำลอง: เริ่มที่จุดตรวจหมายเลข 2 แสดงหมายเลขไปจนถึง 4 แล้วสังเกตทางออก <strong>จริง/เท็จ</strong> และตำแหน่งลูกศรวนกลับ</p>
+            <div class="lab-model" data-model-id="worksheet">
+              <div class="lab-model-status" data-model-status aria-live="polite"></div>
+              <p class="lab-model-step" data-model-step aria-live="polite"></p>
+              <div class="lab-model-controls">
+                <span class="lab-model-count" data-model-count></span>
+                <div class="lab-model-buttons">
+                  <button type="button" class="btn btn-sm btn-white" data-model-prev>ย้อน</button>
+                  <button type="button" class="btn btn-sm btn-black" data-model-next>ขั้นถัดไป</button>
+                  <button type="button" class="btn btn-sm btn-yellow" data-model-skip>Skip ไปสรุป</button>
+                  <button type="button" class="btn btn-sm btn-white" data-model-reset hidden>เริ่มใหม่</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 6-1 · แบบจำลองนับหนังสือ</h3>
+            <span class="tag-chip sage">ฝึก while</span>
+          </div>
+          <div class="lab-card-body">
+            <p>แบบจำลอง: มีหนังสือ 0 เล่มบนชั้น วางเพิ่มครั้งละ 1 เล่ม จนมีครบ 3 เล่ม ใช้ตัวนับและดูว่าลูปหยุดเมื่อใด</p>
+            <div class="lab-model" data-model-id="books">
+              <div class="lab-model-status" data-model-status aria-live="polite"></div>
+              <p class="lab-model-step" data-model-step aria-live="polite"></p>
+              <div class="lab-model-controls">
+                <span class="lab-model-count" data-model-count></span>
+                <div class="lab-model-buttons">
+                  <button type="button" class="btn btn-sm btn-white" data-model-prev>ย้อน</button>
+                  <button type="button" class="btn btn-sm btn-black" data-model-next>ขั้นถัดไป</button>
+                  <button type="button" class="btn btn-sm btn-yellow" data-model-skip>Skip ไปสรุป</button>
+                  <button type="button" class="btn btn-sm btn-white" data-model-reset hidden>เริ่มใหม่</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 6-2 · แบบจำลองสะสมคะแนน</h3>
+            <span class="tag-chip sage">ฝึก while</span>
+          </div>
+          <div class="lab-card-body">
+            <p>แบบจำลอง: เริ่มคะแนนที่ 0 ได้เพิ่มรอบละ 4 คะแนน เล่น 3 รอบ แล้วใช้ตาราง Trace ดูค่าคะแนนและตัวนับในแต่ละรอบ</p>
+            <div class="lab-model" data-model-id="score">
+              <div class="lab-model-status" data-model-status aria-live="polite"></div>
+              <p class="lab-model-step" data-model-step aria-live="polite"></p>
+              <div class="lab-model-controls">
+                <span class="lab-model-count" data-model-count></span>
+                <div class="lab-model-buttons">
+                  <button type="button" class="btn btn-sm btn-white" data-model-prev>ย้อน</button>
+                  <button type="button" class="btn btn-sm btn-black" data-model-next>ขั้นถัดไป</button>
+                  <button type="button" class="btn btn-sm btn-yellow" data-model-skip>Skip ไปสรุป</button>
+                  <button type="button" class="btn btn-sm btn-white" data-model-reset hidden>เริ่มใหม่</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 6-3 · แบบจำลองรดน้ำต้นไม้</h3>
+            <span class="tag-chip yellow">ฝึก do-while</span>
+          </div>
+          <div class="lab-card-body">
+            <p>แบบจำลอง: ความชื้นเริ่มที่ 0 หน่วย การรดน้ำแต่ละครั้งเพิ่ม 2 หน่วย ทำงานในลูปก่อนแล้วจึงตรวจว่าได้อย่างน้อย 5 หน่วยหรือยัง</p>
+            <div class="lab-model" data-model-id="plant">
+              <div class="lab-model-status" data-model-status aria-live="polite"></div>
+              <p class="lab-model-step" data-model-step aria-live="polite"></p>
+              <div class="lab-model-controls">
+                <span class="lab-model-count" data-model-count></span>
+                <div class="lab-model-buttons">
+                  <button type="button" class="btn btn-sm btn-white" data-model-prev>ย้อน</button>
+                  <button type="button" class="btn btn-sm btn-black" data-model-next>ขั้นถัดไป</button>
+                  <button type="button" class="btn btn-sm btn-yellow" data-model-skip>Skip ไปสรุป</button>
+                  <button type="button" class="btn btn-sm btn-white" data-model-reset hidden>เริ่มใหม่</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>ตรวจสอบความพร้อม 3 ข้อก่อนลงมือทำ Lab 6</h2>
+      </div>
+
+      <div id="ch06-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="w09-debugging.html" class="btn btn-white">← ก่อนหน้า: สัปดาห์ที่ 9 ⭐ โมดูลพิเศษ Debugging</a>
+      <a href="ch07.html" class="btn btn-push-lg">บทถัดไป: บทที่ 7 โครงสร้างควบคุมแบบวนรอบ for Loop →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 6</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      window.initSimulator('ch06-sim', {
+        showExplanation: false,
+        scenarios: [
+          {
+            id: 'while_pow3',
+            label: '1) while (ตรวจก่อนทำ): คำนวณคูณสะสม 3^k',
+            windowTitle: 'sim://ch06-while-power-of-three.c',
+            inputs: [
+              { key: 'k', label: 'เลขชี้กำลัง k (0–6):', type: 'number', value: 0, min: 0, max: 6 }
+            ],
+            build: function (inp) {
+              var k = parseInt(inp.k, 10);
+              if (isNaN(k) || k < 0) k = 0;
+              if (k > 6) k = 6;
+
+              var code = [
+                '#include <stdio.h>',
+                '// โจทย์คู่ขนาน: คำนวณ 3 ยกกำลัง k (3^k) ด้วย while',
+                'int main(void) {',
+                '    int k = ' + k + ';',
+                '    int result = 1, step = 1;',
+                '    while (step <= k) {',
+                '        result = result * 3;',
+                '        step++;',
+                '    }',
+                '    printf("3^%d = %d\\n", k, result);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'w1', shape: 'oval', text: 'START' },
+                { id: 'w2', shape: 'proc', text: 'k = ' + k + ', result = 1, step = 1' },
+                { id: 'w3', shape: 'cond', text: 'step <= k ?', arrowLabel: 'True (คูณ 3 ต่อ)' },
+                { id: 'w4', shape: 'proc', text: 'result = result * 3 ; step++' },
+                { id: 'w5', shape: 'io', text: 'แสดงค่า 3^k = result' },
+                { id: 'w6', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [];
+              var result = 1;
+              var step = 1;
+
+              steps.push({
+                badge: '1. Initialization ตั้งต้นผลคูณ = 1',
+                line: 5,
+                flowId: 'w2',
+                ram: [
+                  { name: 'k', type: 'int', addr: '0x100', val: String(k), changed: true },
+                  { name: 'result', type: 'int', addr: '0x104', val: '1', changed: true },
+                  { name: 'step', type: 'int', addr: '0x108', val: '1', changed: true }
+                ],
+                console: '(ยังไม่มีผลลัพธ์ออกทางหน้าจอ)',
+                explain: 'สำคัญมาก! การคูณสะสมต้องตั้งต้น result = 1 เสมอ (ถ้าตั้งเป็น 0 คูณอะไรก็ได้ 0)'
+              });
+
+              while (step <= k) {
+                steps.push({
+                  badge: 'ตรวจเงื่อนไขรอบที่ ' + step + ' (True)',
+                  line: 6,
+                  flowId: 'w3',
+                  ram: [
+                    { name: 'k', type: 'int', addr: '0x100', val: String(k), changed: false },
+                    { name: 'result', type: 'int', addr: '0x104', val: String(result), changed: false },
+                    { name: 'step', type: 'int', addr: '0x108', val: String(step), changed: false }
+                  ],
+                  console: '(เงื่อนไข ' + step + ' <= ' + k + ' เป็นจริง เข้าทำในลูป)',
+                  explain: 'เนื่องจาก step (' + step + ') <= k (' + k + ') เป็นจริง จึงเข้าไปคูณ 3 ในรอบที่ ' + step
+                });
+
+                var oldRes = result;
+                result = result * 3;
+                var oldStep = step;
+                step++;
+
+                steps.push({
+                  badge: 'คูณสะสมรอบที่ ' + oldStep + ': ' + oldRes + ' × 3 = ' + result,
+                  line: 7,
+                  flowId: 'w4',
+                  ram: [
+                    { name: 'k', type: 'int', addr: '0x100', val: String(k), changed: false },
+                    { name: 'result', type: 'int', addr: '0x104', val: String(result), changed: true },
+                    { name: 'step', type: 'int', addr: '0x108', val: String(step), changed: true }
+                  ],
+                  console: '(คูณสะสมครบ ' + oldStep + ' ครั้ง ได้ result = ' + result + ')',
+                  explain: 'อัปเดต result = ' + result + ' และปรับค่าตัวนับ step เพิ่มเป็น ' + step
+                });
+              }
+
+              steps.push({
+                badge: k === 0 ? '⚡ k = 0 เงื่อนไขเป็น False ตั้งแต่แรก (ทำ 0 รอบ!)' : 'เงื่อนไข ' + step + ' <= ' + k + ' เป็น False → หยุดลูป',
+                line: 6,
+                flowId: 'w3',
+                ram: [
+                  { name: 'k', type: 'int', addr: '0x100', val: String(k), changed: false },
+                  { name: 'result', type: 'int', addr: '0x104', val: String(result), changed: false },
+                  { name: 'step', type: 'int', addr: '0x108', val: String(step), changed: false }
+                ],
+                console: '(หลุดออกจากลูป while เตรียมพิมพ์คำตอบ)',
+                explain: k === 0
+                  ? 'นี่คือจุดเด่นของ Pre-test Loop! เมื่อ k = 0 เงื่อนไข 1 <= 0 เป็นเท็จทันที ลูปไม่ทำงานเลย (0 รอบ) ค่า result จึงยังคงเป็น 1 (3^0 = 1)!'
+                  : 'เมื่อ step ขยับเป็น ' + step + ' เงื่อนไข ' + step + ' <= ' + k + ' จึงเป็นเท็จและหลุดออกจากลูป'
+              });
+
+              steps.push({
+                badge: 'พิมพ์คำตอบสุดท้าย',
+                line: 10,
+                flowId: 'w5',
+                ram: [
+                  { name: 'k', type: 'int', addr: '0x100', val: String(k), changed: false },
+                  { name: 'result (3^' + k + ')', type: 'int', addr: '0x104', val: String(result), changed: true }
+                ],
+                console: '3^' + k + ' = ' + result,
+                explain: 'แสดงผล 3^' + k + ' = ' + result + ' ออกทางหน้าจอและจบการทำงาน (ลองปรับ k เป็น 3 หรือ 4 แล้วกดจำลองค่าใหม่ดูนะ!)'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'dowhile_plant',
+            label: '2) do-while (ทำก่อนตรวจ): จำลองรดน้ำต้นไม้',
+            windowTitle: 'sim://ch06-do-while-plant.c',
+            inputs: [
+              {
+                key: 'moisture',
+                label: 'ความชื้นเริ่มต้น:',
+                type: 'select',
+                value: '0',
+                options: [
+                  { value: '0', label: '0 หน่วย (รดหลายรอบ)' },
+                  { value: '5', label: '5 หน่วย (ถึงเกณฑ์แล้ว)' }
+                ]
+              }
+            ],
+            build: function (inp) {
+              var moisture = parseInt(inp.moisture, 10);
+              if (isNaN(moisture)) moisture = 0;
+              var initialMoisture = moisture;
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int moisture = ' + moisture + ';',
+                '    do {',
+                '        moisture += 2;',
+                '    } while (moisture < 5);',
+                '    printf("%d\\n", moisture);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'd1', shape: 'oval', text: 'START' },
+                { id: 'd2', shape: 'proc', text: 'ตั้งค่า moisture = ' + moisture },
+                { id: 'd3', shape: 'proc', text: 'do: moisture += 2' },
+                { id: 'd4', shape: 'cond', text: 'moisture < 5 ?', arrowLabel: 'True (รดต่อ)' },
+                { id: 'd5', shape: 'io', text: 'แสดงค่าความชื้น' },
+                { id: 'd6', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [];
+              steps.push({
+                badge: 'เริ่มต้นด้วยความชื้น ' + moisture + ' หน่วย',
+                line: 3,
+                flowId: 'd2',
+                ram: [
+                  { name: 'moisture', type: 'int', addr: '0x300', val: String(moisture), changed: true }
+                ],
+                console: '(ยังไม่มีผลลัพธ์ออกทางหน้าจอ)',
+                explain: 'do-while ทำคำสั่งในบล็อก do ก่อน แล้วจึงตรวจเงื่อนไขด้านล่าง'
+              });
+
+              do {
+                var previousMoisture = moisture;
+                moisture += 2;
+                steps.push({
+                  badge: 'รดน้ำ: ' + previousMoisture + ' + 2 = ' + moisture + ' หน่วย',
+                  line: 5,
+                  flowId: 'd3',
+                  ram: [
+                    { name: 'moisture', type: 'int', addr: '0x300', val: String(moisture), changed: true }
+                  ],
+                  console: '(รดน้ำแล้ว ความชื้นเป็น ' + moisture + ' หน่วย)',
+                  explain: 'เพิ่มความชื้นจาก ' + previousMoisture + ' เป็น ' + moisture + ' หน่วย'
+                });
+
+                var keepLoop = moisture < 5;
+                steps.push({
+                  badge: 'ตรวจท้ายรอบ: ' + moisture + ' < 5 → ' + (keepLoop ? 'จริง (วนต่อ)' : 'เท็จ (จบลูป)'),
+                  line: 6,
+                  flowId: 'd4',
+                  ram: [
+                    { name: 'moisture < 5', type: 'bool', addr: 'c1', val: keepLoop ? 'True' : 'False', changed: true }
+                  ],
+                  console: '(ตรวจความชื้น ' + moisture + ' หน่วย)',
+                  explain: keepLoop
+                    ? 'ความชื้นยังน้อยกว่า 5 จึงวนกลับไปทำคำสั่งใน do อีกครั้ง'
+                    : 'ความชื้นถึงเกณฑ์แล้ว เงื่อนไขเป็นเท็จ จึงออกจากลูป'
+                });
+              } while (moisture < 5);
+
+              steps.push({
+                badge: 'แสดงความชื้นสุดท้าย: ' + moisture + ' หน่วย',
+                line: 7,
+                flowId: 'd5',
+                ram: [
+                  { name: 'moisture', type: 'int', addr: '0x300', val: String(moisture), changed: false }
+                ],
+                console: String(moisture),
+                explain: initialMoisture >= 5
+                  ? 'แม้เริ่มต้นถึงเกณฑ์แล้ว do-while ก็ยังทำคำสั่ง 1 ครั้งก่อนตรวจ'
+                  : 'แสดงค่าหลังเงื่อนไขเป็นเท็จและจบโปรแกรม'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch06-quiz', [
+        {
+          q: 'ข้อใดคือความแตกต่างสำคัญที่สุดระหว่างคำสั่ง while และ do-while ในภาษา C?',
+          options: [
+            'ก. while ทำงานเร็วกว่า do-while เสมอ',
+            'ข. while ตรวจเงื่อนไขก่อนทำ (อาจทำ 0 รอบได้) ส่วน do-while ทำคำสั่งก่อนตรวจเงื่อนไข (ทำอย่างน้อย 1 รอบเสมอ)',
+            'ค. do-while ห้ามมีเครื่องหมาย ; ปิดท้าย ส่วน while ต้องมี ; ปิดท้ายเสมอ',
+            'ง. while ใช้กับตัวแปร int เท่านั้น ส่วน do-while ใช้กับ float ได้'
+          ],
+          answer: 1,
+          explain: 'while เป็น Pre-test Loop ที่เช็คเงื่อนไขก่อนเข้าปีกกา (เป็นเท็จตั้งแต่แรกทำ 0 รอบ) ส่วน do-while เป็น Post-test Loop ที่ทำก่อนเช็ค จึงทำอย่างน้อย 1 รอบเสมอ และต้องมี ; ปิดท้ายหลัง while(...);'
+        },
+        {
+          q: 'ต้องการนับจาก 1 ถึง 3 ด้วย while ข้อใดตั้งตัวนับและปรับค่าเพื่อให้ลูปจบได้ถูกต้อง?',
+          options: [
+            'ก. เริ่ม i = 1 แล้วตรวจ i <= 3 แต่ไม่เปลี่ยนค่า i ในลูป',
+            'ข. เริ่ม i = 1 ตรวจ i <= 3 แล้วเพิ่ม i ทีละ 1 ในแต่ละรอบ',
+            'ค. เริ่ม i = 3 แล้วลด i โดยใช้เงื่อนไข i <= 3',
+            'ง. ไม่ต้องกำหนดค่าเริ่มต้นให้ i'
+          ],
+          answer: 1,
+          explain: 'เริ่ม i ที่ 1, ตรวจว่า i <= 3 และเพิ่ม i หลังทำงานแต่ละรอบ เมื่อ i เป็น 4 เงื่อนไขจะเป็นเท็จและลูปจบ'
+        },
+        {
+          q: 'พิจารณาโค้ดที่มีบั๊กต่อไปนี้: int i = 1; while (i <= 5); { printf("%d ", i); i++; } เมื่อสั่งรันจะเกิดผลอย่างไร?',
+          options: [
+            'ก. แสดงผล 1 2 3 4 5 ปกติ',
+            'ข. แสดงผล 1 เพียงตัวเดียวแล้วจบโปรแกรม',
+            'ค. คอมไพล์ไม่ผ่านเพราะ Syntax Error',
+            'ง. เกิด Infinite Loop (โปรแกรมค้างไม่รู้จบ) เพราะเผลอใส่ ; หลัง while (i <= 5)'
+          ],
+          answer: 3,
+          explain: 'เครื่องหมาย ; หลัง while (i <= 5); เป็นคำสั่งว่าง (Empty Statement) ทำให้โปรแกรมวนเช็ค 1 <= 5 ซ้ำไม่รู้จบโดยไม่เคยเข้าไปเพิ่มค่า i++ ในปีกกาเลย'
+        }
+      ]);
+    })();
+  </script>
+  <script>
+    /* ---------- Visual Lab: Animated Flowchart Runner + Accumulator Bars ---------- */
+    (function () {
+      var POS = {
+        rw: { start: [66, 27], init: [52, 84], cond: [40, 160], body: [52, 242], upd: [52, 301], end: [66, 397] },
+        rd: { start: [66, 27], init: [52, 84], body: [52, 144], upd: [52, 203], cond: [40, 282], end: [66, 397] }
+      };
+      var MAX_ROUNDS = 10;
+
+      function buildSeq(kind, s, L) {
+        var seq = [];
+        var i = s;
+        var rounds = 0;
+        var out = [];
+        seq.push({ n: 'start', i: '?', r: 0, out: '', msg: 'เริ่มโปรแกรม', res: null });
+        seq.push({ n: 'init', i: i, r: 0, out: '', msg: '① ตั้งค่าเริ่มต้น i = ' + i + ' (ทำครั้งเดียว)', res: null });
+        var ok;
+        if (kind === 'rw') {
+          while (true) {
+            ok = i <= L;
+            seq.push({ n: 'cond', i: i, r: rounds, out: out.join(' '), res: ok,
+              msg: '② ตรวจก่อน: ' + i + ' <= ' + L + ' → ' + (ok ? 'TRUE ✓ เข้าไปทำในลูป' : 'FALSE ✗ ออกจากลูป') });
+            if (!ok || rounds >= MAX_ROUNDS) break;
+            rounds++;
+            out.push(i);
+            seq.push({ n: 'body', i: i, r: rounds, out: out.join(' '), res: null, msg: 'รอบที่ ' + rounds + ': พิมพ์ ' + i + ' ออกหน้าจอ' });
+            i++;
+            seq.push({ n: 'upd', i: i, r: rounds, out: out.join(' '), res: null, msg: '③ ปรับค่า i++ → i = ' + i + ' แล้ววนกลับไปตรวจ ②' });
+          }
+        } else {
+          while (true) {
+            rounds++;
+            out.push(i);
+            seq.push({ n: 'body', i: i, r: rounds, out: out.join(' '), res: null,
+              msg: rounds === 1 ? 'รอบที่ 1: do ทำทันที โดยยังไม่ตรวจเงื่อนไข! พิมพ์ ' + i : 'รอบที่ ' + rounds + ': พิมพ์ ' + i });
+            i++;
+            seq.push({ n: 'upd', i: i, r: rounds, out: out.join(' '), res: null, msg: '③ ปรับค่า i++ → i = ' + i });
+            ok = i <= L;
+            seq.push({ n: 'cond', i: i, r: rounds, out: out.join(' '), res: ok,
+              msg: '② ตรวจท้ายรอบ: ' + i + ' <= ' + L + ' → ' + (ok ? 'TRUE ✓ วนกลับขึ้นไปทำ do' : 'FALSE ✗ ออกจากลูป') });
+            if (!ok || rounds >= MAX_ROUNDS) break;
+          }
+        }
+        seq.push({ n: 'end', i: i, r: rounds, out: out.join(' '), res: null, msg: 'จบลูป: ทำไปทั้งหมด ' + rounds + ' รอบ' + (rounds === 0 ? ' (ไม่เข้าลูปเลย!)' : '') });
+        return seq;
+      }
+
+      var state = { rw: { seq: [], idx: 0 }, rd: { seq: [], idx: 0 }, timer: null };
+
+      function el(id) { return document.getElementById(id); }
+
+      function render(kind) {
+        var st = state[kind];
+        var cur = st.seq[st.idx];
+        var nodes = document.querySelectorAll('[id^="' + kind + '-"][data-node]');
+        for (var k = 0; k < nodes.length; k++) {
+          nodes[k].classList.toggle('hot', nodes[k].getAttribute('data-node') === cur.n);
+        }
+        var p = POS[kind][cur.n];
+        var token = el(kind + '-token');
+        if (token) token.style.transform = 'translate(' + p[0] + 'px, ' + p[1] + 'px)';
+        var tt = el(kind + '-token-t');
+        if (tt) tt.textContent = 'i=' + cur.i;
+        el(kind + '-i').textContent = String(cur.i);
+        el(kind + '-r').textContent = String(cur.r);
+        el(kind + '-out').textContent = cur.out || '\u00a0';
+        var status = el(kind + '-status');
+        status.textContent = cur.msg;
+        status.classList.toggle('no', cur.res === false);
+      }
+
+      function clampInt(v, lo, hi, def) {
+        var n = parseInt(v, 10);
+        if (isNaN(n)) n = def;
+        return Math.max(lo, Math.min(hi, n));
+      }
+
+      function stop() {
+        if (state.timer) { clearInterval(state.timer); state.timer = null; }
+        var b = el('rn-play');
+        if (b) b.textContent = '▶ เล่นอัตโนมัติ';
+      }
+
+      function reset() {
+        stop();
+        var s = clampInt(el('rn-start').value, 0, 9, 1);
+        var L = clampInt(el('rn-limit').value, 0, 9, 3);
+        el('rn-start').value = s;
+        el('rn-limit').value = L;
+        state.rw.seq = buildSeq('rw', s, L);
+        state.rd.seq = buildSeq('rd', s, L);
+        state.rw.idx = 0;
+        state.rd.idx = 0;
+        render('rw');
+        render('rd');
+        el('rw-status').textContent = 'พร้อมแล้ว: i = ' + s + ', limit = ' + L + ' → กด ▶ หรือ ⏭';
+        el('rd-status').textContent = 'พร้อมแล้ว: i = ' + s + ', limit = ' + L + ' → กด ▶ หรือ ⏭';
+      }
+
+      function stepBoth() {
+        var moved = false;
+        ['rw', 'rd'].forEach(function (kind) {
+          var st = state[kind];
+          if (st.idx < st.seq.length - 1) {
+            st.idx++;
+            render(kind);
+            moved = true;
+          }
+        });
+        return moved;
+      }
+
+      function initRunner() {
+        if (!el('rn-play')) return;
+        el('rn-step').addEventListener('click', function () { stop(); stepBoth(); });
+        el('rn-reset').addEventListener('click', reset);
+        el('rn-start').addEventListener('change', reset);
+        el('rn-limit').addEventListener('change', reset);
+        el('rn-play').addEventListener('click', function () {
+          if (state.timer) { stop(); return; }
+          var doneBoth = state.rw.idx >= state.rw.seq.length - 1 && state.rd.idx >= state.rd.seq.length - 1;
+          if (doneBoth) reset();
+          el('rn-play').textContent = '⏸ หยุด';
+          state.timer = setInterval(function () {
+            if (!stepBoth()) stop();
+          }, 1000);
+        });
+        var presets = document.querySelectorAll('[data-rn-preset]');
+        for (var i = 0; i < presets.length; i++) {
+          presets[i].addEventListener('click', function () {
+            var v = this.getAttribute('data-rn-preset').split(',');
+            el('rn-start').value = v[0];
+            el('rn-limit').value = v[1];
+            reset();
+          });
+        }
+        reset();
+      }
+
+      /* Accumulator bars */
+      function barsHtml(values, cls, maxVal) {
+        return values.map(function (v, idx) {
+          var pct = maxVal > 0 ? Math.round((v / maxVal) * 100) : 0;
+          var extra = v === 0 ? ' zero' : '';
+          return '<div class="viz-bar-row">' +
+            '<span>' + (idx === 0 ? 'เริ่ม' : 'รอบ ' + idx) + '</span>' +
+            '<div class="viz-bar-track"><div class="viz-bar-fill ' + cls + extra + '" data-w="' + pct + '"></div></div>' +
+            '<span>' + v + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      function animateBars(container) {
+        var fills = container.querySelectorAll('.viz-bar-fill');
+        setTimeout(function () {
+          for (var i = 0; i < fills.length; i++) {
+            fills[i].style.width = fills[i].getAttribute('data-w') + '%';
+          }
+        }, 40);
+      }
+
+      function renderProd(startVal) {
+        var vals = [startVal];
+        for (var r = 1; r <= 4; r++) vals.push(vals[r - 1] * 3);
+        var box = el('acc-prod');
+        box.innerHTML = barsHtml(vals, '', 81);
+        animateBars(box);
+        var good = startVal === 1;
+        el('acc-tag').textContent = good ? 'เริ่ม result = 1 ✓' : 'เริ่ม result = 0 ✗';
+        el('acc-one').className = 'btn btn-sm ' + (good ? 'btn-black' : 'btn-white');
+        el('acc-zero').className = 'btn btn-sm ' + (good ? 'btn-white' : 'btn-black');
+        var msg = el('acc-msg');
+        msg.classList.toggle('no', !good);
+        msg.textContent = good
+          ? 'คูณด้วย 1 ไม่เปลี่ยนค่า → 1 เป็นจุดเริ่มที่ถูกต้องของการคูณ: 1 → 3 → 9 → 27 → 81'
+          : 'กับดัก! 0 × 3 = 0 ทุกรอบ → แท่งไม่โตเลย คำตอบเป็น 0 ตลอดกาล (บั๊กยอดฮิตใน Lab แฟกทอเรียล / ยกกำลัง)';
+      }
+
+      function initAcc() {
+        if (!el('acc-sum')) return;
+        var sumVals = [0, 3, 6, 9, 12];
+        var sumBox = el('acc-sum');
+        sumBox.innerHTML = barsHtml(sumVals, 's', 12);
+        animateBars(sumBox);
+        el('acc-one').addEventListener('click', function () { renderProd(1); });
+        el('acc-zero').addEventListener('click', function () { renderProd(0); });
+        renderProd(1);
+      }
+
+      initRunner();
+      initAcc();
+    })();
+  </script>
+  <script>
+    (function () {
+      var models = {
+        worksheet: [
+          'เริ่มจุดตรวจที่ 2 แล้วเช็ค 2 <= 4 ได้จริง จึงเข้าไปทำงานในลูป',
+          'แสดงเลข 2 แล้วเพิ่มจุดตรวจเป็น 3 จากนั้นลูกศรวนกลับไปเช็คเงื่อนไข',
+          'เช็ค 3 <= 4 ได้จริง แสดงเลข 3 แล้วเพิ่มจุดตรวจเป็น 4',
+          'เช็ค 4 <= 4 ได้จริง แสดงเลข 4 แล้วเพิ่มเป็น 5; รอบถัดไป 5 <= 4 เป็นเท็จ จึงจบ (ผลที่แสดง: 2 3 4)',
+          'สรุป: while ตรวจเงื่อนไขก่อนเข้าทำงานและวนกลับไปตรวจเงื่อนไข ส่วน do-while ทำงานก่อนตรวจ จึงทำอย่างน้อย 1 รอบ ตัวอย่างนี้เป็นแบบจำลอง ไม่ใช่โจทย์จริงในใบงาน'
+        ],
+        books: [
+          'ตั้งต้น books = 0 และกำหนดให้วางหนังสือจนมีครบ 3 เล่ม',
+          'เช็ค books < 3: 0 < 3 เป็นจริง จึงวาง 1 เล่ม ได้ books = 1',
+          'วนกลับมาเช็คและวางเพิ่ม: books เปลี่ยนเป็น 2 แล้วเป็น 3',
+          'เมื่อ books = 3 เงื่อนไข 3 < 3 เป็นเท็จ ลูปจบ มีหนังสือบนชั้น 3 เล่ม',
+          'สรุป: ใช้ตัวแปรนับจำนวนที่เปลี่ยนทุกครั้งที่วน เพื่อให้เงื่อนไขในที่สุดเป็นเท็จ แบบจำลองนี้ไม่ใช่โจทย์จริงของ Lab 6-1'
+        ],
+        score: [
+          'ตั้งต้น score = 0 และ round = 1; แบบจำลองนี้เพิ่มคะแนนรอบละ 4 แต้ม จำนวน 3 รอบ',
+          'เช็ค round <= 3: รอบที่ 1 ผ่าน จึงเพิ่ม score เป็น 4 แล้วเพิ่ม round เป็น 2',
+          'รอบที่ 2 เพิ่ม score เป็น 8; รอบที่ 3 เพิ่ม score เป็น 12 แล้ว round กลายเป็น 4',
+          'เช็ค 4 <= 3 เป็นเท็จ จึงหยุด ได้คะแนนรวม 12 แต้ม',
+          'สรุป: แยกตัวนับรอบออกจากค่าที่สะสม และตรวจว่าปรับตัวนับในทุกรอบ แบบจำลองนี้ไม่ใช่โจทย์จริงของ Lab 6-2'
+        ],
+        plant: [
+          'เริ่มความชื้นที่ 0 หน่วย; do-while จะทำคำสั่งในบล็อกก่อนตรวจเงื่อนไข',
+          'รดน้ำครั้งที่ 1: ความชื้น 0 + 2 = 2; ตรวจ 2 < 5 ได้จริง จึงวนต่อ',
+          'รดน้ำครั้งที่ 2: ความชื้น 2 + 2 = 4; ตรวจ 4 < 5 ได้จริง จึงวนต่อ',
+          'รดน้ำครั้งที่ 3: ความชื้น 4 + 2 = 6; ตรวจ 6 < 5 เป็นเท็จ จึงหยุด',
+          'สรุป: do-while ตรวจหลังทำงานแต่ละรอบ จึงรดน้ำอย่างน้อย 1 ครั้ง แบบจำลองนี้ไม่ใช่โจทย์จริงของ Lab 6-3'
+        ]
+      };
+
+      document.querySelectorAll('.lab-model').forEach(function (root) {
+        var steps = models[root.getAttribute('data-model-id')];
+        if (!steps || !steps.length) return;
+
+        var current = 0;
+        var skipped = false;
+        var status = root.querySelector('[data-model-status]');
+        var step = root.querySelector('[data-model-step]');
+        var count = root.querySelector('[data-model-count]');
+        var previous = root.querySelector('[data-model-prev]');
+        var next = root.querySelector('[data-model-next]');
+        var skip = root.querySelector('[data-model-skip]');
+        var reset = root.querySelector('[data-model-reset]');
+
+        function render() {
+          var last = current === steps.length - 1;
+          status.textContent = last
+            ? (skipped ? 'ข้ามขั้นแล้ว · สรุปแบบจำลอง' : 'สรุปแบบจำลอง')
+            : 'โจทย์จำลอง · ไม่ใช่โจทย์จริง';
+          step.textContent = steps[current];
+          count.textContent = 'ขั้น ' + (current + 1) + ' / ' + steps.length;
+          previous.disabled = current === 0;
+          next.disabled = last;
+          next.textContent = last ? 'จบตัวอย่าง' : 'ขั้นถัดไป';
+          skip.disabled = last;
+          reset.hidden = !last;
+        }
+
+        previous.addEventListener('click', function () {
+          if (current > 0) {
+            current--;
+            skipped = false;
+            render();
+          }
+        });
+
+        next.addEventListener('click', function () {
+          if (current < steps.length - 1) {
+            current++;
+            render();
+          }
+        });
+
+        skip.addEventListener('click', function () {
+          current = steps.length - 1;
+          skipped = true;
+          render();
+        });
+
+        reset.addEventListener('click', function () {
+          current = 0;
+          skipped = false;
+          render();
+        });
+
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>

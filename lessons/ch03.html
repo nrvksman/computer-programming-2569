@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 3 คำสั่งรับข้อมูล scanf() และนิพจน์ — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 3</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch04.html" class="btn btn-sm btn-black">บทที่ 4 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 4 · 23–27 พ.ย. 2569</span>
+        <span class="pill-badge">CLO 2, 3</span>
+        <span class="pill-badge sage">ใบงานที่ 3 + Lab 3-1 ถึง 3-6</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 3 คำสั่งรับข้อมูล <code>scanf()</code> และนิพจน์คณิตศาสตร์</h1>
+      <p class="lesson-lead">
+        เจาะลึกการรับข้อมูลจากแป้นพิมพ์เข้าสู่ที่อยู่หน่วยความจำด้วย <code>scanf()</code> และเครื่องหมาย <code>&amp;</code> ตัวดำเนินการทางคณิตศาสตร์ กับดักการหารจำนวนเต็ม การแปลงชนิดข้อมูล (Type Casting) และลำดับความสำคัญของตัวดำเนินการ
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลอง scanf() &amp; ลำดับนิพจน์</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำใบงาน 3 &amp; Lab 3-1..3-6</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 4</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 3.1 scanf & Address-of -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">3.1</span> คำสั่งรับข้อมูล <code>scanf()</code> และบทบาทของ <code>&amp;</code></h3>
+          <p>
+            ฟังก์ชัน <code>scanf()</code> ทำหน้าที่อ่านข้อมูลจาก Standard Input (แป้นพิมพ์หรือชุด Testcase) แล้วนำไปเขียนลงใน <strong>ที่อยู่หน่วยความจำ (RAM Address)</strong> ของตัวแปร จึงต้องระบุเครื่องหมาย <strong><code>&amp;</code> (Address-of operator)</strong> หน้าชื่อตัวแปรพื้นฐานเสมอ!
+          </p>
+          <pre class="code-block"><span class="kw">int</span> width, height;
+<span class="kw">float</span> rate;
+<span class="kw">char</span> code;
+
+<span class="cmt">// รับจำนวนเต็ม 2 ค่าพร้อมกัน (ผู้ใช้คั่นด้วยช่องว่างหรือกด Enter ก็ได้)</span>
+scanf(<span class="str">"%d %d"</span>, &amp;width, &amp;height);
+scanf(<span class="str">"%f"</span>, &amp;rate);     <span class="cmt">// รับค่า float (ถ้าเป็น double ต้องใช้ %lf)</span>
+scanf(<span class="str">" %c"</span>, &amp;code);    <span class="cmt">// เว้นวรรคหน้า %c เพื่อข้าม \n ที่ค้างในบัฟเฟอร์!</span></pre>
+          <div class="callout sage">
+            <strong>📌 ข้อควรระวังเรื่อง <code>" %c"</code>, ข้อความ และ <code>getchar()</code>:</strong><br />
+            • เวลาใช้ <code>%c</code> ต่อจากการรับตัวเลข จะมีรหัสปุ่ม Enter (<code>\n</code>) ค้างอยู่ใน Input Buffer การเว้นวรรคหน้า <code>" %c"</code> จะสั่งให้ข้ามช่องว่างและ <code>\n</code> อัตโนมัติ (หรือใช้ <code>ch = getchar();</code> เพื่ออ่านอักขระทีละตัว)<br />
+            • ยกเว้นอาร์เรย์ข้อความ <code>char name[30];</code> เวลาใช้ <code>scanf("%s", name);</code> <strong>ไม่ต้องใส่ <code>&amp;</code></strong> เพราะชื่ออาร์เรย์แทนที่อยู่เริ่มต้นอยู่แล้ว
+          </div>
+        </article>
+
+        <!-- 3.2 Arithmetic Operators & XOR Trap -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">3.2</span> ตัวดำเนินการคณิตศาสตร์ &amp; กับดักเลขยกกำลัง</h3>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ตัวดำเนินการ</th><th>ความหมาย</th><th>กฎสำคัญในภาษา C</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>+</code> , <code>-</code> , <code>*</code></td><td>บวก, ลบ, คูณ</td><td>ถ้าตัวถูกดำเนินการเป็น <code>float</code> ผลลัพธ์จะเป็น <code>float</code></td></tr>
+                <tr><td><code>/</code></td><td>หาร</td><td>ถ้าทั้งคู่เป็น <code>int</code> จะ<strong>ตัดเศษทศนิยมทิ้งเสมอ!</strong></td></tr>
+                <tr><td><code>%</code> (Modulo)</td><td>หารเอาเศษ</td><td><strong>ใช้ได้กับชนิดจำนวนเต็ม (<code>int</code>) เท่านั้น!</strong> เช่น <code>17 % 5</code> ได้ <code>2</code></td></tr>
+                <tr><td><code>++</code> , <code>--</code></td><td>เพิ่มค่า / ลดค่าทีละ 1</td><td><strong>Prefix</strong> (<code>++x</code> เพิ่มก่อนใช้) vs <strong>Postfix</strong> (<code>x++</code> ใช้ค่าเดิมก่อนแล้วค่อยเพิ่ม)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>🚨 ข้อห้ามระดับวิกฤต — ภาษา C ไม่มีเครื่องหมายยกกำลังในตัว!</strong><br />
+            เครื่องหมาย <code>^</code> ในภาษา C <strong>ไม่ใช่การยกกำลัง</strong> แต่คือ <strong>Bitwise XOR</strong> (เช่น <code>2 ^ 3</code> ในภาษา C จะได้ค่า <code>1</code> ไม่ใช่ <code>8</code>!)<br />
+            หากต้องการคำนวณเลขยกกำลังจำนวนเต็ม เช่น <code>a<sup>2</sup></code> หรือ <code>b<sup>3</sup></code> ให้เขียนเป็น<strong>การคูณซ้ำ</strong> เช่น <code>a * a</code> และ <code>b * b * b</code>
+          </div>
+        </article>
+
+        <!-- 3.3 Integer vs Floating-Point Division & Casting -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">3.3</span> การหารจำนวนเต็ม vs ทศนิยม &amp; Type Casting</h3>
+          <p>ในภาษา C ชนิดของผลลัพธ์การหารขึ้นอยู่กับ<strong>ชนิดของตัวตั้งและตัวหาร</strong> ณ จังหวะที่คำนวณ (ไม่ใช่ชนิดของตัวแปรฝั่งซ้ายที่มารอรับค่า!):</p>
+          <pre class="code-block"><span class="kw">float</span> bad  = <span class="num">22</span> / <span class="num">7</span>;         <span class="cmt">// int / int ได้ 3 แล้วค่อยแปลงเป็น 3.000000!</span>
+<span class="kw">float</span> good = <span class="num">22.00</span> / <span class="num">7.00</span>;   <span class="cmt">// ทศนิยม / ทศนิยม ได้ 3.142857 ถูกต้อง</span>
+
+<span class="kw">int</span> sum = <span class="num">15</span>, n = <span class="num">4</span>;
+<span class="kw">float</span> avg = (<span class="kw">float</span>)sum / n;  <span class="cmt">// Explicit Cast แปลง sum เป็น float ก่อนหาร ได้ 3.75</span></pre>
+          <div class="callout white">
+            <strong>การแปลงชนิดข้อมูล 2 รูปแบบ:</strong><br />
+            1. <strong>Implicit Conversion (อัตโนมัติ):</strong> เมื่อคำนวณผสม เช่น <code>int + float</code> คอมไพเลอร์จะยกระดับ <code>int</code> เป็น <code>float</code> ให้ก่อนคำนวณ<br />
+            2. <strong>Explicit Type Casting (ระบุเอง):</strong> ใส่ <code>(float)</code> หรือ <code>(double)</code> หน้าตัวแปรเพื่อบังคับแปลงชนิดก่อนเข้าตัวดำเนินการหาร
+          </div>
+        </article>
+
+        <!-- 3.4 Operator Precedence -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">3.4</span> ลำดับความสำคัญของตัวดำเนินการ (Precedence)</h3>
+          <p>เมื่อนิพจน์มีหลายตัวดำเนินการปนกัน คอมไพเลอร์ภาษา C จะคำนวณตามลำดับศักดิ์จากสูงไปต่ำดังนี้:</p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ลำดับที่</th><th>กลุ่มตัวดำเนินการ</th><th>ทิศทางการทำ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>1 (สูงสุด)</strong></td><td>วงเล็บ <code>( ... )</code> (ทำวงเล็บในสุดก่อน)</td><td>ซ้าย → ขวา</td></tr>
+                <tr><td><strong>2</strong></td><td>ตัวดำเนินการเดี่ยว <code>++</code>, <code>--</code>, เครื่องหมายลบนำหน้า <code>-x</code>, <code>(type)</code></td><td>ขวา → ซ้าย</td></tr>
+                <tr><td><strong>3</strong></td><td>คูณ <code>*</code> , หาร <code>/</code> , หารเอาเศษ <code>%</code> (ศักดิ์เท่ากัน!)</td><td><strong>ซ้าย → ขวา</strong></td></tr>
+                <tr><td><strong>4</strong></td><td>บวก <code>+</code> , ลบ <code>-</code> (ศักดิ์เท่ากัน!)</td><td><strong>ซ้าย → ขวา</strong></td></tr>
+                <tr><td><strong>5 (ต่ำสุด)</strong></td><td>กำหนดค่า <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code></td><td>ขวา → ซ้าย</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout sage">
+            <strong>💡 กฎทองของวิศวกร:</strong> หากสูตรคณิตศาสตร์มีเศษส่วนหรือผลบวกที่ต้องทำก่อนการคูณ/หาร <strong>จงใส่วงเล็บ <code>( )</code> ครอบเสมอ</strong> เช่น ค่าเฉลี่ยต้องเขียน <code>(a + b) / 2.0</code> ห้ามเขียน <code>a + b / 2.0</code> เด็ดขาด
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>จำลองการรับค่า <code>scanf(&amp;...)</code> &amp; การไล่ลำดับนิพจน์</h2>
+        <p class="section-sub">ทดลองเปลี่ยนค่า Input แล้วกด <strong>⚡ จำลองค่าใหม่</strong> เพื่อดูจังหวะที่ข้อมูลวิ่งเข้าแอดเดรสใน RAM และเปรียบเทียบผลลัพธ์การหารทศนิยม vs การหารจำนวนเต็ม</p>
+      </div>
+
+      <div id="ch03-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ (Spoiler-Free)</span>
+        <h2>แนวทางทำใบงานที่ 3 และ <code>Lab 3-1</code> ถึง <code>Lab 3-6</code></h2>
+        <p class="section-sub">สำคัญมากสำหรับ OnlineGDB: โจทย์ที่มีการรับค่าด้วย <code>scanf</code> ให้ดู Sample Output ของโจทย์ให้ดี — หากโจทย์<strong>ไม่มีข้อความ Prompt</strong> (เช่น <code>Enter number:</code>) <strong>ห้ามพิมพ์ <code>printf</code> ถามผู้ใช้เองเด็ดขาด</strong> เพราะจะทำให้ Output เกินและตรวจไม่ผ่าน!</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <!-- Worksheet 3 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 3 ลำดับตัวดำเนินการ &amp; Prefix/Postfix</h3>
+            <span class="tag-chip yellow">ใบงานในห้อง</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> ฝึกแยกขั้นตอนการคำนวณนิพจน์ที่มี <code>*</code>, <code>/</code>, <code>%</code>, <code>+</code>, <code>-</code> ผสมกัน และการติดตามค่าตัวแปรหลังคำสั่ง <code>++a</code> เทียบกับ <code>a++</code></p>
+            <div class="edge-box">
+              <strong>📌 จุดระวังในใบงาน:</strong> เวลาเจอ <code>*</code>, <code>/</code>, <code>%</code> อยู่ติดกัน ให้ทำ<strong>เรียงจากซ้ายไปขวาทีละคู่</strong> (ไม่ใช่ทำคูณก่อนหารเสมอไป!) เช่น <code>20 / 4 * 2</code> ต้องทำ <code>20 / 4 = 5</code> ก่อน แล้วคูณ <code>2</code> ได้ <code>10</code>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 3-1 & Lab 3-2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 3-1 (บวกสิบ) &amp; Lab 3-2 (บวกลบคูณ)</h3>
+            <span class="tag-chip sage">scanf &amp; Basic Math</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong></p>
+            <ul style="display:flex;flex-direction:column;gap:4px;">
+              <li>• <strong>Lab 3-1:</strong> ประกาศตัวแปรจำนวนเต็ม → รับค่า 1 จำนวนด้วย <code>scanf</code> (อย่าลืม <code>&amp;</code>!) → นำค่าที่รับมาบวกเพิ่มด้วย 10 → แสดงผลตามรูปแบบโจทย์</li>
+              <li>• <strong>Lab 3-2:</strong> รับค่าตัวเลขตามจำนวนที่โจทย์ระบุ → คำนวณผลบวก ผลลบ และผลคูณแยกแต่ละบรรทัด (หรือตามรูปแบบ Output ของโจทย์)</li>
+            </ul>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases:</strong> ทดสอบกรณี Input เป็น <code>0</code> และ<strong>จำนวนเต็มลบ</strong> (เช่น <code>-5</code>) ด้วยเสมอว่าเครื่องหมายและช่องว่างรอบ <code>=</code> ยังแสดงตรงตามที่โจทย์กำหนด
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 3-3 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 3-3 ยกกำลัง (<code>a<sup>2</sup> + b<sup>3</sup></code>)</h3>
+            <span class="tag-chip yellow">ห้ามใช้ ^ เด็ดขาด!</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> รับค่าจำนวนเต็ม 2 ตัว (<code>a</code> และ <code>b</code>) → คำนวณกำลังสองของตัวแรกบวกกับกำลังสามของตัวที่สอง → แสดงผลลัพธ์</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>❌ บั๊กยอดฮิต (ผิด!)</strong>a ^ 2 + b ^ 3
+(ในภาษา C เครื่องหมาย ^ คือ Bitwise XOR ค่าจะเพี้ยนทันที!)</div>
+              <div class="io-box"><strong>✅ แนวคิดที่ถูกต้อง</strong>ใช้การคูณซ้ำด้วยตัวเอง:
+(a * a) สำหรับกำลังสอง
+และ (b * b * b) สำหรับกำลังสาม</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Case:</strong> หาก <code>b</code> เป็นจำนวนลบ เช่น <code>-2</code> กำลังสาม <code>(-2)*(-2)*(-2)</code> ต้องได้ค่าติดลบ <code>-8</code> ส่วนกำลังสองของเลขลบจะได้ค่าบวกเสมอ
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 3-4 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 3-4 พื้นที่สี่เหลี่ยมจัตุรัส</h3>
+            <span class="tag-chip sage">Data Type Precision</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> รับความยาวด้านของสี่เหลี่ยมจัตุรัส → คำนวณพื้นที่จากสูตร <em>ด้าน × ด้าน</em> → แสดงผลลัพธ์ตามรูปแบบและจำนวนตำแหน่งทศนิยมในโจทย์</p>
+            <div class="edge-box">
+              <strong>🚨 ข้อควรระวัง:</strong> ตรวจสอบ Sample Input ของโจทย์ว่าความยาวด้านสามารถเป็น<strong>เลขทศนิยม</strong>ได้หรือไม่ หากมีทศนิยมต้องประกาศตัวแปรและรับค่าด้วยชนิดทศนิยม (<code>float</code> คู่กับ <code>%f</code> หรือ <code>double</code> คู่กับ <code>%lf</code>) และตั้ง <code>%.Nf</code> ตอนแสดงผลให้ตรงกับ Sample Output
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 3-5 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 3-5 เส้นรอบวงและพื้นที่วงกลม</h3>
+            <span class="tag-chip yellow">Pi = 22.00 / 7.00</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> รับค่ารัศมีวงกลม → คำนวณเส้นรอบวง (<code>2 × π × r</code>) และพื้นที่วงกลม (<code>π × r × r</code>) → พิมพ์ผลลัพธ์เป็นทศนิยม 2 ตำแหน่ง (<code>%.2f</code>)</p>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases สำคัญมาก:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ต้องใช้ค่า <code>22.00 / 7.00</code> ตามที่โจทย์กำหนด!</strong> (ห้ามพิมพ์ <code>22 / 7</code> เพราะจะได้จำนวนเต็ม <code>3</code> และห้ามใช้ <code>3.14</code> เฉยๆ เพราะทศนิยมหลักท้ายอาจคลาดเคลื่อนจาก Testcase ของอาจารย์)</li>
+                <li>• ตรวจลำดับการแสดงผลว่าโจทย์ให้แสดง<strong>เส้นรอบวงก่อนพื้นที่</strong> หรือ<strong>พื้นที่ก่อนเส้นรอบวง</strong></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 3-6 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 3-6 ปริมาตรทรงกระบอก</h3>
+            <span class="tag-chip dark">🚨 ระวังลำดับ Input!</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> ปริมาตรทรงกระบอกคำนวณจากสูตร <em>พื้นที่ฐานวงกลม × ความสูง</em> (<code>π × r × r × h</code> โดยใช้ค่า <code>22.00 / 7.00</code> และแสดงผลทศนิยมตามโจทย์กำหนด)</p>
+            <div class="edge-box">
+              <strong>🚨 Edge Case อันดับ 1 ของบทที่ 3 (นักศึกษาพลาดเยอะที่สุด!):</strong><br />
+              อ่านคำสั่งโจทย์บรรทัดรับข้อมูลให้ละเอียด! <strong>โจทย์กำหนดให้รับค่า "ความสูง (h)" ก่อน แล้วค่อยรับค่า "รัศมี (r)" เป็นตัวที่สอง!</strong><br />
+              หากเผลอเขียนรับรัศมีก่อนความสูง ตัวแปรที่ถูกนำมายกกำลังสองจะสลับตัวกันทันทีและคำตอบจะผิดทุก Testcase ที่ <code>h != r</code>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>เช็คความแม่นยำ 3 ข้อก่อนลุย Lab 3 บน OnlineGDB</h2>
+      </div>
+
+      <div id="ch03-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch02.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 2 โครงสร้างภาษา C &amp; printf()</a>
+      <a href="ch04.html" class="btn btn-push-lg">บทถัดไป: บทที่ 4 ผังงานเบื้องต้น &amp; if-else สองทาง →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 3</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      function cMod(a, b) {
+        if (b === 0) return 0;
+        var div = a / b;
+        var q = div < 0 ? Math.ceil(div) : Math.floor(div);
+        return a - q * b;
+      }
+
+      window.initSimulator('ch03-sim', {
+        scenarios: [
+          {
+            id: 'scanf_prec',
+            label: '1) จำลอง scanf("%d %d", &u, &v) & ลำดับนิพจน์',
+            windowTitle: 'sim://ch03-scanf-address-and-precedence.c',
+            inputs: [
+              { key: 'u', label: 'ค่าที่ป้อน u (int):', type: 'number', value: 17, min: -99, max: 999 },
+              { key: 'v', label: 'ค่าที่ป้อน v (int ≠ 0):', type: 'number', value: 5, min: 1, max: 99 }
+            ],
+            build: function (inp) {
+              var u = parseInt(inp.u, 10);
+              if (isNaN(u)) u = 17;
+              var v = parseInt(inp.v, 10);
+              if (isNaN(v) || v === 0) v = 5;
+
+              var mulPart = v * 3;
+              var modPart = cMod(u, v);
+              var addPart = u + mulPart;
+              var ans = addPart - modPart;
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int u, v, ans;',
+                '    scanf("%d %d", &u, &v); // ป้อน: ' + u + ' ' + v,
+                '    ans = u + v * 3 - u % v;',
+                '    printf("ans = %d\\n", ans);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'p1', shape: 'oval', text: 'START' },
+                { id: 'p2', shape: 'proc', text: 'จองตัวแปร int u, v, ans ใน RAM' },
+                { id: 'p3', shape: 'io', text: 'scanf("%d %d", &u, &v) เขียนลงแอดเดรส' },
+                { id: 'p4', shape: 'proc', text: 'ขั้น 1: คูณ v * 3 และ หารเอาเศษ u % v' },
+                { id: 'p5', shape: 'proc', text: 'ขั้น 2: บวกลบซ้ายไปขวา เก็บใน ans' },
+                { id: 'p6', shape: 'io', text: 'printf แสดงค่า ans ออกทางหน้าจอ' },
+                { id: 'p7', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [
+                {
+                  badge: 'จองตัวแปร (ยังไม่ได้กำหนดค่า)',
+                  line: 3,
+                  flowId: 'p2',
+                  ram: [
+                    { name: 'u', type: 'int', addr: '0x400', val: '??? (garbage)', changed: true },
+                    { name: 'v', type: 'int', addr: '0x404', val: '??? (garbage)', changed: true },
+                    { name: 'ans', type: 'int', addr: '0x408', val: '??? (garbage)', changed: true }
+                  ],
+                  console: '(รอรับค่าจากแป้นพิมพ์...)',
+                  explain: 'ตัวแปร Local ที่ยังไม่ได้รับค่าจะมีค่าขยะเดิมใน RAM จนกว่า scanf หรือ = จะเขียนทับ'
+                },
+                {
+                  badge: 'scanf เขียนค่าลงแอดเดรส &u และ &v',
+                  line: 4,
+                  flowId: 'p3',
+                  ram: [
+                    { name: 'u (&u=0x400)', type: 'int', addr: '0x400', val: String(u), changed: true },
+                    { name: 'v (&v=0x404)', type: 'int', addr: '0x404', val: String(v), changed: true },
+                    { name: 'ans', type: 'int', addr: '0x408', val: '???', changed: false }
+                  ],
+                  console: '[STDIN] ' + u + ' ' + v,
+                  explain: 'เครื่องหมาย & ส่งที่อยู่ 0x400 และ 0x404 ให้ scanf นำค่า ' + u + ' และ ' + v + ' ไปเก็บลงช่องหน่วยความจำโดยตรง'
+                },
+                {
+                  badge: 'ลำดับศักดิ์สูงกว่า: ทำ * และ % จากซ้ายไปขวา',
+                  line: 5,
+                  flowId: 'p4',
+                  ram: [
+                    { name: 'u', type: 'int', addr: '0x400', val: String(u), changed: false },
+                    { name: 'v * 3 (ทำก่อน)', type: 'temp1', addr: 'ALU', val: String(mulPart), changed: true },
+                    { name: 'u % v (ถัดมา)', type: 'temp2', addr: 'ALU', val: String(modPart), changed: true }
+                  ],
+                  console: '[STDIN] ' + u + ' ' + v,
+                  explain: '* และ % มีศักดิ์สูงกว่า + - จึงทำซ้ายไปขวาก่อน: (' + v + ' * 3 = ' + mulPart + ') และ (' + u + ' % ' + v + ' เหลือเศษ ' + modPart + ')'
+                },
+                {
+                  badge: 'ลำดับถัดมา: ทำ + และ - จากซ้ายไปขวา',
+                  line: 5,
+                  flowId: 'p5',
+                  ram: [
+                    { name: 'u', type: 'int', addr: '0x400', val: String(u), changed: false },
+                    { name: 'v', type: 'int', addr: '0x404', val: String(v), changed: false },
+                    { name: 'ans', type: 'int', addr: '0x408', val: String(ans), changed: true }
+                  ],
+                  console: '[STDIN] ' + u + ' ' + v,
+                  explain: 'แทนค่ากลับเป็น ' + u + ' + ' + mulPart + ' - ' + modPart + ' = ' + addPart + ' - ' + modPart + ' = ' + ans + ' แล้วเก็บลงในตัวแปร ans'
+                },
+                {
+                  badge: 'แสดงผลลัพธ์ออกทางหน้าจอ',
+                  line: 6,
+                  flowId: 'p6',
+                  ram: [
+                    { name: 'u', type: 'int', addr: '0x400', val: String(u), changed: false },
+                    { name: 'v', type: 'int', addr: '0x404', val: String(v), changed: false },
+                    { name: 'ans', type: 'int', addr: '0x408', val: String(ans), changed: false }
+                  ],
+                  console: 'ans = ' + ans,
+                  explain: 'แสดงผลลัพธ์ ans = ' + ans + ' ออกทาง Standard Output'
+                }
+              ];
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'trapezoid_div',
+            label: '2) สูตรพื้นที่สี่เหลี่ยมคางหมู: เทียบ 1.0/2.0 vs บั๊ก 1/2',
+            windowTitle: 'sim://ch03-trapezoid-float-vs-int-division.c',
+            inputs: [
+              { key: 'w1', label: 'ด้านคู่ขนาน w1:', type: 'text', value: '8.0' },
+              { key: 'w2', label: 'ด้านคู่ขนาน w2:', type: 'text', value: '12.0' },
+              { key: 'h', label: 'ความสูง h:', type: 'text', value: '5.5' }
+            ],
+            build: function (inp) {
+              var w1 = parseFloat(inp.w1);
+              if (isNaN(w1) || w1 < 0) w1 = 8.0;
+              var w2 = parseFloat(inp.w2);
+              if (isNaN(w2) || w2 < 0) w2 = 12.0;
+              var h = parseFloat(inp.h);
+              if (isNaN(h) || h < 0) h = 5.5;
+
+              var bugArea = 0 * (w1 + w2) * h; // 1/2 in C evaluates to integer 0!
+              var realArea = (1.0 / 2.0) * (w1 + w2) * h;
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    float w1, w2, h;',
+                '    scanf("%f %f %f", &w1, &w2, &h);',
+                '    float bug  = (1 / 2) * (w1 + w2) * h;       // บั๊ก! 1/2 ได้ 0',
+                '    float area = (1.0 / 2.0) * (w1 + w2) * h;   // ถูกต้อง 1.0/2.0 ได้ 0.5',
+                '    printf("Bug=%.2f, Correct=%.2f\\n", bug, area);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 't1', shape: 'oval', text: 'START' },
+                { id: 't2', shape: 'io', text: 'scanf รับค่า w1, w2, h' },
+                { id: 't3', shape: 'proc', text: 'ทดลองคำนวณแบบบั๊ก: (1 / 2) * (w1 + w2) * h' },
+                { id: 't4', shape: 'proc', text: 'คำนวณแบบทศนิยม: (1.0 / 2.0) * (w1 + w2) * h' },
+                { id: 't5', shape: 'io', text: 'printf เปรียบเทียบผลลัพธ์ 2 แบบ' },
+                { id: 't6', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [
+                {
+                  badge: 'รับค่าความยาวด้านและความสูงด้วย scanf',
+                  line: 4,
+                  flowId: 't2',
+                  ram: [
+                    { name: 'w1', type: 'float', addr: '0x500', val: w1.toFixed(2), changed: true },
+                    { name: 'w2', type: 'float', addr: '0x504', val: w2.toFixed(2), changed: true },
+                    { name: 'h', type: 'float', addr: '0x508', val: h.toFixed(2), changed: true }
+                  ],
+                  console: '[STDIN] ' + w1.toFixed(1) + ' ' + w2.toFixed(1) + ' ' + h.toFixed(1),
+                  explain: 'รับค่าทศนิยมทั้ง 3 ค่าเก็บลงแอดเดรสของ w1, w2 และ h เรียบร้อย'
+                },
+                {
+                  badge: 'ระวัง! การหารจำนวนเต็ม (1 / 2) กลายเป็น 0',
+                  line: 5,
+                  flowId: 't3',
+                  ram: [
+                    { name: '1 / 2 (int/int)', type: 'int', addr: 'ALU', val: '0 (ตัด .5 ทิ้ง!)', changed: true },
+                    { name: 'bug', type: 'float', addr: '0x50C', val: bugArea.toFixed(2), changed: true }
+                  ],
+                  console: '[STDIN] ' + w1.toFixed(1) + ' ' + w2.toFixed(1) + ' ' + h.toFixed(1),
+                  explain: 'เพราะเลข 1 และ 2 เป็น int ทั้งคู่ 1 / 2 จึงถูกตัดเศษเหลือ 0 พอไปคูณ (' + (w1 + w2).toFixed(2) + ') * ' + h.toFixed(2) + ' จึงได้ 0.00 เสมอ!'
+                },
+                {
+                  badge: 'แก้ไขถูกต้อง: ใช้ทศนิยม (1.0 / 2.0) ได้ 0.5',
+                  line: 6,
+                  flowId: 't4',
+                  ram: [
+                    { name: '1.0 / 2.0', type: 'double', addr: 'ALU', val: '0.5', changed: true },
+                    { name: 'w1 + w2', type: 'float', addr: 'ALU', val: (w1 + w2).toFixed(2), changed: true },
+                    { name: 'area', type: 'float', addr: '0x510', val: realArea.toFixed(2), changed: true }
+                  ],
+                  console: '[STDIN] ' + w1.toFixed(1) + ' ' + w2.toFixed(1) + ' ' + h.toFixed(1),
+                  explain: 'เมื่อเขียน 1.0 / 2.0 (เหมือนการเขียน 22.00 / 7.00) คอมไพเลอร์จะหารแบบทศนิยมได้ 0.5 × ' + (w1 + w2).toFixed(2) + ' × ' + h.toFixed(2) + ' = ' + realArea.toFixed(2)
+                },
+                {
+                  badge: 'เปรียบเทียบผลลัพธ์บนหน้าจอ Console',
+                  line: 7,
+                  flowId: 't5',
+                  ram: [
+                    { name: 'bug', type: 'float', addr: '0x50C', val: bugArea.toFixed(2), changed: false },
+                    { name: 'area', type: 'float', addr: '0x510', val: realArea.toFixed(2), changed: true }
+                  ],
+                  console: 'Bug=' + bugArea.toFixed(2) + ', Correct=' + realArea.toFixed(2),
+                  explain: 'สรุป: ทุกครั้งที่มีเศษส่วนค่าคงที่ในสูตรเรขาคณิต จงใส่จุดทศนิยม เช่น 1.0/2.0 หรือ 22.00/7.00 เสมอ!'
+                }
+              ];
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch03-quiz', [
+        {
+          q: 'หากประกาศตัวแปร int qty; ข้อใดเขียนคำสั่งรับค่าจำนวนเต็มจากแป้นพิมพ์เข้าสู่ตัวแปร qty ได้ถูกต้อง?',
+          options: [
+            'ก. scanf("%d", qty);',
+            'ข. scanf("%d", &qty);',
+            'ค. scanf("%f", &qty);',
+            'ง. scanf("&d", qty);'
+          ],
+          answer: 1,
+          explain: 'ต้องใช้รหัสรูปแบบ %d ให้ตรงกับชนิด int และต้องมีเครื่องหมาย & (Address-of) หน้าชื่อตัวแปร &qty เสมอเพื่อให้ scanf นำค่าไปเก็บลงที่อยู่หน่วยความจำได้'
+        },
+        {
+          q: 'นิพจน์ภาษา C ในข้อใดมีค่าผลลัพธ์เท่ากับข้อใด เมื่อคำนวณ 14 + 9 / 2 - 14 % 4 ?',
+          options: [
+            'ก. 16',
+            'ข. 16.5',
+            'ค. 9',
+            'ง. 18'
+          ],
+          answer: 0,
+          explain: 'ทำ / และ % ก่อน: 9 / 2 เป็นการหารจำนวนเต็มได้ 4 (ตัด .5 ทิ้ง) และ 14 % 4 เหลือเศษ 2 จากนั้นแทนค่า 14 + 4 - 2 = 16'
+        },
+        {
+          q: 'ในภาษา C หากต้องการคำนวณค่า x ยกกำลัง 3 (เมื่อ x เป็นตัวแปร int) ควรเขียนนิพจน์อย่างไรจึงจะถูกต้องและปลอดภัยที่สุด?',
+          options: [
+            'ก. x ^ 3',
+            'ข. x ** 3',
+            'ค. x * x * x',
+            'ง. 3 * x'
+          ],
+          answer: 2,
+          explain: 'ภาษา C ไม่มีตัวดำเนินการยกกำลัง (x ** 3 ใช้ไม่ได้ และ x ^ 3 คือ Bitwise XOR ไม่ใช่ยกกำลัง!) การเขียน x * x * x จึงถูกต้องและแม่นยำที่สุดสำหรับจำนวนเต็ม'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 4 ผังงานเบื้องต้น &amp; if-else สองทาง — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 4</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch05.html" class="btn btn-sm btn-black">บทที่ 5 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 5 · 30 พ.ย.–4 ธ.ค. 2569</span>
+        <span class="pill-badge">CLO 1, 4</span>
+        <span class="pill-badge sage">ใบงานที่ 4 + Lab 4-1 ถึง 4-5</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 4 ผังงานเบื้องต้น &amp; คำสั่งเลือกทำ <code>if-else</code> สองทาง</h1>
+      <p class="lesson-lead">
+        ก้าวจากการทำงานเรียงบรรทัดแบบเส้นตรงสู่การเขียนโปรแกรมที่ "คิดและตัดสินใจได้" เริ่มตั้งแต่สัญลักษณ์ผังงานมาตรฐานสากล โครงสร้างควบคุม 3 รูปแบบ นิพจน์เปรียบเทียบค่าความจริง ไปจนถึงคำสั่ง <code>if</code> ทางเดียวและ <code>if-else</code> สองทาง
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลองผังงานตัดสินใจ if / if-else</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำใบงาน 4 &amp; Lab 4-1..4-5</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 5</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 4.1 Standard Flowchart Symbols -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">4.1</span> สัญลักษณ์ผังงานมาตรฐาน (Flowchart Symbols)</h3>
+          <p>ผังงาน (Flowchart) คือแผนภาพแสดงลำดับขั้นตอนอัลกอริทึมตามมาตรฐาน ANSI/ISO ช่วยให้ตรวจสอบตรรกะได้ชัดเจนก่อนลงมือเขียนโค้ดภาษา C:</p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>สัญลักษณ์มาตรฐาน</th><th>ชื่อเรียก</th><th>หน้าที่ในอัลกอริทึม</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>วงรี / แคปซูล</strong></td><td>Start / End (Terminator)</td><td>จุดเริ่มต้น (มีทางออก 1 เส้น) และจุดสิ้นสุดของโปรแกรม</td></tr>
+                <tr><td><strong>สี่เหลี่ยมผืนผ้า</strong></td><td>Process (การประมวลผล)</td><td>กำหนดค่าตัวแปรหรือคำนวณนิพจน์ เช่น <code>sum = a + b</code></td></tr>
+                <tr><td><strong>สี่เหลี่ยมด้านขนาน</strong></td><td>Input / Output</td><td>รับข้อมูลเข้า (<code>scanf</code>) หรือแสดงผลออก (<code>printf</code>)</td></tr>
+                <tr><td><strong>สี่เหลี่ยมขนมเปียกปูน</strong></td><td>Decision (การตัดสินใจ)</td><td>ตรวจสอบเงื่อนไข มีทางเข้า 1 เส้น และทางออก 2 เส้น (<strong>จริง / เท็จ</strong>)</td></tr>
+                <tr><td><strong>วงกลมเล็ก</strong></td><td>Connector (จุดเชื่อมต่อ)</td><td>เชื่อมเส้นทางการไหลภายในหน้าเดียวกันไม่ให้เส้นตัดกันยุ่งเหยิง</td></tr>
+                <tr><td><strong>ลูกศรทิศทาง</strong></td><td>Flowline (ทิศทางการไหล)</td><td>ระบุลำดับการทำงาน (นิยมเขียนจากบนลงล่าง และซ้ายไปขวา)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 4.2 3 Control Structures -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">4.2</span> โครงสร้างผังงานพื้นฐาน 3 รูปแบบ</h3>
+          <p>ตามทฤษฎีการเขียนโปรแกรมเชิงโครงสร้าง (Structured Programming) อัลกอริทึมที่ซับซ้อนทุกชนิดสร้างขึ้นจากโครงสร้างพื้นฐานเพียง 3 รูปแบบเท่านั้น (โดย<strong>ไม่ใช้คำสั่งกระโดดข้ามสายงานอย่างไร้ระเบียบ</strong>):</p>
+          <ul style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+            <li>• <strong>1) โครงสร้างแบบลำดับ (Sequence Structure):</strong> ทำงานเรียงจากบนลงล่างทีละคำสั่งโดยไม่มีการข้าม (เช่น โปรแกรมรับค่า คำนวณพื้นที่ แล้วแสดงผลในบทที่ 2–3)</li>
+            <li>• <strong>2) โครงสร้างแบบเลือกทำ (Selection Structure):</strong> ใช้สัญลักษณ์สี่เหลี่ยมขนมเปียกปูนตรวจสอบเงื่อนไขเพื่อเลือกเดินเส้นทาง <em>จริง (True)</em> หรือ <em>เท็จ (False)</em> (เนื้อหาหลักของบทที่ 4–5)</li>
+            <li>• <strong>3) โครงสร้างแบบทำซ้ำ (Repetition / Loop Structure):</strong> วนกลับไปทำชุดคำสั่งเดิมซ้ำตราบเท่าที่เงื่อนไขยังเป็นจริง และหลุดออกจากวงรอบเมื่อเงื่อนไขเป็นเท็จ (จะเรียนเจาะลึกในบทที่ 6–7)</li>
+          </ul>
+          <div class="callout sage">
+            <strong>หลักการเขียนผังงานที่ดี:</strong> ทุกสัญลักษณ์ต้องมีลูกศรชี้ทิศทางชัดเจน กิ่งออกจาก Decision ต้องกำกับคำว่า <code>จริง (True/Yes)</code> และ <code>เท็จ (False/No)</code> เสมอ และทุกเส้นทางต้องวิ่งไปบรรจบที่จุด <strong>END</strong> เดียวกัน
+          </div>
+        </article>
+
+        <!-- 4.3 Relational Operators & Truth Values -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">4.3</span> นิพจน์เงื่อนไข &amp; ตัวดำเนินการเปรียบเทียบ</h3>
+          <p>ในภาษา C นิพจน์เปรียบเทียบจะประเมินผลออกมาเป็นค่าตัวเลขจำนวนเต็มแทนค่าความจริงเสมอ คือ <strong><code>0</code> หมายถึง เท็จ (False)</strong> และ <strong>ค่าที่ไม่ใช่ศูนย์ (โดยปกติคืนค่า <code>1</code>) หมายถึง จริง (True)</strong>:</p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>เครื่องหมาย</th><th>ความหมาย</th><th>ตัวอย่าง (เมื่อ <code>x = 10</code>)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>==</code></td><td><strong>เท่ากับ</strong> (ใช้เท่ากับ 2 ตัวติดกัน!)</td><td><code>x == 10</code> → จริง (<code>1</code>)</td></tr>
+                <tr><td><code>!=</code></td><td>ไม่เท่ากับ</td><td><code>x != 10</code> → เท็จ (<code>0</code>)</td></tr>
+                <tr><td><code>&gt;</code> , <code>&lt;</code></td><td>มากกว่า , น้อยกว่า</td><td><code>x &gt; 5</code> → จริง (<code>1</code>)</td></tr>
+                <tr><td><code>&gt;=</code> , <code>&lt;=</code></td><td>มากกว่าหรือเท่ากับ , น้อยกว่าหรือเท่ากับ</td><td><code>x &lt;= 9</code> → เท็จ (<code>0</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>🚨 บั๊กยอดฮิตตลอดกาล: <code>if (x = 5)</code> vs <code>if (x == 5)</code>!</strong><br />
+            • <code>if (x == 5)</code> คือการ<strong>เปรียบเทียบ</strong>ว่า <code>x</code> เท่ากับ 5 หรือไม่<br />
+            • <code>if (x = 5)</code> (เท่ากับตัวเดียว!) คือการ<strong>เอาเลข 5 ไปทับค่าใน <code>x</code></strong> แล้วนิพจน์คืนค่า <code>5</code> (ซึ่งไม่ใช่ 0) ทำให้เงื่อนไขกลายเป็น<strong>จริงตลอดกาล!</strong>
+          </div>
+        </article>
+
+        <!-- 4.4 Single if & Two-way if-else -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">4.4</span> คำสั่ง <code>if</code> ทางเดียว และ <code>if-else</code> สองทาง</h3>
+          <p><strong>1) <code>if</code> ทางเดียว (Single Selection):</strong> ทำชุดคำสั่งในปีกกาเฉพาะเมื่อเงื่อนไขเป็นจริง ถ้าเป็นเท็จจะข้ามไปทำบรรทัดถัดไปทันที</p>
+          <p><strong>2) <code>if-else</code> สองทาง (Two-way Selection):</strong> เลือกทำฝั่งใดฝั่งหนึ่งเท่านั้น (จริงทำบล็อก <code>if</code> / เท็จทำบล็อก <code>else</code>)</p>
+          <pre class="code-block"><span class="cmt">// ตัวอย่าง if-else สองทาง พร้อมปีกกา { } กำหนดขอบเขตชัดเจน</span>
+<span class="kw">if</span> (score &gt;= <span class="num">50</span>) {
+    printf(<span class="str">"Pass\n"</span>);
+} <span class="kw">else</span> {
+    printf(<span class="str">"Fail\n"</span>);
+}</pre>
+          <div class="callout white">
+            <strong>⚠️ กฎเหล็กเรื่องปีกกา <code>{ }</code> และเครื่องหมาย <code>;</code>:</strong><br />
+            • <strong>ห้ามใส่ <code>;</code> หลังวงเล็บ <code>if (...)</code> เด็ดขาด!</strong> เช่น <code>if (n &gt; 0);</code> จะตัดจบคำสั่งว่างเปล่า ทำให้บล็อกปีกกาด้านล่างถูกรันทุกครั้งโดยไม่สนเงื่อนไข<br />
+            • ควรใส่ปีกกา <code>{ ... }</code> ครอบบล็อก <code>if</code> และ <code>else</code> เสมอ แม้จะมีเพียง 1 บรรทัด เพื่อป้องกันบั๊กเวลาเพิ่มคำสั่งในอนาคต
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>จำลองการเดินผังงานตัดสินใจ <code>if-else</code> และ Single <code>if</code></h2>
+        <p class="section-sub">ลองเปลี่ยนตัวเลข Input ให้เงื่อนไขเป็นทั้ง <strong>จริง (1)</strong> และ <strong>เท็จ (0)</strong> แล้วกด <strong>▶ Step ถัดไป</strong> เพื่อดูการกระโดดข้ามบล็อกคำสั่งในโค้ดภาษา C</p>
+      </div>
+
+      <div id="ch04-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ (Spoiler-Free)</span>
+        <h2>แนวทางทำใบงานที่ 4 และ <code>Lab 4-1</code> ถึง <code>Lab 4-5</code></h2>
+        <p class="section-sub">ทำความเข้าใจลำดับการคิด ผังงาน และจุดดักคะแนน (Edge Cases) ของโจทย์ทั้ง 5 ข้อโดยไม่ต้องพึ่งการท่องโค้ดเฉลย</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <!-- Worksheet 4 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 4 ออกแบบผังงาน &amp; ประเมินนิพจน์ความจริง</h3>
+            <span class="tag-chip yellow">ใบงานในห้อง</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> วาดผังงานด้วยสัญลักษณ์มาตรฐานให้ถูกต้องตามโจทย์ และหาค่าความจริง (<code>1</code> หรือ <code>0</code>) ของนิพจน์เปรียบเทียบ</p>
+            <div class="edge-box">
+              <strong>📌 จุดที่มักลืมในใบงานวาดผังงาน:</strong> ลืมเขียนกำกับคำว่า <strong>จริง / เท็จ</strong> บนเส้นลูกศรที่แยกออกจากสี่เหลี่ยมขนมเปียกปูน (Decision) และใช้สี่เหลี่ยมผืนผ้าแทนสี่เหลี่ยมด้านขนานในขั้นรับ/แสดงข้อมูล
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 4-1 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 4-1 พิมพ์จำนวน (เทียบหาร <code>int</code> vs <code>float</code>)</h3>
+            <span class="tag-chip sage">Data Types &amp; Order</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> โจทย์ฝึกความแม่นยำในการรับข้อมูลและเปรียบเทียบความแตกต่างระหว่างการหารตัวแปรจำนวนเต็ม (<code>int a, b</code>) กับการหารตัวแปรทศนิยม (<code>float x, y</code>)</p>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องเช็ค:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ลำดับการรับข้อมูล:</strong> ดูคำอธิบาย Input ของโจทย์ให้แม่นยำว่ารับคู่จำนวนเต็มก่อนคู่ทศนิยม หรือรับสลับลำดับอย่างไร</li>
+                <li>• ผลหารของ <code>int / int</code> แสดงด้วย <code>%d</code> ส่วนผลหารของ <code>float / float</code> ตรวจสอบจำนวนตำแหน่งทศนิยม (เช่น <code>%.2f</code>) ให้ตรงกับ Sample Output</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 4-2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 4-2 เลขคู่เลขคี่ (Even / Odd)</h3>
+            <span class="tag-chip sage">% 2 == 0</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> รับจำนวนเต็ม 1 จำนวน → ตรวจสอบเศษจากการหารด้วย 2 โดยใช้ตัวดำเนินการ Modulo (<code>% 2 == 0</code>) → หากเศษเป็น 0 แปลว่าเป็นเลขคู่ (ฝั่งจริง) มิฉะนั้นเป็นเลขคี่ (ฝั่งเท็จ <code>else</code>)</p>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ระวังตัวสะกดและตัวพิมพ์ใหญ่-เล็ก!</strong> ตรวจดูข้อความผลลัพธ์ในโจทย์ เช่น <code>Even number</code> / <code>Odd number</code> ให้ตรงทุกตัวอักษร</li>
+                <li>• เลข <code>0</code> เมื่อนำมา <code>0 % 2</code> ได้เศษ <code>0</code> จึงเป็นเลขคู่ และกรณีเลขคี่ติดลบในภาษา C (เช่น <code>-3 % 2</code> ได้ <code>-1</code>) ดังนั้นเช็คฝั่งคู่ด้วย <code>n % 2 == 0</code> แล้วให้ฝั่งคี่อยู่ใน <code>else</code> จะปลอดภัยกว่าเขียน <code>n % 2 == 1</code>!</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 4-3 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 4-3 การหาร (ผลรวมหาร 5 ลงตัวหรือไม่)</h3>
+            <span class="tag-chip yellow">ระวังวงเล็บ!</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> รับจำนวนเต็ม 2 จำนวน → นำทั้งสองจำนวนมาบวกกันเป็นผลรวม → ตรวจสอบว่า<strong>ผลรวม</strong>นั้นหารด้วย 5 ลงตัวหรือไม่ด้วย <code>if-else</code></p>
+            <div class="io-sample">
+              <div class="io-box"><strong>❌ บั๊กลำดับตัวดำเนินการ</strong>if (a + b % 5 == 0)
+(ผิด! เพราะ % มีศักดิ์สูงกว่า + คอมพิวเตอร์จะเอาแค่ b ไป % 5 ก่อน!)</div>
+              <div class="io-box"><strong>✅ แนวทางที่ถูกต้อง</strong>ต้องใส่วงเล็บครอบผลรวมก่อนเสมอ:
+(a + b) % 5 == 0
+หรือเก็บใส่ตัวแปร sum ก่อนเช็ค</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 4-4 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 4-4 ค่าสัมบูรณ์ผลต่าง <code>|a - b|</code></h3>
+            <span class="tag-chip sage">Absolute Difference</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> ค่าสัมบูรณ์ของผลต่างระหว่างสองจำนวนต้องมีค่า <strong>มากกว่าหรือเท่ากับ 0 เสมอ</strong> ไม่ว่าตัวตั้งหรือตัวลบจะมีค่ามากกว่ากัน สามารถออกแบบได้ 2 วิธีหลัก:</p>
+            <ul style="display:flex;flex-direction:column;gap:4px;">
+              <li>• <strong>วิธีที่ 1 (Two-way <code>if-else</code>):</strong> ถ้า <code>a &gt;= b</code> ให้คำนวณ <code>a - b</code> แต่ถ้า <code>a &lt; b</code> ให้สลับเป็น <code>b - a</code></li>
+              <li>• <strong>วิธีที่ 2 (Single <code>if</code>):</strong> คำนวณผลต่างเก็บใส่ตัวแปรไว้ก่อน แล้วถ้าผลต่างน้อยกว่า <code>0</code> ให้กลับเครื่องหมายเป็นบวก</li>
+            </ul>
+            <div class="edge-box">
+              <strong>🚨 Edge Case:</strong> ทดสอบทั้ง 3 กรณี: <code>a &gt; b</code>, <code>a &lt; b</code> และ <code>a == b</code> (เมื่อเท่ากันต้องได้ <code>0</code>) รวมถึงกรณีตัวเลขติดลบ
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 4-5 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 4-5 สามเหลี่ยมมุมฉาก (ทฤษฎีบทพีทาโกรัส)</h3>
+            <span class="tag-chip yellow">Pythagorean Theorem</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> ตามทฤษฎีบทพีทาโกรัส รูปสามเหลี่ยมจะเป็นสามเหลี่ยมมุมฉากเมื่อ <em>กำลังสองของด้านตรงข้ามมุมฉาก (ด้านที่ยาวที่สุด) เท่ากับผลบวกของกำลังสองของด้านประกอบมุมฉากอีกสองด้าน</em></p>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases สำคัญ:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• อ่านเงื่อนไขโจทย์ให้ชัดว่า Input เรียงด้านที่ยาวที่สุดไว้ตำแหน่งใด หรือสามารถสลับตำแหน่งด้านตรงข้ามมุมฉากเป็นตัวที่ 1, 2 หรือ 3 ก็ได้!</li>
+                <li>• <strong>ย้ำอีกครั้งจากบทที่ 3:</strong> การยกกำลังสองในเงื่อนไข <code>if</code> ต้องเขียนเป็นการคูณตัวเอง (เช่น <code>c * c</code>) ห้ามใช้ <code>^ 2</code> และต้องเปรียบเทียบความเท่ากันด้วย <code>==</code> สองตัวติดกัน!</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>เช็คความแม่นยำ 3 ข้อก่อนลุย Lab 4 บน OnlineGDB</h2>
+      </div>
+
+      <div id="ch04-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch03.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 3 คำสั่งรับข้อมูล scanf() &amp; นิพจน์</a>
+      <a href="ch05.html" class="btn btn-push-lg">บทถัดไป: บทที่ 5 ทางเลือกหลายทางและตรรกศาสตร์ →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 4</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      function cMod(a, b) {
+        if (b === 0) return 0;
+        var div = a / b;
+        var q = div < 0 ? Math.ceil(div) : Math.floor(div);
+        return a - q * b;
+      }
+
+      window.initSimulator('ch04-sim', {
+        scenarios: [
+          {
+            id: 'div_check',
+            label: '1) if-else สองทาง: ตรวจแต้มรวมหาร 3 ลงตัวหรือไม่',
+            windowTitle: 'sim://ch04-if-else-divisible-by-3.c',
+            inputs: [
+              { key: 'p1', label: 'แต้มด่าน 1 (p1):', type: 'number', value: 14, min: -99, max: 999 },
+              { key: 'p2', label: 'แต้มด่าน 2 (p2):', type: 'number', value: 10, min: -99, max: 999 }
+            ],
+            build: function (inp) {
+              var p1 = parseInt(inp.p1, 10);
+              if (isNaN(p1)) p1 = 14;
+              var p2 = parseInt(inp.p2, 10);
+              if (isNaN(p2)) p2 = 10;
+
+              var total = p1 + p2;
+              var rem = cMod(total, 3);
+              var isDiv = rem === 0;
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int p1, p2;',
+                '    scanf("%d %d", &p1, &p2); // ป้อน: ' + p1 + ' ' + p2,
+                '    if ((p1 + p2) % 3 == 0) {',
+                '        printf("Bonus Unlocked!\\n");',
+                '    } else {',
+                '        printf("Normal Reward\\n");',
+                '    }',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'd1', shape: 'oval', text: 'START' },
+                { id: 'd2', shape: 'io', text: 'รับค่า p1 = ' + p1 + ', p2 = ' + p2 },
+                { id: 'd3', shape: 'cond', text: '(p1 + p2) % 3 == 0 ?', arrowLabel: isDiv ? 'จริง (1) → เข้าบล็อก if' : 'เท็จ (0) → ข้ามไป else' },
+                { id: 'd4', shape: 'io', text: isDiv ? '[จริง] พิมพ์ Bonus Unlocked!' : '[เท็จ] พิมพ์ Normal Reward' },
+                { id: 'd5', shape: 'oval', text: 'END (return 0)' }
+              ];
+
+              var steps = [
+                {
+                  badge: 'รับค่า p1 และ p2 เข้าสู่หน่วยความจำ',
+                  line: 4,
+                  flowId: 'd2',
+                  ram: [
+                    { name: 'p1', type: 'int', addr: '0x600', val: String(p1), changed: true },
+                    { name: 'p2', type: 'int', addr: '0x604', val: String(p2), changed: true }
+                  ],
+                  console: '[STDIN] ' + p1 + ' ' + p2,
+                  explain: 'รับค่า p1 = ' + p1 + ' และ p2 = ' + p2 + ' เตรียมส่งเข้าเงื่อนไข if'
+                },
+                {
+                  badge: 'ประเมินเงื่อนไข (p1 + p2) % 3 == 0',
+                  line: 5,
+                  flowId: 'd3',
+                  ram: [
+                    { name: 'p1 + p2', type: 'temp', addr: 'ALU', val: String(total), changed: true },
+                    { name: 'เศษ (% 3)', type: 'temp', addr: 'ALU', val: String(rem), changed: true },
+                    { name: 'ค่าความจริง', type: 'cond', addr: 'flag', val: isDiv ? '1 (จริง)' : '0 (เท็จ)', changed: true }
+                  ],
+                  console: '[STDIN] ' + p1 + ' ' + p2,
+                  explain: 'คำนวณในวงเล็บก่อน: (' + p1 + ' + ' + p2 + ') = ' + total + ' นำไป % 3 ได้เศษ ' + rem + ' เปรียบเทียบ == 0 จึงได้ค่าความจริงเป็น ' + (isDiv ? '1 (จริง)' : '0 (เท็จ)')
+                },
+                {
+                  badge: isDiv ? 'เงื่อนไขเป็นจริง: ทำบล็อก if (บรรทัด 6)' : 'เงื่อนไขเป็นเท็จ: กระโดดไปทำบล็อก else (บรรทัด 8)',
+                  line: isDiv ? 6 : 8,
+                  flowId: 'd4',
+                  ram: [
+                    { name: 'p1', type: 'int', addr: '0x600', val: String(p1), changed: false },
+                    { name: 'p2', type: 'int', addr: '0x604', val: String(p2), changed: false },
+                    { name: 'branch', type: 'flow', addr: 'PC', val: isDiv ? 'IF block' : 'ELSE block', changed: true }
+                  ],
+                  console: isDiv ? 'Bonus Unlocked!' : 'Normal Reward',
+                  explain: isDiv
+                    ? 'เพราะเงื่อนไขเป็นจริง โปรแกรมทำคำสั่งในบล็อก if แล้วจะข้ามบล็อก else ไปบรรทัด 10 ทันที'
+                    : 'เพราะเงื่อนไขเป็นเท็จ โปรแกรมข้ามบล็อก if มาทำคำสั่งในบล็อก else แทน'
+                },
+                {
+                  badge: 'รวมสายงานกลับสู่จุดสิ้นสุดโปรแกรม',
+                  line: 10,
+                  flowId: 'd5',
+                  ram: [
+                    { name: 'exit code', type: 'return', addr: 'OS', val: '0', changed: true }
+                  ],
+                  console: isDiv ? 'Bonus Unlocked!' : 'Normal Reward',
+                  explain: 'ไม่ว่าจะเดินผ่านฝั่ง if หรือฝั่ง else สุดท้ายสายงานจะกลับมาบรรจบกันที่ return 0; เสมอ'
+                }
+              ];
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'temp_diff',
+            label: '2) Single if ทางเดียว: หาระยะห่างอุณหภูมิที่เป็นบวกเสมอ',
+            windowTitle: 'sim://ch04-single-if-positive-temp-gap.c',
+            inputs: [
+              { key: 't1', label: 'อุณหภูมิเช้า t1:', type: 'number', value: 18, min: -50, max: 100 },
+              { key: 't2', label: 'อุณหภูมิบ่าย t2:', type: 'number', value: 31, min: -50, max: 100 }
+            ],
+            build: function (inp) {
+              var t1 = parseInt(inp.t1, 10);
+              if (isNaN(t1)) t1 = 18;
+              var t2 = parseInt(inp.t2, 10);
+              if (isNaN(t2)) t2 = 31;
+
+              var rawDiff = t1 - t2;
+              var isNeg = rawDiff < 0;
+              var finalDiff = isNeg ? -rawDiff : rawDiff;
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int t1, t2, diff;',
+                '    scanf("%d %d", &t1, &t2); // ป้อน: ' + t1 + ' ' + t2,
+                '    diff = t1 - t2;',
+                '    if (diff < 0) {',
+                '        diff = -diff; // กลับเครื่องหมายเฉพาะเมื่อติดลบ',
+                '    }',
+                '    printf("Gap = %d C\\n", diff);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 's1', shape: 'oval', text: 'START' },
+                { id: 's2', shape: 'io', text: 'รับค่า t1 = ' + t1 + ', t2 = ' + t2 },
+                { id: 's3', shape: 'proc', text: 'คำนวณ diff = t1 - t2 (' + rawDiff + ')' },
+                { id: 's4', shape: 'cond', text: 'diff < 0 ?', arrowLabel: isNeg ? 'จริง (1) → กลับเครื่องหมาย' : 'เท็จ (0) → ข้ามบล็อก if' },
+                { id: 's5', shape: 'proc', text: 'diff = -diff (ทำเฉพาะกรณีติดลบ)' },
+                { id: 's6', shape: 'io', text: 'พิมพ์ผลลัพธ์ Gap = ' + finalDiff + ' C' },
+                { id: 's7', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [
+                {
+                  badge: 'รับค่าอุณหภูมิ t1 และ t2',
+                  line: 4,
+                  flowId: 's2',
+                  ram: [
+                    { name: 't1', type: 'int', addr: '0x700', val: String(t1), changed: true },
+                    { name: 't2', type: 'int', addr: '0x704', val: String(t2), changed: true }
+                  ],
+                  console: '[STDIN] ' + t1 + ' ' + t2,
+                  explain: 'เก็บค่า t1 = ' + t1 + ' และ t2 = ' + t2 + ' ในหน่วยความจำ'
+                },
+                {
+                  badge: 'หาผลต่างเบื้องต้น diff = t1 - t2',
+                  line: 5,
+                  flowId: 's3',
+                  ram: [
+                    { name: 't1', type: 'int', addr: '0x700', val: String(t1), changed: false },
+                    { name: 't2', type: 'int', addr: '0x704', val: String(t2), changed: false },
+                    { name: 'diff', type: 'int', addr: '0x708', val: String(rawDiff), changed: true }
+                  ],
+                  console: '[STDIN] ' + t1 + ' ' + t2,
+                  explain: 'คำนวณ ' + t1 + ' - ' + t2 + ' ได้ค่า diff เริ่มต้น = ' + rawDiff
+                },
+                {
+                  badge: 'ตรวจสอบเงื่อนไข Single if: diff < 0 หรือไม่?',
+                  line: 6,
+                  flowId: 's4',
+                  ram: [
+                    { name: 'diff', type: 'int', addr: '0x708', val: String(rawDiff), changed: false },
+                    { name: 'diff < 0', type: 'cond', addr: 'flag', val: isNeg ? '1 (จริง)' : '0 (เท็จ)', changed: true }
+                  ],
+                  console: '[STDIN] ' + t1 + ' ' + t2,
+                  explain: rawDiff + ' < 0 ให้ผลลัพธ์ความจริงเป็น ' + (isNeg ? '1 (จริง — ต้องเข้าไปกลับเครื่องหมาย)' : '0 (เท็จ — ค่าไม่ติดลบอยู่แล้ว ข้ามบล็อก if ได้เลย)')
+                }
+              ];
+
+              if (isNeg) {
+                steps.push({
+                  badge: 'เข้าทำในบล็อก if: กลับเครื่องหมาย diff = -diff',
+                  line: 7,
+                  flowId: 's5',
+                  ram: [
+                    { name: 'diff (เดิม ' + rawDiff + ')', type: 'int', addr: '0x708', val: String(finalDiff), changed: true }
+                  ],
+                  console: '[STDIN] ' + t1 + ' ' + t2,
+                  explain: 'เพราะ diff ติดลบ จึงคูณลบหนึ่ง -(' + rawDiff + ') กลายเป็นค่าบวก ' + finalDiff
+                });
+              }
+
+              steps.push({
+                badge: 'แสดงผลระยะห่างที่เป็นบวกเสมอ',
+                line: 9,
+                flowId: 's6',
+                ram: [
+                  { name: 'diff', type: 'int', addr: '0x708', val: String(finalDiff), changed: false }
+                ],
+                console: 'Gap = ' + finalDiff + ' C',
+                explain: (isNeg ? 'หลังปรับค่าใน if แล้ว ' : 'หลังจากข้ามบล็อก if มาโดยไม่แก้ค่า ') + 'แสดงผล Gap = ' + finalDiff + ' C'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch04-quiz', [
+        {
+          q: 'ในผังงาน (Flowchart) สัญลักษณ์รูป "สี่เหลี่ยมขนมเปียกปูน (Diamond)" ใช้แทนการทำงานใด?',
+          options: [
+            'ก. การรับข้อมูลจากแป้นพิมพ์หรือแสดงผลออกจอภาพ',
+            'ข. การกำหนดค่าตัวแปรและคำนวณสมการคณิตศาสตร์',
+            'ค. การตรวจสอบเงื่อนไขเพื่อตัดสินใจเลือกเส้นทาง จริง หรือ เท็จ',
+            'ง. จุดเริ่มต้นและจุดสิ้นสุดของโปรแกรม'
+          ],
+          answer: 2,
+          explain: 'สี่เหลี่ยมขนมเปียกปูนคือสัญลักษณ์ Decision สำหรับตรวจสอบเงื่อนไขและแยกทางเดินของโปรแกรมออกเป็นฝั่งจริง (True) และฝั่งเท็จ (False)'
+        },
+        {
+          q: 'กำหนดให้ int k = 0; หากเผลอเขียนโค้ดผิดเป็น if (k = 7) { printf("YES"); } else { printf("NO"); } ผลลัพธ์จะเป็นอย่างไร?',
+          options: [
+            'ก. พิมพ์ NO เพราะ k เริ่มต้นเป็น 0 ไม่เท่ากับ 7',
+            'ข. พิมพ์ YES เสมอ เพราะ k = 7 เป็นการกำหนดค่า 7 ให้ k ซึ่งมีค่าไม่เป็นศูนย์ (ถือเป็นจริง)',
+            'ค. พิมพ์ทั้ง YES และ NO ต่อกัน',
+            'ง. โปรแกรมหยุดทำงานทันทีขณะรัน'
+          ],
+          answer: 1,
+          explain: 'เครื่องหมาย = ตัวเดียวคือการกำหนดค่า (Assignment) ทำให้ k ถูกเปลี่ยนเป็น 7 และนิพจน์คืนค่า 7 (ไม่ใช่ 0 จึงเป็นจริงเสมอ) หากต้องการเปรียบเทียบต้องเขียน k == 7 เท่านั้น'
+        },
+        {
+          q: 'หากต้องการเขียนเงื่อนไขภาษา C เพื่อตรวจว่า "ผลบวกของ x และ y หารด้วย 4 ลงตัว" ข้อใดเขียนได้ถูกต้อง?',
+          options: [
+            'ก. if (x + y % 4 == 0)',
+            'ข. if ((x + y) / 4 == 0)',
+            'ค. if ((x + y) % 4 = 0)',
+            'ง. if ((x + y) % 4 == 0)'
+          ],
+          answer: 3,
+          explain: 'ต้องใส่วงเล็บ (x + y) เพื่อให้บวกกันก่อนนำไปหารเอาเศษ % 4 และต้องใช้ == สองตัวเพื่อเปรียบเทียบว่าเศษเท่ากับ 0 หรือไม่'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

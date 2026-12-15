@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 2 โครงสร้างภาษา C และคำสั่ง printf() — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 2</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch03.html" class="btn btn-sm btn-black">บทที่ 3 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 3 · 16–20 พ.ย. 2569</span>
+        <span class="pill-badge">CLO 1, 3</span>
+        <span class="pill-badge sage">ใบงานที่ 2 + Lab 2-1 ถึง 2-6</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 2 โครงสร้างภาษา C และคำสั่ง <code>printf()</code></h1>
+      <p class="lesson-lead">
+        เรียนรู้กระบวนการแปลโปรแกรมจาก Source Code สู่ไฟล์ทำงาน โครงสร้างโปรแกรมภาษา C มาตรฐานสากล การจองตัวแปรและชนิดข้อมูลในหน่วยความจำ ไปจนถึงการจัดรูปแบบผลลัพธ์ทางหน้าจอด้วย <code>printf()</code> รหัสรูปแบบ และอักขระควบคุม
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลอง RAM &amp; printf() ทีละขั้น</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำใบงาน 2 &amp; Lab 2-1..2-6</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 3</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 2.1 Problem Solving & Translators -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">2.1</span> ขั้นตอนการแก้ปัญหา &amp; ตัวแปลภาษา</h3>
+          <p>
+            ก่อนลงมือพิมพ์โค้ด วิศวกรต้องผ่านขั้นตอนการแก้ปัญหาด้วยคอมพิวเตอร์อย่างเป็นระบบ ได้แก่ <strong>1) วิเคราะห์ปัญหา (ระบุ Input / Process / Output)</strong> → <strong>2) ออกแบบอัลกอริทึม (รหัสจำลองหรือผังงาน)</strong> → <strong>3) เขียนโปรแกรม</strong> → <strong>4) ทดสอบและแก้ไขจุดผิดพลาด (Debugging)</strong> → <strong>5) จัดทำเอกสารประกอบ</strong>
+          </p>
+          <p>เนื่องจาก CPU เข้าใจเฉพาะภาษาเครื่อง (เลขฐานสอง <code>0</code> และ <code>1</code>) จึงต้องมี <strong>ตัวแปลภาษา (Translator)</strong> แบ่งเป็น 2 แบบหลัก:</p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ตัวแปลภาษา</th><th>หลักการทำงาน</th><th>ตัวอย่างภาษา</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Compiler</strong></td><td>แปลโค้ด<strong>ทั้งโปรแกรมรวดเดียว</strong>ให้เป็น Object/Executable ก่อนรัน หากมี Syntax Error จะไม่สร้างไฟล์รัน</td><td><strong>C</strong>, C++, Rust, Go</td></tr>
+                <tr><td><strong>Interpreter</strong></td><td>แปลและรัน<strong>ทีละบรรทัด</strong> หากเจอบรรทัดผิดจะหยุดทันทีตรงบรรทัดนั้น</td><td>Python, JavaScript</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-block" style="text-align:center;font-weight:700;">Source (.c) ──[Compile]──► Object (.o/.obj) ──[Link + Library]──► Executable (.exe)</div>
+        </article>
+
+        <!-- 2.2 Standard C Program Structure -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">2.2</span> โครงสร้างโปรแกรมภาษา C มาตรฐาน</h3>
+          <p>โปรแกรมภาษา C มาตรฐาน (C99 / C11 / C17) ประกอบด้วยส่วนประมวลผลก่อนแปล (Preprocessor) และฟังก์ชันหลัก <code>main</code> ที่เป็นจุดเริ่มต้นเสมอ:</p>
+          <pre class="code-block"><span class="cmt">/* ส่วนหัว Preprocessor Directives (ไม่ต้องมี ; ปิดท้าย) */</span>
+<span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>   <span class="cmt">// ดึงไลบรารีมาตรฐาน Input/Output</span>
+<span class="kw">#define</span> TAX_RATE <span class="num">7</span>   <span class="cmt">// กำหนดค่าคงที่สัญลักษณ์ (Macro Constant)</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {     <span class="cmt">// จุดเริ่มต้นการทำงานของโปรแกรม</span>
+    printf(<span class="str">"Ready!\n"</span>); <span class="cmt">// ทุกคำสั่ง (Statement) ต้องจบด้วย ; เสมอ</span>
+    <span class="kw">return</span> <span class="num">0</span>;        <span class="cmt">// ส่งรหัส 0 บอก OS ว่าจบการทำงานปกติ</span>
+}</pre>
+          <div class="callout sage">
+            <strong>📌 หมายเหตุเทียบสไลด์เก่า (<code>void main()</code> vs <code>int main(void)</code>):</strong><br />
+            ในตำราหรือสไลด์รุ่นเก่าอาจพบการเขียน <code>void main()</code> แต่ตามมาตรฐาน ANSI/ISO C สมัยใหม่และตัวตรวจอัตโนมัติ GCC บน OnlineGDB <strong>บังคับใช้ <code>int main(void)</code> คู่กับ <code>return 0;</code> เสมอ</strong> เพื่อให้ระบบปฏิบัติการตรวจสอบสถานะการรันโปรแกรมได้ว่าสำเร็จหรือไม่
+          </div>
+        </article>
+
+        <!-- 2.3 Variables, Identifiers & Data Types -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">2.3</span> ตัวแปร คำสงวน และชนิดข้อมูลพื้นฐาน</h3>
+          <p>
+            <strong>กฎการตั้งชื่อตัวแปร (Identifier):</strong> ใช้ตัวอักษร <code>A-Z</code>, <code>a-z</code>, ตัวเลข <code>0-9</code> และขีดล่าง <code>_</code> เท่านั้น โดย<strong>ห้ามขึ้นต้นด้วยตัวเลข</strong> ห้ามเว้นวรรค ห้ามซ้ำคำสงวน (เช่น <code>int</code>, <code>float</code>, <code>return</code>, <code>if</code>) และ <strong>ตัวพิมพ์ใหญ่-เล็กถือเป็นคนละตัวกัน (Case-sensitive)</strong> เช่น <code>score</code> กับ <code>Score</code> คือคนละตัวแปร
+          </p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ชนิดข้อมูล</th><th>ขนาดทั่วไป</th><th>ลักษณะข้อมูลที่เก็บ</th><th>ตัวอย่างการประกาศ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>int</code></td><td>4 Bytes</td><td>จำนวนเต็มบวก ศูนย์ ลบ</td><td><code>int count = 25;</code></td></tr>
+                <tr><td><code>float</code></td><td>4 Bytes</td><td>ทศนิยมความละเอียด ~6-7 หลัก</td><td><code>float gpa = 3.75f;</code></td></tr>
+                <tr><td><code>double</code></td><td>8 Bytes</td><td>ทศนิยมความละเอียดสูง ~15 หลัก</td><td><code>double pi = 3.14159265;</code></td></tr>
+                <tr><td><code>char</code></td><td>1 Byte</td><td>อักขระเดี่ยว 1 ตัวใน <code>' '</code> (รหัส ASCII)</td><td><code>char grade = 'A';</code></td></tr>
+                <tr><td><code>char[]</code></td><td>N+1 Bytes</td><td>ข้อความ (ชุดอักขระใน <code>" "</code> ปิดท้าย <code>\0</code>)</td><td><code>char msg[] = "RMUTI";</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout white">
+            <strong>ขอบเขตตัวแปร (Scope):</strong> ตัวแปรที่ประกาศนอกฟังก์ชันทั้งหมดเรียกว่า <strong>Global Variable</strong> (มองเห็นทั้งไฟล์) ส่วนตัวแปรที่ประกาศภายในปีกกา <code>{ ... }</code> ของฟังก์ชันเรียกว่า <strong>Local Variable</strong> (ปลอดภัยกว่าและใช้งานเฉพาะในฟังก์ชันนั้น)
+          </div>
+        </article>
+
+        <!-- 2.4 printf(), Format Specifiers & Escape Sequences -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">2.4</span> คำสั่งแสดงผล <code>printf()</code> และอักขระควบคุม</h3>
+          <p>ฟังก์ชัน <code>printf("รูปแบบข้อความ", ตัวแปร1, ตัวแปร2, ...);</code> ใช้ <strong>รหัสรูปแบบ (Format Specifier)</strong> เป็นช่องรอรับค่าตัวแปรตามลำดับแบบจับคู่หนึ่งต่อหนึ่ง:</p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>รหัสรูปแบบ / Escape</th><th>ความหมายและการแสดงผล</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>%d</code></td><td>แสดงค่าจำนวนเต็มฐานสิบ (<code>int</code>)</td></tr>
+                <tr><td><code>%f</code> / <code>%.2f</code></td><td>แสดงทศนิยม (ค่าเริ่มต้น 6 ตำแหน่ง) / <code>%.2f</code> บังคับแสดงทศนิยม 2 ตำแหน่ง</td></tr>
+                <tr><td><code>%c</code> / <code>%s</code></td><td><code>%c</code> แสดงอักขระเดี่ยว 1 ตัว / <code>%s</code> แสดงข้อความ (String)</td></tr>
+                <tr><td><code>%%</code></td><td>พิมพ์เครื่องหมายเปอร์เซ็นต์ <code>%</code> ออกทางหน้าจอ</td></tr>
+                <tr><td><code>\n</code> / <code>\t</code></td><td><code>\n</code> ขึ้นบรรทัดใหม่ (Newline) / <code>\t</code> เว้นระยะแท็บแนวนอน (Tab)</td></tr>
+                <tr><td><code>\\</code> / <code>\"</code></td><td>พิมพ์เครื่องหมายทับซ้าย <code>\</code> / พิมพ์เครื่องหมายฟันหนู <code>"</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>ความรู้เสริม:</strong> นอกจาก <code>printf()</code> ภาษา C ยังมี <code>putchar('X');</code> สำหรับแสดงอักขระเดี่ยว 1 ตัว และ <code>puts("Text");</code> สำหรับแสดงข้อความพร้อม<strong>ขึ้นบรรทัดใหม่ <code>\n</code> ต่อท้ายให้อัตโนมัติ</strong>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>จำลองการจองตัวแปรใน RAM &amp; การจัดรูปแบบ <code>printf()</code></h2>
+        <p class="section-sub">ลองปรับค่าตัวแปรด้านบนแล้วกด <strong>⚡ จำลองค่าใหม่</strong> จากนั้นกด <strong>▶ Step ถัดไป</strong> เพื่อดูการจับคู่ Format Specifier และผลลัพธ์บนหน้าจอ Console</p>
+      </div>
+
+      <div id="ch02-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ (Spoiler-Free)</span>
+        <h2>แนวทางทำใบงานที่ 2 และ <code>Lab 2-1</code> ถึง <code>Lab 2-6</code></h2>
+        <p class="section-sub">ระบบตรวจอัตโนมัติบน OnlineGDB ตรวจผลลัพธ์<strong>แบบตัวอักษรต่อตัวอักษร (Exact Match)</strong> ทั้งตัวพิมพ์ใหญ่-เล็ก ช่องว่าง และการขึ้นบรรทัดใหม่</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <!-- Worksheet 2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 2 โครงสร้างภาษา C &amp; กฎการตั้งชื่อ</h3>
+            <span class="tag-chip yellow">ใบงานในห้อง</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> แยกแยะชื่อตัวแปรที่ถูกกฎ vs ผิดกฎ (เช่น ขึ้นต้นด้วยตัวเลข มีเครื่องหมาย <code>-</code> หรือซ้ำคำสงวน) รวมถึงเขียนผลลัพธ์ของ <code>printf</code> ที่มี <code>\n</code> และ <code>\t</code> ด้วยมือ</p>
+            <div class="edge-box">
+              <strong>📌 เคล็ดลับทำใบงาน:</strong> ขีดเส้นใต้ทุกตำแหน่งที่เจอ <code>\n</code> เพื่อแบ่งบรรทัดก่อนเสมอ จะช่วยให้ไม่เขียนข้อความปนบรรทัดกัน
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 2-1 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 2-1 โปรแกรมแรก (Hello world)</h3>
+            <span class="tag-chip sage">Exact Text</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> วางโครงสร้างมาตรฐาน <code>#include &lt;stdio.h&gt;</code> → <code>int main(void)</code> → ใช้คำสั่งแสดงผลข้อความทักทายตามที่โจทย์กำหนด 1 บรรทัด → <code>return 0;</code></p>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่เจอบ่อยที่สุด:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ระวังตัวพิมพ์ใหญ่/ตัวพิมพ์เล็ก!</strong> สังเกตตัว <code>H</code> และตัว <code>w</code> รวมถึงเครื่องหมายวรรคตอน (มีหรือไม่มี <code>!</code>) ให้ตรงกับ Sample Output ของโจทย์ทุกตัวอักษร</li>
+                <li>• อย่าลืมเครื่องหมายอัฒภาค <code>;</code> ท้ายคำสั่ง <code>printf</code></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 2-2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 2-2 ข้อความทักทายหลายบรรทัด</h3>
+            <span class="tag-chip sage">Multi-line \n</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> แสดงข้อความออกทางหน้าจอแยกเป็นหลายบรรทัด สามารถเขียนด้วย <code>printf</code> หลายคำสั่งต่อกัน (คั่นด้วย <code>\n</code> ท้ายบรรทัด) หรือรวมใน <code>printf</code> เดียวโดยคั่นแต่ละบรรทัดด้วย <code>\n</code> ก็ได้</p>
+            <div class="edge-box">
+              <strong>🚨 ข้อควรระวัง:</strong> ห้ามเผลอเคาะ Spacebar หน้าข้อความหลัง <code>\n</code> (เช่น <code>"\n Text"</code> จะทำให้บรรทัดที่สองย่อหน้าเกินมา 1 ช่องและตรวจไม่ผ่าน)
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 2-3 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 2-3 จัดรูปแบบตารางด้วย <code>\t</code> และ <code>\n</code></h3>
+            <span class="tag-chip sage">Tab Alignment</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> การจัดคอลัมน์ข้อมูลให้ตรงแนวในโหมด Console ต้องใช้อักขระควบคุมแท็บ <code>\t</code> คั่นระหว่างคอลัมน์ และใช้ <code>\n</code> เมื่อจบแต่ละแถวของตาราง</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>❌ สิ่งที่ห้ามทำ</strong>เคาะ Spacebar กะระยะคอลัมน์ด้วยสายตา (เพราะระบบตรวจเช็ครหัส ASCII ของ \t)</div>
+              <div class="io-box"><strong>✅ แนวทางที่ถูกต้อง</strong>ใช้ \t คั่นระหว่างคอลัมน์ตามจำนวนแท็บที่โจทย์ระบุ และจบแถวด้วย \n</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 2-4 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 2-4 แสดงค่าตัวแปรหลากชนิด (<code>a, b, c, str</code>)</h3>
+            <span class="tag-chip sage">Format Specifiers</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> ตรวจสอบชนิดข้อมูลของตัวแปรแต่ละตัวในโจทย์ (จำนวนเต็ม ทศนิยม อักขระเดี่ยว และข้อความ) แล้วจับคู่รหัสรูปแบบ <code>%d</code>, <code>%f</code> (หรือ <code>%.Nf</code> ตามโจทย์), <code>%c</code>, <code>%s</code> ให้ตรงลำดับตัวแปรหลังลูกน้ำ</p>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• หากใส่รหัสผิดชนิด (เช่น เอา <code>%d</code> ไปพิมพ์ตัวแปร <code>float</code>) ค่าที่แสดงจะเพี้ยนทันทีและ GCC จะแจ้ง Warning</li>
+                <li>• สังเกตจำนวนตำแหน่งทศนิยมใน Sample Output ของตัวแปรทศนิยมว่าแสดง 6 ตำแหน่ง (<code>%f</code>) หรือจำกัดตำแหน่ง (เช่น <code>%.2f</code>)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 2-5 & Lab 2-6 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 2-5 &amp; Lab 2-6 แสดงผลการคำนวณค่าตัวแปรและตัวเลข</h3>
+            <span class="tag-chip yellow">Formatting &amp; Precision</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิด &amp; ขั้นตอนอัลกอริทึม:</strong> คำนวณนิพจน์ทางคณิตศาสตร์จากตัวแปรหรือค่าคงที่ที่โจทย์กำหนด (สามารถเก็บผลลัพธ์ไว้ในตัวแปรใหม่ก่อน หรือวางนิพจน์ในอาร์กิวเมนต์ของ <code>printf</code> ก็ได้) แล้วแสดงสมการพร้อมคำตอบออกทางหน้าจอ</p>
+            <div class="edge-box">
+              <strong>🚨 จุดละเอียดอ่อนที่ต้องเช็คก่อนกด Submit:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ช่องว่างรอบเครื่องหมาย <code>+</code>, <code>-</code>, <code>=</code>:</strong> ดูตัวอย่าง Output ของโจทย์ให้ชัดว่าเขียนติดกันหรือเว้นวรรค เช่น <code>a + b = 15</code> ต่างจาก <code>a+b=15</code></li>
+                <li>• <strong>จำนวนตำแหน่งทศนิยมใน Lab 2-6:</strong> ตรวจดูจำนวนหลักหลังจุดทศนิยมของทุกค่าที่พิมพ์ออกจอ แล้วระบุ <code>%.Nf</code> ให้ตรงเป๊ะ</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>เช็คความแม่นยำ 3 ข้อก่อนลุย Lab 2 บน OnlineGDB</h2>
+      </div>
+
+      <div id="ch02-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch01.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 1 ความรู้คอมพิวเตอร์ &amp; เลขฐาน</a>
+      <a href="ch03.html" class="btn btn-push-lg">บทถัดไป: บทที่ 3 คำสั่งรับข้อมูล scanf() &amp; นิพจน์ →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 2</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      window.initSimulator('ch02-sim', {
+        scenarios: [
+          {
+            id: 'ram_table',
+            label: '1) จองตัวแปร 4 ชนิดใน RAM & จัดตาราง \\t \\n',
+            windowTitle: 'sim://ch02-ram-types-and-tab-format.c',
+            inputs: [
+              { key: 'idNum', label: 'รหัส (int):', type: 'number', value: 108, min: 1, max: 999 },
+              { key: 'volt', label: 'แรงดัน (float):', type: 'text', value: '12.456' },
+              { key: 'zone', label: 'โซน (char):', type: 'text', value: 'B' },
+              { key: 'tag', label: 'ชื่อ (char[]):', type: 'text', value: 'MOTOR' }
+            ],
+            build: function (inp) {
+              var idNum = parseInt(inp.idNum, 10);
+              if (isNaN(idNum)) idNum = 108;
+              var volt = parseFloat(inp.volt);
+              if (isNaN(volt)) volt = 12.456;
+              var zoneRaw = String(inp.zone || 'B').trim();
+              var zone = zoneRaw.length ? zoneRaw.charAt(0) : 'B';
+              var tag = String(inp.tag || 'MOTOR').replace(/["\\]/g, '').slice(0, 10) || 'MOTOR';
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int id = ' + idNum + ';',
+                '    float volt = ' + volt.toFixed(3) + 'f;',
+                '    char zone = \'' + zone + '\';',
+                '    char tag[] = "' + tag + '";',
+                '    printf("ID\\tTAG\\tZONE\\tVOLT\\n");',
+                '    printf("%d\\t%s\\t%c\\t%.2f\\n", id, tag, zone, volt);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 's1', shape: 'oval', text: 'START' },
+                { id: 's2', shape: 'proc', text: 'จอง int id และ float volt ใน RAM' },
+                { id: 's3', shape: 'proc', text: 'จอง char zone และ char tag[] (+\\0)' },
+                { id: 's4', shape: 'io', text: 'printf หัวตารางคั่นด้วย \\t และจบ \\n' },
+                { id: 's5', shape: 'io', text: 'printf ค่าตัวแปร %d, %s, %c, %.2f' },
+                { id: 's6', shape: 'oval', text: 'END (return 0)' }
+              ];
+
+              var headerOut = 'ID\tTAG\tZONE\tVOLT';
+              var rowOut = idNum + '\t' + tag + '\t' + zone + '\t' + volt.toFixed(2);
+
+              var steps = [
+                {
+                  badge: 'เริ่มต้นฟังก์ชัน main',
+                  line: 2,
+                  flowId: 's1',
+                  ram: [],
+                  console: '',
+                  explain: 'ระบบปฏิบัติการเรียกฟังก์ชัน int main(void) เพื่อเริ่มทำงานจากบรรทัดแรก'
+                },
+                {
+                  badge: 'จองตัวแปร int และ float',
+                  line: 4,
+                  flowId: 's2',
+                  ram: [
+                    { name: 'id', type: 'int (4B)', addr: '0x200', val: String(idNum), changed: true },
+                    { name: 'volt', type: 'float (4B)', addr: '0x204', val: volt.toFixed(3), changed: true }
+                  ],
+                  console: '',
+                  explain: 'จองพื้นที่ 4 ไบต์สำหรับจำนวนเต็ม id = ' + idNum + ' และอีก 4 ไบต์สำหรับทศนิยม volt = ' + volt.toFixed(3)
+                },
+                {
+                  badge: 'จองตัวแปร char และ char[]',
+                  line: 6,
+                  flowId: 's3',
+                  ram: [
+                    { name: 'id', type: 'int (4B)', addr: '0x200', val: String(idNum), changed: false },
+                    { name: 'volt', type: 'float (4B)', addr: '0x204', val: volt.toFixed(3), changed: false },
+                    { name: 'zone', type: 'char (1B)', addr: '0x208', val: "'" + zone + "'", changed: true },
+                    { name: 'tag[]', type: 'char[' + (tag.length + 1) + ']', addr: '0x210', val: '"' + tag + '\\0"', changed: true }
+                  ],
+                  console: '',
+                  explain: 'ตัวแปร char เก็บอักขระเดี่ยวใน \' \' (1 ไบต์) ส่วนข้อความ "' + tag + '" เก็บเป็นอาร์เรย์พร้อมอักขระปิดท้าย \\0 รวม ' + (tag.length + 1) + ' ไบต์'
+                },
+                {
+                  badge: 'พิมพ์หัวตารางด้วย \\t และ \\n',
+                  line: 7,
+                  flowId: 's4',
+                  ram: [
+                    { name: 'id', type: 'int (4B)', addr: '0x200', val: String(idNum), changed: false },
+                    { name: 'volt', type: 'float (4B)', addr: '0x204', val: volt.toFixed(3), changed: false },
+                    { name: 'zone', type: 'char (1B)', addr: '0x208', val: "'" + zone + "'", changed: false },
+                    { name: 'tag[]', type: 'char[' + (tag.length + 1) + ']', addr: '0x210', val: '"' + tag + '\\0"', changed: false }
+                  ],
+                  console: headerOut + '\n',
+                  explain: '\\t จะจัดระยะคอลัมน์อัตโนมัติ และ \\n ท้ายข้อความจะเลื่อนเคอร์เซอร์ลงบรรทัดใหม่รอไว้'
+                },
+                {
+                  badge: 'จับคู่ Format Specifier พิมพ์แถวข้อมูล',
+                  line: 8,
+                  flowId: 's5',
+                  ram: [
+                    { name: 'id → %d', type: 'int', addr: '0x200', val: String(idNum), changed: true },
+                    { name: 'tag → %s', type: 'char[]', addr: '0x210', val: tag, changed: true },
+                    { name: 'zone → %c', type: 'char', addr: '0x208', val: zone, changed: true },
+                    { name: 'volt → %.2f', type: 'float', addr: '0x204', val: volt.toFixed(2), changed: true }
+                  ],
+                  console: headerOut + '\n' + rowOut,
+                  explain: 'จับคู่ตามลำดับ: %d=' + idNum + ', %s=' + tag + ', %c=' + zone + ' และ %.2f แสดงทศนิยม 2 ตำแหน่งเป็น ' + volt.toFixed(2)
+                },
+                {
+                  badge: 'คืนค่า 0 จบการทำงาน',
+                  line: 9,
+                  flowId: 's6',
+                  ram: [
+                    { name: 'exit code', type: 'return', addr: 'OS', val: '0 (SUCCESS)', changed: true }
+                  ],
+                  console: headerOut + '\n' + rowOut,
+                  explain: 'คำสั่ง return 0; ส่งสถานะกลับไปยังระบบปฏิบัติการว่าโปรแกรมทำงานเสร็จสมบูรณ์'
+                }
+              ];
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'cafe_calc',
+            label: '2) คำนวณใบเสร็จร้านกาแฟ & แสดงผล printf (โจทย์คู่ขนาน)',
+            windowTitle: 'sim://ch02-cafe-receipt-printf.c',
+            inputs: [
+              { key: 'cups', label: 'จำนวนแก้ว (int):', type: 'number', value: 3, min: 1, max: 20 },
+              { key: 'unitPrice', label: 'ราคาต่อแก้ว (float):', type: 'text', value: '55.50' },
+              { key: 'coupon', label: 'คูปองส่วนลด (float):', type: 'text', value: '15.00' }
+            ],
+            build: function (inp) {
+              var cups = parseInt(inp.cups, 10);
+              if (isNaN(cups) || cups < 1) cups = 3;
+              var unitPrice = parseFloat(inp.unitPrice);
+              if (isNaN(unitPrice) || unitPrice < 0) unitPrice = 55.5;
+              var coupon = parseFloat(inp.coupon);
+              if (isNaN(coupon) || coupon < 0) coupon = 15.0;
+
+              var subtotal = cups * unitPrice;
+              var net = subtotal - coupon;
+              var points = cups * 2;
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    int cups = ' + cups + ', points = cups * 2;',
+                '    float price = ' + unitPrice.toFixed(2) + 'f, disc = ' + coupon.toFixed(2) + 'f;',
+                '    float net = (cups * price) - disc;',
+                '    printf("Items : %d x %.2f = %.2f\\n", cups, price, cups * price);',
+                '    printf("Net   : %.2f (Earned %d pts, Tax 7%%)\\n", net, points);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'c1', shape: 'oval', text: 'START' },
+                { id: 'c2', shape: 'proc', text: 'ตั้งค่า cups = ' + cups + ', points = cups * 2' },
+                { id: 'c3', shape: 'proc', text: 'ตั้งค่า price = ' + unitPrice.toFixed(2) + ', disc = ' + coupon.toFixed(2) },
+                { id: 'c4', shape: 'proc', text: 'คำนวณ net = (cups * price) - disc' },
+                { id: 'c5', shape: 'io', text: 'printf บรรทัดยอดรวมย่อย (%.2f)' },
+                { id: 'c6', shape: 'io', text: 'printf ยอดสุทธิ แต้ม และเครื่องหมาย %%' },
+                { id: 'c7', shape: 'oval', text: 'END' }
+              ];
+
+              var line1Out = 'Items : ' + cups + ' x ' + unitPrice.toFixed(2) + ' = ' + subtotal.toFixed(2);
+              var line2Out = 'Net   : ' + net.toFixed(2) + ' (Earned ' + points + ' pts, Tax 7%)';
+
+              var steps = [
+                {
+                  badge: 'คำนวณจำนวนแก้วและแต้มสะสม',
+                  line: 3,
+                  flowId: 'c2',
+                  ram: [
+                    { name: 'cups', type: 'int', addr: '0x300', val: String(cups), changed: true },
+                    { name: 'points', type: 'int', addr: '0x304', val: String(points), changed: true }
+                  ],
+                  console: '',
+                  explain: 'เก็บค่า cups = ' + cups + ' และคำนวณแต้มสะสม points = ' + cups + ' * 2 = ' + points
+                },
+                {
+                  badge: 'กำหนดราคาต่อแก้วและคูปองส่วนลด',
+                  line: 4,
+                  flowId: 'c3',
+                  ram: [
+                    { name: 'cups', type: 'int', addr: '0x300', val: String(cups), changed: false },
+                    { name: 'points', type: 'int', addr: '0x304', val: String(points), changed: false },
+                    { name: 'price', type: 'float', addr: '0x308', val: unitPrice.toFixed(2), changed: true },
+                    { name: 'disc', type: 'float', addr: '0x30C', val: coupon.toFixed(2), changed: true }
+                  ],
+                  console: '',
+                  explain: 'กำหนดตัวแปรทศนิยม price = ' + unitPrice.toFixed(2) + ' และส่วนลด disc = ' + coupon.toFixed(2)
+                },
+                {
+                  badge: 'คำนวณยอดสุทธิ net',
+                  line: 5,
+                  flowId: 'c4',
+                  ram: [
+                    { name: 'cups', type: 'int', addr: '0x300', val: String(cups), changed: false },
+                    { name: 'price', type: 'float', addr: '0x308', val: unitPrice.toFixed(2), changed: false },
+                    { name: 'disc', type: 'float', addr: '0x30C', val: coupon.toFixed(2), changed: false },
+                    { name: 'net', type: 'float', addr: '0x310', val: net.toFixed(2), changed: true }
+                  ],
+                  console: '',
+                  explain: 'คำนวณ (' + cups + ' * ' + unitPrice.toFixed(2) + ') - ' + coupon.toFixed(2) + ' = ' + subtotal.toFixed(2) + ' - ' + coupon.toFixed(2) + ' ได้ net = ' + net.toFixed(2)
+                },
+                {
+                  badge: 'แสดงผลบรรทัดที่ 1 (นิพจน์ใน printf)',
+                  line: 6,
+                  flowId: 'c5',
+                  ram: [
+                    { name: 'arg1 (%d)', type: 'int', addr: 'expr', val: String(cups), changed: true },
+                    { name: 'arg2 (%.2f)', type: 'float', addr: 'expr', val: unitPrice.toFixed(2), changed: true },
+                    { name: 'arg3 (%.2f)', type: 'float', addr: 'cups*price', val: subtotal.toFixed(2), changed: true }
+                  ],
+                  console: line1Out + '\n',
+                  explain: 'เราสามารถส่งนิพจน์ cups * price เป็นอาร์กิวเมนต์ตัวที่ 3 ให้ %.2f แสดงค่า ' + subtotal.toFixed(2) + ' ได้โดยตรง'
+                },
+                {
+                  badge: 'แสดงผลบรรทัดที่ 2 พร้อมเครื่องหมาย %%',
+                  line: 7,
+                  flowId: 'c6',
+                  ram: [
+                    { name: 'net (%.2f)', type: 'float', addr: '0x310', val: net.toFixed(2), changed: true },
+                    { name: 'points (%d)', type: 'int', addr: '0x304', val: String(points), changed: true },
+                    { name: '%%', type: 'escape', addr: 'stdout', val: '%', changed: true }
+                  ],
+                  console: line1Out + '\n' + line2Out,
+                  explain: 'สังเกตการเขียน 7%% ใน printf เพื่อพิมพ์เครื่องหมายเปอร์เซ็นต์ 7% ออกทางหน้าจอโดยไม่ถูกตีความเป็น Format Specifier'
+                }
+              ];
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch02-quiz', [
+        {
+          q: 'ข้อใดเป็นชื่อตัวแปร (Identifier) ที่ถูกต้องตามกฎของภาษา C?',
+          options: [
+            'ก. 2nd_score',
+            'ข. total-price',
+            'ค. sensor_val_1',
+            'ง. float'
+          ],
+          answer: 2,
+          explain: 'sensor_val_1 ถูกต้อง เพราะขึ้นต้นด้วยตัวอักษรและประกอบด้วยตัวอักษร ตัวเลข และ _ เท่านั้น (ส่วน 2nd_score ผิดเพราะขึ้นต้นด้วยตัวเลข, total-price มีเครื่องหมายลบ, float ซ้ำคำสงวน)'
+        },
+        {
+          q: 'หากต้องการแสดงค่าตัวแปร float weight = 64.5f; ให้มีทศนิยม 2 ตำแหน่ง พร้อมพิมพ์เครื่องหมาย % ต่อท้าย เช่น "64.50%" ต้องเขียนคำสั่งใด?',
+          options: [
+            'ก. printf("%.2f%%", weight);',
+            'ข. printf("%2f%", weight);',
+            'ค. printf("%.2d%%", weight);',
+            'ง. printf("%f.2%%", weight);'
+          ],
+          answer: 0,
+          explain: 'ใช้ %.2f เพื่อบังคับแสดงทศนิยม 2 ตำแหน่งสำหรับชนิด float และใช้ %% สองตัวติดกันเพื่อพิมพ์เครื่องหมาย % ออกทางหน้าจอ'
+        },
+        {
+          q: 'คำสั่ง printf("A\\tB\\nC"); จะแสดงผลลัพธ์บนหน้าจออย่างไร?',
+          options: [
+            'ก. แสดง A\\tB\\nC ตรงตัวในบรรทัดเดียว',
+            'ข. บรรทัดแรกแสดง A เว้นระยะแท็บแล้วตามด้วย B ส่วนบรรทัดที่สองแสดง C',
+            'ค. บรรทัดแรกแสดง A บรรทัดที่สองแสดง B และ C คั่นด้วยแท็บ',
+            'ง. เกิด Syntax Error เพราะใช้ \\t ร่วมกับ \\n ไม่ได้'
+          ],
+          answer: 1,
+          explain: '\\t คือการเว้นระยะแท็บแนวนอนระหว่าง A กับ B จากนั้น \\n สั่งขึ้นบรรทัดใหม่ แล้วจึงพิมพ์ C ในบรรทัดที่สอง'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

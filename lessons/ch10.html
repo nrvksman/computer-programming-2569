@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 10 ข้อความและตัวชี้ (Strings &amp; Pointers) — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 10</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch11.html" class="btn btn-sm btn-black">บทที่ 11 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 14 · 1–5 ก.พ. 2570</span>
+        <span class="pill-badge">CLO 5, 6</span>
+        <span class="pill-badge sage">ใบงานที่ 10 + Lab 10-1 ถึง 10-4</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 10 ข้อความและตัวชี้ (Strings &amp; Pointers)</h1>
+      <p class="lesson-lead">
+        เจาะลึกการเก็บข้อความในภาษา C ด้วยอาเรย์ของ <code>char</code> และอักขระปิดท้าย <code>'\0'</code> เทคนิครับข้อความที่มีช่องว่างคั่น ฟังก์ชัน <code>&lt;ctype.h&gt;</code> &amp; <code>&lt;string.h&gt;</code> ไปจนถึงผังหน่วยความจำของตัวชี้ (Pointers) เครื่องหมาย <code>&amp;</code> และ <code>*</code>
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลอง String '\0' &amp; ผัง Pointer</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำใบงาน 10 &amp; Lab 10-1..10-4</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี (เสริมจุดสำคัญครบถ้วน)</span>
+        <h2>4 หัวข้อหลักของข้อความและตัวชี้ สัปดาห์ที่ 14</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 10.1 C Strings & Null Terminator -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">10.1</span> ข้อความ (String) และอักขระปิดท้าย <code>'\0'</code></h3>
+          <p>
+            ภาษา C ไม่มีชนิดข้อมูล <code>string</code> โดยตรง แต่เก็บข้อความเป็น <strong>อาเรย์ของตัวอักษร <code>char</code></strong> ที่มีอักขระพิเศษ <strong><code>'\0'</code> (Null Terminator, รหัส ASCII = 0)</strong> ปิดท้ายเสมอเพื่อบอกจุดสิ้นสุดของข้อความ!
+          </p>
+          <pre class="code-block"><span class="cmt">// คำว่า "HELLO" มี 5 ตัวอักษร ต้องจองอย่างน้อย 5 + 1 = 6 ช่อง!</span>
+<span class="kw">char</span> str[<span class="num">20</span>] = <span class="str">"HELLO"</span>;
+
+<span class="cmt">// การวนลูปตรวจทีละตัวอักษรจนกว่าจะเจอ '\0'</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; str[i] != <span class="str">'\0'</span>; i++) {
+    printf(<span class="str">"ช่อง [%d] = %c (ASCII %d)\n"</span>, i, str[i], str[i]);
+}</pre>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ดัชนี</th><th><code>[0]</code></th><th><code>[1]</code></th><th><code>[2]</code></th><th><code>[3]</code></th><th><code>[4]</code></th><th><code>[5]</code></th><th><code>[6..19]</code></th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>อักขระ</strong></td><td><code>'H'</code></td><td><code>'E'</code></td><td><code>'L'</code></td><td><code>'L'</code></td><td><code>'O'</code></td><td><strong><code>'\0'</code></strong></td><td><code>'\0'</code></td></tr>
+                <tr><td><strong>ASCII</strong></td><td>72</td><td>69</td><td>76</td><td>76</td><td>79</td><td><strong>0 (จุดหยุดอ่าน)</strong></td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>⚠️ ระวังเครื่องหมาย:</strong> <code>'A'</code> (Single quotes) คือตัวอักษร <code>char</code> เดียวขนาด 1 byte ส่วน <code>"A"</code> (Double quotes) คือข้อความ String ที่ใช้ 2 bytes (<code>'A'</code> ตามด้วย <code>'\0'</code>)
+          </div>
+        </article>
+
+        <!-- 10.2 Reading Strings with Spaces -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">10.2</span> การรับข้อความที่มีช่องว่าง (สำคัญมาก!)</h3>
+          <p>
+            การใช้ <code>scanf("%s", str);</code> จะ<strong>อ่านหยุดทันทีเมื่อเจอช่องว่าง (Space), Tab หรือ Enter!</strong> เช่น พิมพ์ <code>Computer Programming</code> ตัวแปร <code>str</code> จะได้แค่คำว่า <code>"Computer"</code> เท่านั้น (สังเกตด้วยว่าหน้าชื่ออาเรย์ <code>str</code> ไม่ต้องใส่ <code>&amp;</code> เพราะชื่ออาเรย์คือที่อยู่ช่องแรกอยู่แล้ว)
+          </p>
+          <p>เมื่อโจทย์มีข้อความที่มีเว้นวรรคคั่น ต้องใช้วิธีอ่านทั้งบรรทัดวิธีใดวิธีหนึ่งต่อไปนี้:</p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">char</span> line[<span class="num">100</span>];
+
+    <span class="cmt">// วิธีที่ 1 (มาตรฐานปลอดภัยที่สุด): fgets อ่านทั้งบรรทัดไม่เกินขนาดอาเรย์</span>
+    fgets(line, <span class="kw">sizeof</span>(line), stdin);
+    <span class="cmt">// ข้อสังเกต: fgets จะเก็บ '\n' (ปุ่ม Enter) ติดท้ายข้อความมาด้วย (ก่อน '\0')</span>
+
+    <span class="cmt">// วิธีที่ 2: scanf Scanset อ่านทุกตัวอักษรยกเว้น '\n'</span>
+    <span class="cmt">// (เว้นวรรคหน้า % เพื่อข้าม '\n' ที่อาจค้างอยู่ในบัฟเฟอร์ก่อนหน้า)</span>
+    scanf(<span class="str">" %[^\n]"</span>, line);
+
+    printf(<span class="str">"ข้อความที่รับได้: %s\n"</span>, line);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="callout sage">
+            <strong>เคล็ดลับตัด <code>'\n'</code> ท้าย <code>fgets</code> (ถ้าจำเป็น):</strong> หากต้องการตัด <code>'\n'</code> ออกก่อนนำไปเปรียบเทียบสตริง ใช้ <code>line[strcspn(line, "\r\n")] = '\0';</code> จาก <code>&lt;string.h&gt;</code> หรือวนลูปเปลี่ยน <code>'\n'</code> เป็น <code>'\0'</code> ได้ทันที
+          </div>
+        </article>
+
+        <!-- 10.3 ctype.h & string.h -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">10.3</span> ฟังก์ชัน <code>&lt;ctype.h&gt;</code> และ <code>&lt;string.h&gt;</code></h3>
+          <p>
+            รหัส ASCII ของตัวพิมพ์ใหญ่ <code>'A'..'Z'</code> คือ <code>65..90</code> และตัวพิมพ์เล็ก <code>'a'..'z'</code> คือ <code>97..122</code> (ห่างกันอยู่ <strong><code>'a' - 'A' == 32</code></strong> พอดี) สามารถคำนวณเองหรือใช้ไลบรารีมาตรฐานก็ได้:
+          </p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ฟังก์ชัน / เฮดเดอร์</th><th>หน้าที่การทำงาน</th><th>ข้อควรจำ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>isupper(ch)</code> / <code>islower(ch)</code></td><td>ตรวจว่าเป็นตัวพิมพ์ใหญ่ / พิมพ์เล็ก (<code>&lt;ctype.h&gt;</code>)</td><td>คืนค่าไม่เท่ากับ 0 เมื่อเป็นจริง</td></tr>
+                <tr><td><code>toupper(ch)</code> / <code>tolower(ch)</code></td><td>แปลงอักขระเป็นพิมพ์ใหญ่ / พิมพ์เล็ก (<code>&lt;ctype.h&gt;</code>)</td><td>หรือบวก/ลบ <code>32</code> เฉพาะช่วงตัวอักษร</td></tr>
+                <tr><td><code>strlen(s)</code></td><td>คืนความยาวจำนวนตัวอักษร (<code>&lt;string.h&gt;</code>)</td><td><strong>ไม่นับรวม <code>'\0'</code></strong></td></tr>
+                <tr><td><code>strcpy(dest, src)</code> / <code>strcat(d, s)</code></td><td>คัดลอกสตริง / ต่อสตริง (<code>&lt;string.h&gt;</code>)</td><td>ห้ามคัดลอกด้วย <code>dest = src;</code></td></tr>
+                <tr><td><strong><code>strcmp(s1, s2)</code></strong></td><td>เปรียบเทียบข้อความ 2 ชุดทีละตัวอักษร (<code>&lt;string.h&gt;</code>)</td><td><strong>คืนค่า <code>0</code> เมื่อข้อความเหมือนกันเป๊ะ!</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>🚨 ห้ามเปรียบเทียบสตริงด้วย <code>s1 == s2</code> เด็ดขาด!</strong> เพราะในภาษา C การเขียน <code>s1 == s2</code> คือการเทียบ<em>ที่อยู่หน่วยความจำ</em>ของอาเรย์ 2 ก้อน (ซึ่งเป็นเท็จเสมอ!) ต้องเขียน <strong><code>if (strcmp(s1, s2) == 0)</code></strong> เท่านั้น!
+          </div>
+        </article>
+
+        <!-- 10.4 Pointers & Memory Diagram -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">10.4</span> ตัวชี้ (Pointers) และผังหน่วยความจำ</h3>
+          <p>
+            <strong>ตัวชี้ (Pointer)</strong> คือตัวแปรที่ไม่ได้เก็บข้อมูลทั่วไป แต่เก็บ <strong>"ที่อยู่หน่วยความจำ (Memory Address)"</strong> ของตัวแปรอื่น โดยใช้เครื่องหมายสำคัญ 2 ตัวคู่กัน:
+          </p>
+          <ul style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:0.92rem;">
+            <li>• <strong><code>&amp;</code> (Address-of):</strong> ดึง "เลขที่อยู่หน่วยความจำ" ของตัวแปร เช่น <code>&amp;x</code></li>
+            <li>• <strong><code>*</code> (Dereference / Indirection):</strong> ตอนประกาศ <code>int *p;</code> แปลว่า <code>p</code> เป็นตัวชี้ไปยัง <code>int</code> แต่ตอนใช้งาน <code>*p</code> แปลว่า <strong>"วิ่งตามที่อยู่ที่เก็บใน <code>p</code> ไปอ่านหรือแก้ค่าในกล่องปลายทาง!"</strong></li>
+          </ul>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> x = <span class="num">40</span>;          <span class="cmt">// สมมติ x อยู่ที่ 0x100 เก็บค่า 40</span>
+    <span class="kw">int</span> *p = &amp;x;         <span class="cmt">// p เก็บที่อยู่ 0x100 (ชี้ไปยัง x)</span>
+    *p = <span class="num">99</span>;             <span class="cmt">// แก้ค่าในที่อยู่ปลายทาง -> x เปลี่ยนเป็น 99 ทันที!</span>
+
+    <span class="kw">char</span> str[] = <span class="str">"CAT"</span>;
+    <span class="kw">char</span> *cp = &amp;str[<span class="num">0</span>];  <span class="cmt">// หรือ char *cp = str; ชี้ช่องแรก 'C'</span>
+    cp++;                <span class="cmt">// เลื่อนตัวชี้ไปช่องถัดไป -> ตอนนี้ *cp คือ 'A'</span>
+    printf(<span class="str">"x=%d, *cp=%c\n"</span>, x, *cp);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>กระดานจำลองอาเรย์ข้อความ <code>'\0'</code> &amp; ผังหน่วยความจำ Pointer</h2>
+        <p class="section-sub">สลับดู 2 สถานการณ์: (1) ไล่ลูปสตริงทีละช่องจนเจอ <code>'\0'</code> พร้อมดูรหัส ASCII และ (2) ดูการทำงานของ <code>&amp;</code> และ <code>*ptr</code> ที่เปลี่ยนค่าตัวแปรปลายทางใน RAM สด ๆ</p>
+      </div>
+
+      <div id="ch10-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ (Spoiler-Free)</span>
+        <h2>แนวทางทำใบงานที่ 10 และ <code>Lab 10-1</code> ถึง <code>Lab 10-4</code></h2>
+        <p class="section-sub">วิเคราะห์หลักการ อัลกอริทึม และจุดดักจับข้อผิดพลาดของทุกข้อโดยไม่เฉลยโค้ดคำตอบ</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <!-- Worksheet 10 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 10 ข้อความและผังตัวชี้ (Pointers)</h3>
+            <span class="tag-chip yellow">กระดาษ / ใบงาน</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>ขอบเขตเนื้อหา:</strong> วาดผังกล่องหน่วยความจำ (ชื่อตัวแปร ค่าที่เก็บ และเลข Address) เมื่อมีการสั่ง <code>p = &amp;a;</code> หรือ <code>*p = ...;</code> และไล่ผลลัพธ์คำสั่ง <code>printf</code> ทั้งของ Pointer และ String</p>
+            <div class="edge-box">
+              <strong>📌 เทคนิคทำใบงานไม่ให้สับสน:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• วาดลูกศรจากกล่องตัวชี้ <code>p</code> ชี้ไปยังกล่องตัวแปรปลายทางเสมอ เวลาเจอ <code>*p</code> ให้วิ่งตามหัวลูกศรไปอ่านหรือขีดฆ่าแก้ค่าในกล่องปลายทาง!</li>
+                <li>• เวลาไล่อาเรย์ข้อความ <code>char s[10] = "ABC";</code> อย่าลืมเขียนช่อง <code>s[3] = '\0'</code> กำกับไว้ด้วยเสมอ</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 10-1 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 10-1 สลับตัวพิมพ์เล็ก ↔ ตัวพิมพ์ใหญ่</h3>
+            <span class="tag-chip sage">Case Toggle</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> รับข้อความเข้ามา แล้ววนตรวจสอบทีละอักขระตั้งแต่ช่อง <code>0</code> จนถึงก่อน <code>'\0'</code> หากเป็นตัวพิมพ์เล็กให้เปลี่ยนเป็นพิมพ์ใหญ่ หากเป็นพิมพ์ใหญ่ให้เปลี่ยนเป็นพิมพ์เล็ก ส่วนอักขระอื่น (ตัวเลข/สัญลักษณ์/ช่องว่าง) ให้คงเดิม</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>แนวคิดอัลกอริทึม</strong>วนลูป i = 0 จนกว่า str[i] == '\0':
+  ถ้า str[i] อยู่ในช่วง 'a' ถึง 'z'
+    → แปลงเป็นพิมพ์ใหญ่ (toupper หรือ - 32)
+  มิฉะนั้น ถ้าอยู่ในช่วง 'A' ถึง 'Z'
+    → แปลงเป็นพิมพ์เล็ก (tolower หรือ + 32)</div>
+              <div class="io-box"><strong>ข้อระวัง if vs else if</strong>ต้องใช้ if ... else if ... เสมอ!
+หากเขียนแยกเป็น if สองอันต่อกัน:
+'a' ถูกแปลงเป็น 'A' ใน if แรก แล้วจะโดน
+if ที่สองแปลงกลับเป็น 'a' เหมือนเดิม!</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• ตรวจสอบว่าโจทย์มีข้อความที่มีเว้นวรรคหรือไม่ หากมีเว้นวรรคควรอ่านข้อความทั้งบรรทัด (และระวังอย่าเผลอแก้ไข <code>'\n'</code> หรือ <code>'\0'</code>)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 10-2 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 10-2 หาความยาว String (ห้ามใช้ <code>strlen</code>!)</h3>
+            <span class="tag-chip yellow">No strlen() Rule</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> รับข้อความเข้ามาแล้วคำนวณจำนวนตัวอักษรทั้งหมดด้วยตนเอง โดย<strong>โจทย์สั่งห้ามเรียกใช้ฟังก์ชัน <code>strlen()</code> จาก <code>&lt;string.h&gt;</code> เด็ดขาด!</strong></p>
+            <div class="io-sample">
+              <div class="io-box"><strong>แนวคิดอัลกอริทึม</strong>1. ตั้งตัวแปรนับ len = 0
+2. วนลูปตรวจ str[len] != '\0'
+   (และระวังไม่นับ '\n' กรณีใช้ fgets!)
+3. เพิ่มค่า len++ ทีละช่องจนเจอ '\0'
+4. แสดงค่าความยาวตามรูปแบบโจทย์</div>
+              <div class="io-box"><strong>ทำไมต้องระวัง '\n' ของ fgets?</strong>หากรับคำว่า "Hello" ด้วย fgets
+ในอาเรย์จะเป็น 'H','e','l','l','o','\n','\0'
+ถ้านับจนเจอ '\0' ตรง ๆ จะได้ 6 แทนที่จะเป็น 5!
+ต้องหยุดนับหรือตัด '\n' ออกก่อน</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• ห้าม <code>#include &lt;string.h&gt;</code> เพื่อแอบเรียก <code>strlen</code> เพราะอาจารย์/ระบบตรวจจะเช็คจากซอร์สโค้ดด้วย</li>
+                <li>• ทดสอบทั้งคำสั้น คำยาว และข้อความที่มีเว้นวรรค (ตัดทั้ง <code>'\r'</code> และ <code>'\n'</code> ท้ายบรรทัดออกก่อนนับ เพื่อให้ผลลัพธ์ตรงกับ Testcase บน Linux ของ OnlineGDB)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 10-3 -->
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 10-3 นับจำนวนสระภาษาอังกฤษ (Vowel Counter)</h3>
+            <span class="tag-chip sage">Full-Line Input!</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> รับข้อความภาษาอังกฤษแล้วนับจำนวนตัวอักษรที่เป็นสระ (<code>A, E, I, O, U</code> ทั้งตัวพิมพ์เล็กและตัวพิมพ์ใหญ่ตามเงื่อนไขโจทย์)</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>🚨 จุดตายอันดับ 1 ของข้อนี้!</strong>ตัวอย่างข้อมูลเข้ามีช่องว่างคั่นระหว่างคำ
+เช่น "Computer Programming"
+หากใช้ scanf("%s", str); จะอ่านได้แค่
+"Computer" ทำให้คำหลังหายและนับสระผิด!</div>
+              <div class="io-box"><strong>แนวคิดการเช็คสระให้สั้นและคลีน</strong>แปลงตัวอักษรปัจจุบันด้วย tolower(ch)
+เก็บในตัวแปรชั่วคราว c ก่อน แล้วเช็คแค่
+c=='a' || c=='e' || c=='i' || c=='o' || c=='u'
+(ไม่ต้องเขียนเทียบ 10 เงื่อนไขยาวเหยียด!)</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ต้องอ่านข้อความทั้งบรรทัด</strong> ด้วย <code>fgets(str, sizeof(str), stdin)</code> หรือ <code>scanf(" %[^\n]", str)</code> เท่านั้น และจองขนาดอาเรย์ <code>char</code> ให้กว้างพอ (เช่น <code>100</code> หรือ <code>256</code> ช่อง)</li>
+                <li>• กรณีข้อความไม่มีสระเลย (เช่น <code>"Rhythm 123"</code>) ตัวแปรนับต้องเริ่มต้นที่ <code>0</code> เพื่อตอบ <code>0</code> ได้ถูกต้อง</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lab 10-4 -->
+        <article class="lab-card" style="grid-column: 1 / -1;">
+          <div class="lab-card-hdr">
+            <h3>Lab 10-4 ระบบล็อกอินอย่างง่าย (จำกัดการกรอกไม่เกิน 3 ครั้ง)</h3>
+            <span class="tag-chip yellow">strcmp() + Loop Limit</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>แนวคิดหลัก:</strong> สร้างระบบตรวจสอบชื่อผู้ใช้ (Username) และรหัสผ่าน (Password) เทียบกับค่าที่โจทย์กำหนด โดยอนุญาตให้ผู้ใช้ลองกรอกได้<strong>สูงสุดไม่เกิน 3 ครั้ง</strong> หากกรอกถูกทั้งคู่ให้แจ้งเข้าสู่ระบบสำเร็จและหยุดถามทันที แต่หากผิดครบ 3 ครั้งให้แจ้งล็อกบัญชี/เข้าสู่ระบบไม่สำเร็จตามข้อความที่โจทย์ระบุ</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>โครงสร้างอัลกอริทึม</strong>1. เตรียมตัวแปรเก็บ userInput, passInput
+2. วนลูปนับครั้ง attempt = 1 ถึง 3:
+   - รับค่า Username และ Password
+   - เช็ค strcmp(userInput, USER) == 0
+     &amp;&amp; strcmp(passInput, PASS) == 0
+   - ถ้าจริง: แสดงข้อความสำเร็จ แล้ว break / return 0
+   - ถ้าเท็จ: แสดงข้อความผิดพลาดตามโจทย์
+3. หากหลุดลูปครบ 3 ครั้งโดยยังไม่สำเร็จ → แจ้งเตือนครบโควตา</div>
+              <div class="io-box"><strong>ข้อห้ามเด็ดขาดในภาษา C</strong>❌ if (user == "admin" &amp;&amp; pass == "1234")
+(เปรียบเทียบ Address เป็นเท็จเสมอ!)
+
+✅ ต้องใช้ #include &lt;string.h&gt;
+และเช็ค strcmp(a, b) == 0 เท่านั้น!</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases ที่ต้องระวัง:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• เช็คให้ครบทุกกรณี: (1) ถูกตั้งแต่ครั้งที่ 1, (2) ผิดครั้งที่ 1 แล้วมาถูกในครั้งที่ 2 หรือ 3 (ต้องหยุดลูปทันที ไม่ถามซ้ำ!), และ (3) ผิดรวดทั้ง 3 ครั้ง</li>
+                <li>• ตัวพิมพ์เล็ก-ใหญ่ใน <code>strcmp</code> ถือว่าต่างกัน (Case-Sensitive) ตรวจสอบข้อความ Username/Password ตั้งต้นและข้อความ Output ทุกบรรทัดให้ตรงกับโจทย์ใน OnlineGDB เป๊ะ</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>ทดสอบความแม่นเรื่อง String <code>'\0'</code>, <code>strcmp</code> และ Pointer</h2>
+      </div>
+
+      <div id="ch10-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="ch09.html" class="btn btn-white">← บทก่อนหน้า: บทที่ 9 อาเรย์ แถวลำดับ (Arrays 1D &amp; 2D)</a>
+      <a href="ch11.html" class="btn btn-push-lg">บทถัดไป: บทที่ 11 โครงสร้างข้อมูลและไฟล์ + สรุปปลายภาค →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 10 ข้อความและตัวชี้</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      window.initSimulator('ch10-sim', {
+        scenarios: [
+          {
+            id: 'str_null_ascii',
+            label: '1) กล่อง String + \'\\0\': ไล่รหัส ASCII ทีละช่อง (ไม่ใช้ strlen)',
+            windowTitle: 'sim://ch10-string-null-terminator-ascii.c',
+            inputs: [
+              { key: 'word', label: 'ข้อความทดสอบ (สูงสุด 6 ตัว):', type: 'text', value: 'RMU27' }
+            ],
+            build: function (inp) {
+              var raw = String(inp.word == null ? 'RMU27' : inp.word).replace(/[\r\n]/g, '').slice(0, 6);
+              if (!raw.length) raw = 'C99';
+              var safeLit = raw.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+
+              var code = [
+                '#include <stdio.h>',
+                '// โจทย์คู่ขนาน: วนสตริงจนเจอ \'\\0\' ตรวจรหัส ASCII และนับตัวเลข 0-9',
+                'int main(void) {',
+                '    char word[] = "' + safeLit + '";',
+                '    int i = 0, digits = 0;',
+                '    while (word[i] != \'\\0\') {',
+                '        if (word[i] >= \'0\' && word[i] <= \'9\') digits++;',
+                '        printf("[%d]=%c(%d) ", i, word[i], word[i]);',
+                '        i++;',
+                '    }',
+                '    printf("\\nCount=%d, Digits=%d\\n", i, digits);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 's1', shape: 'oval', text: 'START' },
+                { id: 's2', shape: 'proc', text: 'จอง word[] พร้อม \'\\0\' ปิดท้าย' },
+                { id: 's3', shape: 'cond', text: 'ตรวจ word[i] != \'\\0\' ?', arrowLabel: 'ไม่ใช่ \'\\0\'' },
+                { id: 's4', shape: 'proc', text: 'เช็ค ASCII \'0\'..\'9\' (48..57) และพิมพ์ค่า' },
+                { id: 's5', shape: 'proc', text: 'เลื่อนดัชนี i++' },
+                { id: 's6', shape: 'io', text: 'เจอ \'\\0\' หยุดลูป! แสดงผลสรุป' },
+                { id: 's7', shape: 'oval', text: 'END' }
+              ];
+
+              function buildStrRam(activeIdx, iVal, digVal, extra) {
+                var cells = [];
+                for (var k = 0; k <= raw.length; k++) {
+                  var isNull = k === raw.length;
+                  var chDisp = isNull ? "'\\0' (ASCII 0)" : "'" + raw.charAt(k) + "' (ASCII " + raw.charCodeAt(k) + ')';
+                  cells.push({
+                    name: 'word[' + k + ']',
+                    type: 'char (1B)',
+                    addr: '0x40' + k.toString(16).toUpperCase(),
+                    val: chDisp,
+                    changed: k === activeIdx
+                  });
+                }
+                cells.push({
+                  name: 'i',
+                  type: 'int',
+                  addr: '0x500',
+                  val: String(iVal),
+                  changed: activeIdx >= 0
+                });
+                cells.push({
+                  name: 'digits',
+                  type: 'int',
+                  addr: '0x504',
+                  val: String(digVal),
+                  changed: false
+                });
+                return cells.concat(extra || []);
+              }
+
+              var steps = [];
+              var digits = 0;
+              var outTokens = [];
+
+              steps.push({
+                badge: 'จอง char word[' + (raw.length + 1) + '] รวมช่อง \'\\0\'',
+                line: 4,
+                flowId: 's2',
+                ram: buildStrRam(-1, 0, 0, []),
+                console: '',
+                explain: 'ข้อความ "' + raw + '" มี ' + raw.length + ' ตัวอักษร แต่คอมไพเลอร์จอง ' + (raw.length + 1) + ' ช่องใน RAM เพราะเติม word[' + raw.length + '] = \'\\0\' (ASCII 0) ปิดท้ายอัตโนมัติ'
+              });
+
+              for (var i = 0; i < raw.length; i++) {
+                var ch = raw.charAt(i);
+                var ascii = raw.charCodeAt(i);
+                var isDig = ch >= '0' && ch <= '9';
+                if (isDig) digits++;
+                outTokens.push('[' + i + ']=' + ch + '(' + ascii + ')');
+
+                steps.push({
+                  badge: 'ช่อง i=' + i + " → '" + ch + "' (ASCII " + ascii + ')',
+                  line: 8,
+                  flowId: 's4',
+                  ram: buildStrRam(i, i, digits, [
+                    { name: 'เช็ค 0..9', type: 'ASCII', addr: 'ALU', val: isDig ? 'เป็นตัวเลข (48..57)' : 'ไม่ใช่ตัวเลข', changed: isDig }
+                  ]),
+                  console: outTokens.join(' ') + ' ',
+                  explain: "word[" + i + "] คือ '" + ch + "' (รหัส ASCII " + ascii + ") ไม่ใช่ '\\0' จึงทำงานในลูป" + (isDig ? ' (อยู่ในช่วง 48..57 จึงบวก digits++)' : '') + ' แล้วเพิ่มค่า i++'
+                });
+              }
+
+              steps.push({
+                badge: 'ชนช่อง word[' + raw.length + "] = '\\0' หยุดลูป!",
+                line: 11,
+                flowId: 's6',
+                ram: buildStrRam(raw.length, raw.length, digits, []),
+                console: outTokens.join(' ') + ' \nCount=' + raw.length + ', Digits=' + digits,
+                explain: 'เมื่อ i = ' + raw.length + " พบว่า word[" + raw.length + "] คือ '\\0' (Null Terminator) เงื่อนไขลูปจึงเป็นเท็จ หยุดอ่านทันทีและได้ความยาว i = " + raw.length + ' โดยไม่ต้องพึ่ง strlen()'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'ptr_memory_trace',
+            label: '2) ผังหน่วยความจำ Pointer: &score และ *ptr = *ptr + bonus',
+            windowTitle: 'sim://ch10-pointer-address-dereference.c',
+            inputs: [
+              { key: 'score', label: 'ค่าเริ่มต้น score:', type: 'number', value: 75, min: 0, max: 500 },
+              { key: 'bonus', label: 'บวกเพิ่มผ่าน *ptr:', type: 'number', value: 10, min: -100, max: 200 }
+            ],
+            build: function (inp) {
+              var initScore = parseInt(inp.score, 10);
+              if (isNaN(initScore)) initScore = 75;
+              var bonus = parseInt(inp.bonus, 10);
+              if (isNaN(bonus)) bonus = 10;
+              var updatedScore = initScore + bonus;
+
+              var code = [
+                '#include <stdio.h>',
+                '// จำลองผังหน่วยความจำตัวชี้ (Pointer) สำหรับใบงาน 10 & สอบปลายภาค',
+                'int main(void) {',
+                '    int score = ' + initScore + ';          // อยู่ที่ Address 0x100',
+                '    int *ptr = &score;       // ptr (0x200) เก็บที่อยู่ 0x100',
+                '    printf("Before: score=%d, *ptr=%d\\n", score, *ptr);',
+                '    *ptr = *ptr + (' + bonus + ');      // วิ่งตามที่อยู่ 0x100 ไปแก้ค่าโดยตรง!',
+                '    printf("After : score=%d, *ptr=%d\\n", score, *ptr);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'p1', shape: 'oval', text: 'START' },
+                { id: 'p2', shape: 'proc', text: 'จอง int score = ' + initScore + ' ที่ 0x100' },
+                { id: 'p3', shape: 'proc', text: 'int *ptr = &score (เก็บ 0x100 ลงใน ptr)' },
+                { id: 'p4', shape: 'io', text: 'แสดงค่า score และ *ptr ก่อนแก้ไข' },
+                { id: 'p5', shape: 'proc', text: '*ptr = *ptr + ' + bonus + ' (แก้กล่อง 0x100!)' },
+                { id: 'p6', shape: 'io', text: 'แสดงค่า score ที่เปลี่ยนเป็น ' + updatedScore },
+                { id: 'p7', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [
+                {
+                  badge: 'ขั้นที่ 1: จองตัวแปร score ที่ 0x100',
+                  line: 4,
+                  flowId: 'p2',
+                  ram: [
+                    { name: 'score', type: 'int', addr: '0x100', val: String(initScore), changed: true },
+                    { name: '&score', type: 'address', addr: 'ref', val: '0x100', changed: false }
+                  ],
+                  console: '',
+                  explain: 'สร้างกล่องตัวแปร score ที่ตำแหน่งหน่วยความจำสมมติ 0x100 และบรรจุค่า ' + initScore + ' ลงไป'
+                },
+                {
+                  badge: 'ขั้นที่ 2: int *ptr = &score;',
+                  line: 5,
+                  flowId: 'p3',
+                  ram: [
+                    { name: 'score', type: 'int', addr: '0x100', val: String(initScore), changed: false },
+                    { name: 'ptr', type: 'int *', addr: '0x200', val: '0x100 (→ score)', changed: true },
+                    { name: '*ptr (ค่าปลายทาง)', type: 'deref', addr: '*0x100', val: String(initScore), changed: true }
+                  ],
+                  console: '',
+                  explain: 'ตัวแปรพอยน์เตอร์ ptr อยู่ที่ 0x200 แต่ค่าที่มันเก็บข้างในคือ "0x100" (&score) ทำให้ ptr ชี้ลูกศรไปยังกล่อง score'
+                },
+                {
+                  badge: 'ขั้นที่ 3: อ่านค่าผ่าน score และ *ptr',
+                  line: 6,
+                  flowId: 'p4',
+                  ram: [
+                    { name: 'score', type: 'int', addr: '0x100', val: String(initScore), changed: false },
+                    { name: 'ptr', type: 'int *', addr: '0x200', val: '0x100 (→ score)', changed: false },
+                    { name: '*ptr', type: 'deref', addr: '*0x100', val: String(initScore), changed: false }
+                  ],
+                  console: 'Before: score=' + initScore + ', *ptr=' + initScore,
+                  explain: 'เมื่อพิมพ์ *ptr คอมพิวเตอร์จะวิ่งตามเลข 0x100 ไปอ่านค่าในกล่อง score ได้ ' + initScore + ' เท่ากัน'
+                },
+                {
+                  badge: 'ขั้นที่ 4: *ptr = *ptr + (' + bonus + ');',
+                  line: 7,
+                  flowId: 'p5',
+                  ram: [
+                    { name: 'score (ถูกเปลี่ยน!)', type: 'int', addr: '0x100', val: String(updatedScore), changed: true },
+                    { name: 'ptr (ที่อยู่เดิม)', type: 'int *', addr: '0x200', val: '0x100 (→ score)', changed: false },
+                    { name: '*ptr', type: 'deref', addr: '*0x100', val: String(updatedScore), changed: true }
+                  ],
+                  console: 'Before: score=' + initScore + ', *ptr=' + initScore,
+                  explain: 'คำสั่ง *ptr = *ptr + (' + bonus + ') ไม่ได้เปลี่ยนเลขที่อยู่ 0x100 ใน ptr แต่วิ่งตามลูกศรไปแก้ค่าในกล่อง 0x100 (score) จาก ' + initScore + ' เป็น ' + updatedScore + ' ทันที!'
+                },
+                {
+                  badge: 'ขั้นที่ 5: พิมพ์ผลลัพธ์หลังแก้ไขผ่าน Pointer',
+                  line: 8,
+                  flowId: 'p6',
+                  ram: [
+                    { name: 'score', type: 'int', addr: '0x100', val: String(updatedScore), changed: true },
+                    { name: 'ptr', type: 'int *', addr: '0x200', val: '0x100 (→ score)', changed: false }
+                  ],
+                  console: 'Before: score=' + initScore + ', *ptr=' + initScore + '\nAfter : score=' + updatedScore + ', *ptr=' + updatedScore,
+                  explain: 'แม้บรรทัดที่ 7 จะไม่ได้เอ่ยชื่อตัวแปร score เลย แต่ค่าของ score ก็เปลี่ยนเป็น ' + updatedScore + ' เพราะ ptr ชี้ไปยังกล่องหน่วยความจำเดียวกัน!'
+                }
+              ];
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch10-quiz', [
+        {
+          q: 'ต้องการเก็บข้อความคำว่า "RMUTI" (มี 5 ตัวอักษร) ลงในอาเรย์ char ในภาษา C ต้องประกาศขนาดอาเรย์อย่างน้อยที่สุดกี่ช่อง จึงจะเก็บเป็น String ที่สมบูรณ์?',
+          options: [
+            'ก. 4 ช่อง (ดัชนี 0 ถึง 4)',
+            'ข. 5 ช่อง เท่ากับจำนวนตัวอักษรพอดี',
+            'ค. 6 ช่อง เพื่อเผื่อช่องสุดท้ายให้ \'\\0\' (Null Terminator)',
+            'ง. 10 ช่อง เพราะตัวอักษรภาษาอังกฤษใช้ตัวละ 2 ช่อง'
+          ],
+          answer: 2,
+          explain: 'ข้อความในภาษา C ต้องปิดท้ายด้วยอักขระพิเศษ \'\\0\' (Null Terminator) เสมอ ดังนั้นคำยาว 5 ตัวอักษรต้องใช้อย่างน้อย 5 + 1 = 6 ช่อง'
+        },
+        {
+          q: 'หากต้องการตรวจสอบว่าข้อความใน char input[30] ตรงกับรหัสผ่าน "pass123" ทุกตัวอักษรหรือไม่ ต้องเขียนเงื่อนไขใน if ข้อใด?',
+          options: [
+            'ก. if (input == "pass123")',
+            'ข. if (strcmp(input, "pass123") == 0)',
+            'ค. if (strcmp(input, "pass123") == 1)',
+            'ง. if (strcpy(input, "pass123") == 0)'
+          ],
+          answer: 1,
+          explain: 'ห้ามใช้ == เปรียบเทียบสตริงในภาษา C เพราะเป็นการเทียบ Address ต้องใช้ฟังก์ชัน strcmp(s1, s2) จาก <string.h> ซึ่งจะคืนค่า 0 เมื่อข้อความทั้งสองตรงกันทุกตัวอักษร'
+        },
+        {
+          q: 'กำหนดให้ int a = 20; int *p = &a; *p = *p + 15; หลังทำงานครบทุกคำสั่ง ค่าของตัวแปร a จะเป็นเท่าใด?',
+          options: [
+            'ก. 20 เท่าเดิม เพราะแก้ที่ p ไม่ได้แก้ที่ a',
+            'ข. 15',
+            'ค. 35',
+            'ง. เป็นเลขที่อยู่หน่วยความจำของ p'
+          ],
+          answer: 2,
+          explain: 'p เก็บที่อยู่ของ a (&a) เมื่อสั่ง *p = *p + 15 จึงเป็นการนำค่าในที่อยู่นั้น (20) บวก 15 ได้ 35 แล้วเก็บทับลงในกล่องของ a โดยตรง ทำให้ a มีค่าเป็น 35'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>

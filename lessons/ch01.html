@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 1 ความรู้เบื้องต้นเกี่ยวกับคอมพิวเตอร์ &amp; ระบบเลขฐาน — ComPro 2/2569</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-2 8 11-12h-7l0-8z"/></svg>
+        </span>
+        <span>COMPRO 2/2569</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูเนื้อหาบทนี้">
+        <a href="#theory">ทฤษฎี</a>
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#lab-prep">เตรียมทำ Lab 1</a>
+        <a href="#quiz">ทดสอบความเข้าใจ</a>
+      </nav>
+      <div class="nav-actions">
+        <select class="chapter-select" data-chapter-jump aria-label="สลับบทเรียน"></select>
+        <a href="ch02.html" class="btn btn-sm btn-black">บทที่ 2 →</a>
+      </div>
+    </div>
+  </header>
+  <div class="nav-spacer"></div>
+
+  <!-- LESSON HERO -->
+  <section class="lesson-hero bg-yellow-dots">
+    <div class="container">
+      <div class="lesson-breadcrumb">
+        <span class="pill-badge dark">สัปดาห์ที่ 2 · 9–13 พ.ย. 2569</span>
+        <span class="pill-badge">CLO 1</span>
+        <span class="pill-badge sage">ใบงานที่ 1 + Lab 1</span>
+      </div>
+      <h1 class="lesson-title">บทที่ 1 ความรู้เบื้องต้นเกี่ยวกับคอมพิวเตอร์ &amp; เลขฐาน</h1>
+      <p class="lesson-lead">
+        ปูพื้นฐานตั้งแต่ประวัติและยุคของคอมพิวเตอร์ องค์ประกอบฮาร์ดแวร์/ซอฟต์แวร์ ภัยคุกคามมัลแวร์ หลักการประมวลผลข้อมูล (IPO) ไปจนถึงการแปลงเลขฐาน 2, 8, 10, 16 และการแปลงชนิดข้อมูลเบื้องต้น
+      </p>
+      <div class="lesson-subnav">
+        <a href="#theory" class="btn btn-sm btn-black">1. เนื้อหาบรรยาย 4 หัวข้อ</a>
+        <a href="#simulator" class="btn btn-sm btn-white">2. จำลองแปลงเลขฐานทีละขั้น</a>
+        <a href="#lab-prep" class="btn btn-sm btn-white">3. ไกด์เตรียมทำใบงาน 1 &amp; Lab 1</a>
+        <a href="#quiz" class="btn btn-sm btn-white">4. แบบทดสอบท้ายบท</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THEORY SECTION -->
+  <section class="section-pad bg-white border-b-2" id="theory">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge yellow">ส่วนที่ 1 · เนื้อหาทฤษฎี</span>
+        <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 2</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- 1.1 History -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">1.1</span> ประวัติและวิวัฒนาการของคอมพิวเตอร์</h3>
+          <p>
+            จุดเริ่มต้นของการคำนวณพัฒนาจากเครื่องมือกลไก เช่น ลูกคิด (Abacus), เครื่องคำนวณของ <strong>Blaise Pascal</strong> จนถึงการออกแบบเครื่อง <em>Difference Engine</em> และ <em>Analytical Engine</em> ของ <strong>Charles Babbage</strong> ซึ่งมีแนวคิดหน่วยรับข้อมูล ประมวลผล และหน่วยความจำคล้ายคอมพิวเตอร์ยุคปัจจุบัน จึงได้รับการยกย่องให้เป็น <strong>"บิดาแห่งคอมพิวเตอร์"</strong> (โดยมี Ada Lovelace เป็นโปรแกรมเมอร์คนแรก)
+          </p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ยุคที่</th><th>เทคโนโลยีหลัก</th><th>จุดเด่นสำคัญ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>ยุคที่ 1</strong></td><td>หลอดสุญญากาศ (Vacuum Tube)</td><td>ขนาดใหญ่ ใช้ไฟมาก เกิดความร้อนสูง (เช่น ENIAC)</td></tr>
+                <tr><td><strong>ยุคที่ 2</strong></td><td>ทรานซิสเตอร์ (Transistor)</td><td>เล็กลง ประหยัดไฟและเสถียรขึ้น เริ่มใช้ภาษาชั้นสูง</td></tr>
+                <tr><td><strong>ยุคที่ 3</strong></td><td>วงจรรวม (IC: Integrated Circuit)</td><td>รวมทรานซิสเตอร์จำนวนมากลงบนชิปซิลิคอน</td></tr>
+                <tr><td><strong>ยุคที่ 4</strong></td><td>ไมโครโพรเซสเซอร์ (VLSI / Microprocessor)</td><td>รวม CPU ทั้งหมดไว้ในชิปเดียว เกิดคอมพิวเตอร์ส่วนบุคคล (PC)</td></tr>
+                <tr><td><strong>ยุคที่ 5</strong></td><td>เครือข่ายความเร็วสูง &amp; ปัญญาประดิษฐ์ (AI)</td><td>ประมวลผลขนาน คลาวด์ และการเรียนรู้ของเครื่อง</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 1.2 Components & Malware -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">1.2</span> องค์ประกอบของระบบคอมพิวเตอร์ &amp; มัลแวร์</h3>
+          <p>ระบบคอมพิวเตอร์ทำงานร่วมกันผ่าน 4 องค์ประกอบหลัก ได้แก่ <strong>Hardware</strong>, <strong>Software</strong>, <strong>Peopleware</strong> และ <strong>Data/Information</strong>:</p>
+          <ul style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+            <li>• <strong>หน่วยรับข้อมูล (Input):</strong> รับข้อมูลจากผู้ใช้ เช่น แป้นพิมพ์ (Keyboard), เมาส์, สแกนเนอร์, ไมโครโฟน</li>
+            <li>• <strong>หน่วยประมวลผลกลาง (CPU):</strong> สมองของเครื่อง ประกอบด้วย <code>ALU</code> (คำนวณคณิตศาสตร์/ตรรกะ) และ <code>CU</code> (ควบคุมจังหวะการทำงาน)</li>
+            <li>• <strong>หน่วยความจำและจัดเก็บ (Memory &amp; Storage):</strong> <code>RAM</code> (ชั่วคราว ไฟดับข้อมูลหาย) vs <code>SSD / HDD</code> (เก็บข้อมูลถาวร)</li>
+            <li>• <strong>หน่วยแสดงผล (Output):</strong> จอภาพ (Monitor), เครื่องพิมพ์ (Printer), ลำโพง</li>
+            <li>• <strong>ซอฟต์แวร์ (Software):</strong> แบ่งเป็น <em>ซอฟต์แวร์ระบบ</em> (เช่น ระบบปฏิบัติการ Windows, Linux, Android) และ <em>ซอฟต์แวร์ประยุกต์</em> (เช่น Browser, MS Word)</li>
+          </ul>
+          <div class="callout sage">
+            <strong>ความรู้เสริมใบงานที่ 1 — มัลแวร์ (Malware):</strong> โปรแกรมประสงค์ร้ายที่ต้องระวัง ได้แก่ <strong>Virus</strong> (แฝงมากับไฟล์ ต้องมีคนเปิดรัน), <strong>Worm / หนอน</strong> (กระจายตัวเองผ่านเครือข่ายได้โดยไม่ต้องพึ่งไฟล์พาหะ), <strong>Trojan / ม้าโทรจัน</strong> (ปลอมเป็นโปรแกรมดีเพื่อล่อให้ติดตั้งและเปิดช่องโหว่) และ <strong>Ransomware</strong> (เข้ารหัสล็อกไฟล์เพื่อเรียกค่าไถ่)
+          </div>
+        </article>
+
+        <!-- 1.3 IPO & Data Hierarchy -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">1.3</span> หลักการประมวลผลข้อมูล &amp; หน่วยวัดข้อมูล</h3>
+          <p>คอมพิวเตอร์ทุกเครื่องทำงานตามวัฏจักรพื้นฐาน <strong>IPO Cycle</strong> ตามลำดับเสมอ:</p>
+          <div class="code-block" style="text-align:center;font-weight:700;">
+[ Input รับข้อมูลดิบ ]  ───►  [ Processing ประมวลผล ]  ───►  [ Output สารสนเทศ ]</div>
+          <p style="margin-top:12px;">
+            <strong>ข้อมูลดิบ (Data) vs สารสนเทศ (Information):</strong><br />
+            <em>ข้อมูลดิบ</em> คือข้อเท็จจริงที่ยังไม่ผ่านการคำนวณ เช่น คะแนนสอบของนักศึกษาคนที่ 1 หรือรายชื่อผู้เข้าสอบ ส่วน <em>สารสนเทศ</em> คือผลลัพธ์ที่ผ่านการประมวลผลจนนำไปตัดสินใจต่อได้ เช่น <strong>คะแนนเฉลี่ยของทั้งห้อง</strong> หรือจำนวนคนสอบผ่าน
+          </p>
+          <div class="callout white">
+            <strong>ลำดับชั้นข้อมูล &amp; หน่วยวัด:</strong><br />
+            <code>Bit (0 หรือ 1)</code> → <code>Byte (8 Bits = 1 ตัวอักษร ASCII)</code> → <code>Field</code> → <code>Record</code> → <code>File</code> → <code>Database</code><br />
+            หน่วยวัดในระบบฐานสอง: $1\text{ KB} = 1024\text{ Bytes}$, $1\text{ MB} = 1024\text{ KB}$, $1\text{ GB} = 1024\text{ MB}$
+          </div>
+        </article>
+
+        <!-- 1.4 Number Systems & Type Conversion -->
+        <article class="neo-card">
+          <h3><span class="tag-chip yellow">1.4</span> ระบบเลขฐาน &amp; การแปลงชนิดข้อมูล</h3>
+          <p>วงจรดิจิทัลเก็บสถานะไฟฟ้าเป็นเลขฐานสอง และนิยมย่อให้อ่านง่ายด้วยฐานแปดและฐานสิบหก:</p>
+          <div class="neo-table-wrap">
+            <table class="neo-table">
+              <thead>
+                <tr><th>ระบบเลขฐาน</th><th>สัญลักษณ์ที่ใช้</th><th>ความสัมพันธ์กับฐาน 2</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>ฐาน 2 (Binary)</strong></td><td><code>0, 1</code></td><td>เลข 1 หลัก = 1 บิต</td></tr>
+                <tr><td><strong>ฐาน 8 (Octal)</strong></td><td><code>0–7</code></td><td>ฐาน 8 จำนวน 1 หลัก = <strong>กลุ่ม 3 บิต</strong> ($2^3=8$)</td></tr>
+                <tr><td><strong>ฐาน 10 (Decimal)</strong></td><td><code>0–9</code></td><td>ตัวเลขที่มนุษย์ใช้ในชีวิตประจำวัน</td></tr>
+                <tr><td><strong>ฐาน 16 (Hex)</strong></td><td><code>0–9, A(10)..F(15)</code></td><td>ฐาน 16 จำนวน 1 หลัก = <strong>กลุ่ม 4 บิต</strong> ($2^4=16$)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>⚠️ การแปลงชนิดข้อมูลทศนิยมเป็นจำนวนเต็ม (Type Truncation):</strong><br />
+            ในภาษา C เมื่อนำค่าทศนิยม (เช่น <code>float</code> หรือ <code>double</code>) แปลงเป็นจำนวนเต็ม (<code>int</code>) คอมพิวเตอร์จะ <strong>"ตัดส่วนหลังจุดทศนิยมทิ้งทันที (Truncate toward zero)" โดยไม่ปัดขึ้น!</strong><br />
+            เช่น แปลง <code>19.85</code> เป็นจำนวนเต็ม จะได้ <code>19</code> (ไม่ใช่ <code>20</code>)
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SIMULATOR -->
+  <section class="section-pad bg-yellow-dots border-b-2" id="simulator">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge dark">ส่วนที่ 2 · Interactive Step-by-Step</span>
+        <h2>กระดานจำลองการแปลงเลขฐาน &amp; การตัดทศนิยม</h2>
+        <p class="section-sub">ลองเปลี่ยนตัวเลข Input แล้วกด <strong>▶ Step ถัดไป</strong> เพื่อดูขั้นตอนการหารสั้นเก็บเศษ การคูณค่าประจำหลัก และการแปลงชนิดข้อมูลใน RAM</p>
+      </div>
+
+      <div id="ch01-sim"></div>
+    </div>
+  </section>
+
+  <!-- 3. LAB PREPARATION & EDGE CASES (SPOILER-FREE) -->
+  <section class="section-pad bg-white border-b-2" id="lab-prep">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge sage">ส่วนที่ 3 · เตรียมทำปฏิบัติการ (Spoiler-Free)</span>
+        <h2>แนวทางทำใบงานที่ 1 และ <code>Lab 1</code> บน OnlineGDB</h2>
+        <p class="section-sub">เข้าใจกติกาและจุดที่ต้องระวังเพื่อส่งงานผ่านฉลุยโดยไม่โดนหักคะแนนจากรูปแบบโค้ดผิด</p>
+      </div>
+
+      <div class="lab-prep-grid">
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>ใบงานที่ 1 (ทำในห้องปฏิบัติการ)</h3>
+            <span class="tag-chip yellow">กระดาษ / ใบงาน</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>ขอบเขตเนื้อหา:</strong> ทบทวนประวัติและองค์ประกอบคอมพิวเตอร์ ประเภทของมัลแวร์ และการแสดงวิธีทำแปลงเลขฐานด้วยมือ (Decimal ↔ Binary ↔ Hex)</p>
+            <div class="edge-box">
+              <strong>📌 จุดที่มักทดเลขผิดในใบงาน:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>1. เวลาหารสั้นแปลงฐาน 10 → ฐาน 2 <strong>ต้องอ่านเศษจากล่างขึ้นบน</strong> เสมอ (เศษตัวแรกที่หารได้คือหลักขวาสุด $2^0$)</li>
+                <li>2. เลขฐาน 16 ตั้งแต่ <code>10</code> ถึง <code>15</code> ต้องเขียนเป็นตัวอักษร <code>A, B, C, D, E, F</code> เท่านั้น (เช่น เศษ 11 ต้องเขียน <code>B</code> ห้ามเขียน <code>11</code> ติดกัน)</li>
+                <li>3. เวลาแปลงกลับเป็นฐาน 10 หลักขวาสุดคูณด้วย $R^0 = 1$ เสมอ (ไม่ใช่ $R^1$)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-card-hdr">
+            <h3>Lab 1 ตอบคำถามบทที่ 1 (ตรวจอัตโนมัติ 10 ข้อ)</h3>
+            <span class="tag-chip sage">10 Testcases</span>
+          </div>
+          <div class="lab-card-body">
+            <p><strong>รูปแบบการทำงานของโจทย์:</strong> ระบบ OnlineGDB เตรียมโค้ดภาษา C ที่มีอาร์เรย์ <code>char answers[]</code> จำนวน 10 ช่องไว้ให้แล้ว นักศึกษาเพียงอ่านโจทย์ปรนัย 10 ข้อ (4 หมวดตามบทที่ 1) แล้วเปลี่ยนเครื่องหมายขีด <code>'-'</code> เป็นตัวเลือกภาษาอังกฤษพิมพ์ใหญ่:</p>
+            <div class="io-sample">
+              <div class="io-box"><strong>การแทนตัวเลือก</strong>ก  →  'A'
+ข  →  'B'
+ค  →  'C'
+ง  →  'D'</div>
+              <div class="io-box"><strong>รูปแบบการแก้ในโค้ด (ตัวอย่าง)</strong>'-', // ข้อ 1  ──แก้เป็น──►  'B', // ข้อ 1
+(คงเครื่องหมาย ' ' และ , ไว้เหมือนเดิม!)</div>
+            </div>
+            <div class="edge-box">
+              <strong>🚨 Edge Cases &amp; ข้อควรระวังก่อนกด Submit:</strong>
+              <ul style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>• <strong>ห้ามลบเครื่องหมาย <code>' '</code> หรือลูกน้ำ <code>,</code></strong> (สังเกตข้อ 1–9 มีลูกน้ำต่อท้าย ส่วนข้อ 10 ตัวสุดท้ายไม่มีลูกน้ำ)</li>
+                <li>• <strong>ห้ามเพิ่มหรือลบบรรทัดใน <code>answers[]</code></strong> เพราะระบบเช็ค <code>sizeof(answers) == 10</code> หากจำนวนช่องไม่เท่ากับ 10 จะได้ <code>INVALID</code> และตรวจไม่ผ่านทุกข้อ</li>
+                <li>• ไม่ต้องพิมพ์อะไรในช่อง Standard Input และ<strong>ห้ามแก้โค้ดตรวจคำตอบด้านล่าง</strong> แก้ครบ 10 ข้อแล้วกดปุ่ม <strong>Submit</strong> ได้ทันที</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SELF-CHECK QUIZ -->
+  <section class="section-pad bg-sage border-b-2" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">ส่วนที่ 4 · ทดสอบความเข้าใจ (โจทย์คู่ขนาน)</span>
+        <h2>ลองทำแบบทดสอบ 3 ข้อก่อนเข้าทำ Lab 1 จริง</h2>
+      </div>
+
+      <div id="ch01-quiz"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER PAGER -->
+  <section class="bg-white">
+    <div class="container chapter-pager">
+      <a href="../index.html" class="btn btn-white">← กลับหน้าหลัก Course Hub</a>
+      <a href="ch02.html" class="btn btn-push-lg">บทถัดไป: บทที่ 2 โครงสร้างภาษา C &amp; printf() →</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <span>31-407-100-101 การโปรแกรมคอมพิวเตอร์ (ภาค 2/2569) · บทที่ 1</span>
+      <span>มทร.อีสาน · คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/simulator.js"></script>
+  <script>
+    (function () {
+      var HEX_DIGITS = '0123456789ABCDEF';
+
+      window.initSimulator('ch01-sim', {
+        scenarios: [
+          {
+            id: 'dec2base',
+            label: '1) หารสั้น: ฐาน 10 → ฐาน 2 / 8 / 16',
+            windowTitle: 'sim://ch01-short-division-base-converter.c',
+            inputs: [
+              { key: 'dec', label: 'เลขฐาน 10 (1–255):', type: 'number', value: 27, min: 1, max: 255 },
+              {
+                key: 'base',
+                label: 'แปลงเป็นฐาน:',
+                type: 'select',
+                value: '2',
+                options: [
+                  { value: '2', label: 'ฐาน 2 (Binary)' },
+                  { value: '8', label: 'ฐาน 8 (Octal)' },
+                  { value: '16', label: 'ฐาน 16 (Hex)' }
+                ]
+              }
+            ],
+            build: function (inp) {
+              var nOrig = parseInt(inp.dec, 10);
+              if (isNaN(nOrig) || nOrig < 1) nOrig = 27;
+              if (nOrig > 511) nOrig = 511;
+              var base = parseInt(inp.base, 10) || 2;
+
+              var code = [
+                '#include <stdio.h>',
+                '// จำลองขั้นตอนการหารสั้นแปลงฐาน 10 -> ฐาน B',
+                'int main(void) {',
+                '    int n = ' + nOrig + ', base = ' + base + ';',
+                '    while (n > 0) {',
+                '        int rem = n % base;  // เก็บเศษจากการหาร',
+                '        n = n / base;        // นำผลหารไปตั้งหารต่อ',
+                '    }',
+                '    // อ่านเศษย้อนจากล่างขึ้นบนเป็นคำตอบ',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'f1', shape: 'oval', text: 'START' },
+                { id: 'f2', shape: 'proc', text: 'ตั้งค่า n = ' + nOrig + ', base = ' + base },
+                { id: 'f3', shape: 'cond', text: 'ตรวจสอบ n > 0 ?', arrowLabel: 'จริง (หารต่อ)' },
+                { id: 'f4', shape: 'proc', text: 'rem = n % base ; n = n / base' },
+                { id: 'f5', shape: 'io', text: 'อ่านเศษย้อนกลับจากล่างขึ้นบน' },
+                { id: 'f6', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [];
+              var cur = nOrig;
+              var digits = [];
+              var logLines = ['แปลง ' + nOrig + ' (ฐาน 10) เป็นฐาน ' + base + ':'];
+
+              steps.push({
+                badge: 'เริ่มต้นตั้งค่าตัวแปร',
+                line: 4,
+                flowId: 'f2',
+                ram: [
+                  { name: 'n', type: 'int', addr: '0x100', val: String(cur), changed: true },
+                  { name: 'base', type: 'int', addr: '0x104', val: String(base), changed: false },
+                  { name: 'เศษสะสม (ล่าง→บน)', type: 'digits', addr: 'stack', val: '(ว่าง)', changed: false }
+                ],
+                console: logLines.join('\n'),
+                explain: 'กำหนดค่าตั้งต้น n = ' + cur + ' และตัวหาร base = ' + base
+              });
+
+              var round = 1;
+              while (cur > 0) {
+                var rem = cur % base;
+                var quo = Math.floor(cur / base);
+                var sym = HEX_DIGITS[rem];
+                digits.unshift(sym);
+                logLines.push('ครั้งที่ ' + round + ': ' + cur + ' ÷ ' + base + ' = ได้ผลลัพธ์ ' + quo + ' เศษ ' + rem + (base === 16 && rem >= 10 ? ' (' + sym + ')' : ''));
+
+                steps.push({
+                  badge: 'การหารครั้งที่ ' + round,
+                  line: 6,
+                  flowId: 'f4',
+                  ram: [
+                    { name: 'n (ผลหารใหม่)', type: 'int', addr: '0x100', val: String(quo), changed: true },
+                    { name: 'rem (เศษรอบนี้)', type: 'int', addr: '0x108', val: rem + (base === 16 && rem >= 10 ? ' → ' + sym : ''), changed: true },
+                    { name: 'ผลลัพธ์ย้อนกลับ', type: 'base-' + base, addr: 'result', val: digits.join(''), changed: true }
+                  ],
+                  console: logLines.join('\n'),
+                  explain: 'นำ ' + cur + ' หารด้วย ' + base + ' ได้ผลหาร ' + quo + ' เหลือเศษ ' + rem + ' (วางเป็นหลักถัดไปทางซ้าย: ' + digits.join('') + ')'
+                });
+                cur = quo;
+                round++;
+              }
+
+              logLines.push('ผลลัพธ์สุดท้าย = ' + digits.join('') + ' (ฐาน ' + base + ')');
+              steps.push({
+                badge: 'n เป็น 0 จบการหาร',
+                line: 9,
+                flowId: 'f5',
+                ram: [
+                  { name: 'n', type: 'int', addr: '0x100', val: '0', changed: false },
+                  { name: 'คำตอบ (ฐาน ' + base + ')', type: 'result', addr: 'final', val: digits.join(''), changed: true }
+                ],
+                console: logLines.join('\n'),
+                explain: 'เมื่อผลหาร n เท่ากับ 0 จึงหยุดหาร และอ่านเศษจากล่างขึ้นบนได้คำตอบ = ' + digits.join('')
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          },
+          {
+            id: 'bin2dec_cast',
+            label: '2) คูณค่าประจำหลัก (ฐาน 2→10) & ตัดทศนิยม',
+            windowTitle: 'sim://ch01-binary-weight-and-truncation.c',
+            inputs: [
+              { key: 'bin', label: 'เลขฐาน 2 (สูงสุด 6 บิต):', type: 'text', value: '11011' },
+              { key: 'flt', label: 'ทศนิยมทดสอบตัดค่า:', type: 'text', value: '19.85' }
+            ],
+            build: function (inp) {
+              var rawBin = String(inp.bin || '11011').replace(/[^01]/g, '').slice(0, 6) || '1011';
+              var rawFlt = parseFloat(inp.flt);
+              if (isNaN(rawFlt)) rawFlt = 19.85;
+              var truncInt = rawFlt < 0 ? Math.ceil(rawFlt) : Math.floor(rawFlt);
+
+              var code = [
+                '#include <stdio.h>',
+                'int main(void) {',
+                '    // 1. คูณค่าประจำหลักของฐานสอง "' + rawBin + '" จากขวาไปซ้าย',
+                '    int dec = 0, weight = 1;',
+                '    // วนบวก bit * weight แล้วคูณ weight ด้วย 2',
+                '    float price = ' + rawFlt.toFixed(2) + 'f;',
+                '    int whole = (int)price; // ตัดส่วนทศนิยมทิ้ง (ไม่ปัดขึ้น!)',
+                '    printf("Decimal=%d, Truncated=%d\\n", dec, whole);',
+                '    return 0;',
+                '}'
+              ];
+
+              var flow = [
+                { id: 'b1', shape: 'oval', text: 'START' },
+                { id: 'b2', shape: 'proc', text: 'ตั้งค่า dec = 0, weight = 1 (2^0)' },
+                { id: 'b3', shape: 'proc', text: 'คูณแต่ละบิตกับค่าประจำหลัก 1, 2, 4, 8...' },
+                { id: 'b4', shape: 'proc', text: 'แปลง float ' + rawFlt.toFixed(2) + ' → int (ตัดทศนิยม)' },
+                { id: 'b5', shape: 'io', text: 'แสดงค่าฐาน 10 และค่าจำนวนเต็ม' },
+                { id: 'b6', shape: 'oval', text: 'END' }
+              ];
+
+              var steps = [];
+              var sum = 0;
+              var weight = 1;
+              var terms = [];
+
+              steps.push({
+                badge: 'เริ่มตั้งค่าผลรวม',
+                line: 4,
+                flowId: 'b2',
+                ram: [
+                  { name: 'binary', type: 'bits', addr: 'input', val: rawBin, changed: true },
+                  { name: 'dec', type: 'int', addr: '0x100', val: '0', changed: true },
+                  { name: 'weight', type: 'int', addr: '0x104', val: '1 (2^0)', changed: true }
+                ],
+                console: 'เริ่มแปลงเลขฐานสอง ' + rawBin + ' เป็นฐานสิบ',
+                explain: 'เริ่มจากบิตขวาสุดซึ่งมีค่าประจำหลัก 2^0 = 1'
+              });
+
+              for (var i = rawBin.length - 1, p = 0; i >= 0; i--, p++) {
+                var bit = parseInt(rawBin.charAt(i), 10);
+                var add = bit * weight;
+                sum += add;
+                terms.unshift(bit + '×' + weight);
+                steps.push({
+                  badge: 'หลักที่ 2^' + p + ' (ค่าประจำหลัก ' + weight + ')',
+                  line: 5,
+                  flowId: 'b3',
+                  ram: [
+                    { name: 'บิตปัจจุบัน', type: 'bit', addr: '2^' + p, val: bit + ' × ' + weight + ' = ' + add, changed: true },
+                    { name: 'dec (ผลรวมสะสม)', type: 'int', addr: '0x100', val: String(sum), changed: add > 0 }
+                  ],
+                  console: 'ผลรวม = ' + terms.join(' + ') + ' = ' + sum,
+                  explain: 'บิตตำแหน่ง 2^' + p + ' มีค่า ' + bit + ' นำไปคูณ ' + weight + ' ได้ ' + add + ' บวกสะสมเป็น ' + sum
+                });
+                weight *= 2;
+              }
+
+              steps.push({
+                badge: 'แปลงชนิดข้อมูล float → int',
+                line: 7,
+                flowId: 'b4',
+                ram: [
+                  { name: 'dec (ฐาน 10)', type: 'int', addr: '0x100', val: String(sum), changed: false },
+                  { name: 'price', type: 'float', addr: '0x108', val: rawFlt.toFixed(2), changed: true },
+                  { name: 'whole = (int)price', type: 'int', addr: '0x10C', val: String(truncInt), changed: true }
+                ],
+                console: 'Decimal=' + sum + ', Truncated=' + truncInt,
+                explain: 'เมื่อแปลง ' + rawFlt.toFixed(2) + ' เป็น int ภาษา C จะตัดหลังจุดทศนิยมทิ้งทันที ได้ค่า ' + truncInt + ' (ไม่ปัดขึ้น)'
+              });
+
+              return { code: code, flow: flow, steps: steps };
+            }
+          }
+        ]
+      });
+
+      window.initQuiz('ch01-quiz', [
+        {
+          q: 'เลขฐานสอง 1101 มีค่าเท่ากับข้อใดในระบบเลขฐานสิบ?',
+          options: [
+            'ก. 11',
+            'ข. 12',
+            'ค. 13',
+            'ง. 14'
+          ],
+          answer: 2,
+          explain: '1101 ฐานสอง = (1×8) + (1×4) + (0×2) + (1×1) = 8 + 4 + 0 + 1 = 13'
+        },
+        {
+          q: 'หากแปลงเลข 26 (ฐานสิบ) เป็นเลขฐานสิบหก (Hexadecimal) จะเขียนได้เป็นข้อใด?',
+          options: [
+            'ก. 1A',
+            'ข. 1B',
+            'ค. 110',
+            'ง. 2A'
+          ],
+          answer: 0,
+          explain: 'นำ 26 ÷ 16 ได้ผลหาร 1 เหลือเศษ 10 ซึ่งเศษ 10 ในเลขฐานสิบหกแทนด้วยอักษร A จึงได้คำตอบ 1A'
+        },
+        {
+          q: 'ข้อใดกล่าวถึงการแปลงค่าทศนิยม 45.99 ให้เก็บในตัวแปรจำนวนเต็ม (int) ในภาษา C ได้ถูกต้อง?',
+          options: [
+            'ก. ปัดขึ้นเป็น 46 เพราะทศนิยมมากกว่า .5',
+            'ข. ตัดส่วนทศนิยมทิ้ง เหลือค่า 45',
+            'ค. เก็บเป็น 45.99 เหมือนเดิม',
+            'ง. เกิดค่า 0 เสมอ'
+          ],
+          answer: 1,
+          explain: 'การแปลง float/double เป็น int ในภาษา C จะตัดส่วนหลังจุดทศนิยมทิ้ง (Truncation) โดยไม่ปัดเศษ จึงได้ 45'
+        }
+      ]);
+    })();
+  </script>
+</body>
+</html>
