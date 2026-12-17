@@ -156,7 +156,7 @@
         <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 10</h2>
       </div>
 
-      <div class="theory-grid">
+      <div class="theory-grid cols-1">
         <!-- 6.1 Loop Concept & Flowchart -->
         <article class="neo-card">
           <h3><span class="tag-chip yellow">6.1</span> แนวคิดผังงานแบบวนรอบ &amp; องค์ประกอบ 3 ส่วน</h3>
@@ -281,6 +281,25 @@
             <span>6</span><span class="viz-arrow">→</span><span>8</span><span class="viz-arrow">→</span><span>10</span>
           </div>
           <p>ถ้าใช้ <code>i++</code> แทน <code>i += 2</code> จะมีเลขคี่แทรกมาด้วย</p>
+          <p style="margin-top:14px;"><strong>โจทย์ตัวอย่าง 3 — เมื่อเงื่อนไขเป็นเท็จตั้งแต่แรก (ทำงาน 0 รอบ):</strong> ตั้งค่าเริ่มต้น <code>i = 10</code> แต่เงื่อนไขคือ <code>i &lt;= 3</code> เมื่อตรวจครั้งแรกเป็นเท็จทันที โปรแกรมจึงข้ามปีกกาของ <code>while</code> ไปทำคำสั่งถัดไปเลย</p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> i = <span class="num">10</span>;
+    <span class="kw">while</span> (i &lt;= <span class="num">3</span>) {
+        printf(<span class="str">"%d "</span>, i);
+        i++;
+    }
+    printf(<span class="str">"Done (i = %d)\n"</span>, i);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="theory-trace" aria-label="ผลลัพธ์เมื่อเงื่อนไขเท็จตั้งแต่แรก">
+            <span>i = 10</span><span class="viz-arrow">→</span>
+            <span>ตรวจ 10 &lt;= 3 (เท็จ)</span><span class="viz-arrow">→</span>
+            <span>ข้ามลูป (0 รอบ)</span><span class="viz-arrow">→</span>
+            <span class="stop">Done (i = 10)</span>
+          </div>
+          <p>สังเกตว่าตัวแปร <code>i</code> ยังคงเป็น <code>10</code> เท่าเดิม เพราะไม่เคยเข้าไปทำคำสั่งในลูปเลย</p>
         </article>
 
         <!-- 6.3 do-while Loop -->

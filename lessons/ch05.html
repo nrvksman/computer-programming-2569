@@ -10,6 +10,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/css/neo-brutalist.css" />
+  <style>
+    .viz-arrow { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.1rem; }
+    .theory-steps { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+    .theory-step { min-width: 0; padding: 12px; border: 2px solid #000; border-radius: 10px; background: #ffffff; box-shadow: 3px 3px 0 #000; font-size: 0.88rem; }
+    .theory-step.y { background: #ffe17c; }
+    .theory-step.s { background: #b7c6c2; }
+    .theory-step strong { display: block; margin-bottom: 5px; }
+    .theory-step code { display: inline-block; margin: 3px 0; font-size: 0.95rem; font-weight: 800; }
+    .theory-trace { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 12px 0; padding: 12px; border: 2px dashed #000; border-radius: 10px; background: #fafafa; }
+    .theory-trace span:not(.viz-arrow) { padding: 5px 9px; border: 2px solid #000; border-radius: 8px; background: #ffffff; font-family: 'JetBrains Mono', 'Noto Sans Thai', monospace; font-weight: 800; }
+    .theory-trace span.stop { background: #ffe17c; }
+  </style>
 </head>
 <body>
 
@@ -68,7 +80,7 @@
         <h2>4 หัวข้อหลักตาม Course Schedule สัปดาห์ที่ 7</h2>
       </div>
 
-      <div class="theory-grid">
+      <div class="theory-grid cols-1">
         <!-- 5.1 Logical Operators & Range Trap -->
         <article class="neo-card">
           <h3><span class="tag-chip yellow">5.1</span> ตัวดำเนินการตรรกศาสตร์ <code>&amp;&amp;</code>, <code>||</code>, <code>!</code></h3>
@@ -98,15 +110,109 @@
           <p>
             <strong>1) บันได <code>if - else if - else</code>:</strong> ตรวจสอบเงื่อนไขไล่จาก<strong>บนลงล่างทีละขั้น</strong> ทันทีที่พบเงื่อนไขแรกที่เป็นจริง โปรแกรมจะทำบล็อกนั้นเพียงบล็อกเดียว แล้ว<strong>กระโดดข้าม <code>else if</code> และ <code>else</code> ที่เหลือทั้งหมดทันที</strong> (หากเป็นเท็จทุกข้อจึงตกลงไปทำ <code>else</code> สุดท้าย)
           </p>
-          <pre class="code-block"><span class="kw">if</span> (score &gt;= <span class="num">80</span>) {
-    grade = <span class="str">'A'</span>;
-} <span class="kw">else if</span> (score &gt;= <span class="num">70</span>) { <span class="cmt">// มาถึงขั้นนี้แปลว่า score &lt; 80 แน่นอนแล้ว</span>
-    grade = <span class="str">'B'</span>;
-} <span class="kw">else</span> {
-    grade = <span class="str">'F'</span>;
-}</pre>
+          <div class="theory-steps" aria-label="ลำดับการทำงานของบันได if - else if - else">
+            <div class="theory-step y"><strong>① ตรวจขั้นแรก</strong><code>if (เงื่อนไข 1)</code><span>จริง → ทำบล็อกแรก แล้วจบเลย</span></div>
+            <div class="theory-step"><strong>② ตรวจขั้นถัดไป</strong><code>else if (เงื่อนไข 2)</code><span>ตรวจเฉพาะเมื่อขั้นบนเป็นเท็จ</span></div>
+            <div class="theory-step s"><strong>③ กรณีสุดท้าย</strong><code>else { ... }</code><span>ทำเมื่อทุกเงื่อนไขข้างบนเป็นเท็จหมด</span></div>
+          </div>
           <div class="callout sage">
             <strong>2) เปรียบเทียบกับ <code>nested if</code> (<code>if</code> ซ้อนใน <code>if</code>):</strong> เหมาะกับการคัดกรองเป็นลำดับชั้น เช่น ตรวจชั้นนอกก่อนว่า <em>ข้อมูลอยู่ในช่วงที่ถูกต้องหรือไม่</em> หากถูกต้องจึงค่อยเข้า <code>if</code> ชั้นในเพื่อคำนวณย่อย (ช่วยให้แยก Error Message ออกจากตรรกะหลักได้อย่างสะอาด)
+          </div>
+
+          <p style="margin-top:14px;"><strong>โจทย์ตัวอย่าง 1 — บันไดตัดเกรด 5 ระดับ (A, B, C, D, F):</strong> ไล่ตรวจคะแนนจากมากไปน้อย เมื่อมาถึงขั้น <code>else if (score &gt;= 70)</code> แปลว่าผ่านด่านแรกไม่สำเร็จ (รู้แน่ชัดแล้วว่า <code>score &lt; 80</code>)</p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> score = <span class="num">74</span>;
+    <span class="kw">char</span> grade;
+
+    <span class="kw">if</span> (score &gt;= <span class="num">80</span>) {
+        grade = <span class="str">'A'</span>;
+    } <span class="kw">else if</span> (score &gt;= <span class="num">70</span>) {
+        grade = <span class="str">'B'</span>;
+    } <span class="kw">else if</span> (score &gt;= <span class="num">60</span>) {
+        grade = <span class="str">'C'</span>;
+    } <span class="kw">else if</span> (score &gt;= <span class="num">50</span>) {
+        grade = <span class="str">'D'</span>;
+    } <span class="kw">else</span> {
+        grade = <span class="str">'F'</span>;
+    }
+    printf(<span class="str">"Grade = %c\n"</span>, grade);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="theory-trace" aria-label="ผลลัพธ์การตรวจเกรด">
+            <span>score = 74</span><span class="viz-arrow">→</span>
+            <span>74 &gt;= 80 (เท็จ)</span><span class="viz-arrow">→</span>
+            <span class="stop">74 &gt;= 70 (จริง · Grade = B)</span><span class="viz-arrow">→</span>
+            <span>ข้าม C, D, F ทันที</span>
+          </div>
+          <p>สังเกตว่าแม้ <code>74 &gt;= 60</code> และ <code>74 &gt;= 50</code> จะเป็นจริงด้วย แต่โปรแกรมจะ<strong>ไม่เข้าไปทำ</strong>เพราะเจอ <code>else if (score &gt;= 70)</code> ที่เป็นจริงก่อนแล้ว</p>
+
+          <p style="margin-top:14px;"><strong>โจทย์ตัวอย่าง 2 — เปรียบเทียบตัวเลข 2 จำนวน (3 ทางเลือก):</strong> การเปรียบเทียบเลข 2 ตัวไม่ได้มีแค่ "ตัวแรกมากกว่า" หรือ "ตัวที่สองมากกว่า" แต่ต้องดักกรณีที่ <strong>ทั้งสองจำนวนเท่ากัน</strong> ไว้ใน <code>else</code> ด้วย</p>
+          <pre class="code-block"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> a = <span class="num">25</span>, b = <span class="num">25</span>;
+
+    <span class="kw">if</span> (a &gt; b) {
+        printf(<span class="str">"%d is greater than %d\n"</span>, a, b);
+    } <span class="kw">else if</span> (b &gt; a) {
+        printf(<span class="str">"%d is greater than %d\n"</span>, b, a);
+    } <span class="kw">else</span> {
+        printf(<span class="str">"Both numbers are equal (%d == %d)\n"</span>, a, b);
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="theory-trace" aria-label="ผลลัพธ์การเปรียบเทียบเลขสองจำนวน">
+            <span>a = 25, b = 25</span><span class="viz-arrow">→</span>
+            <span>a &gt; b (เท็จ)</span><span class="viz-arrow">→</span>
+            <span>b &gt; a (เท็จ)</span><span class="viz-arrow">→</span>
+            <span class="stop">เข้า else · Both numbers are equal</span>
+          </div>
+          <p>หากเขียนแค่ <code>if (a &gt; b) ... else ...</code> สองทาง เมื่อป้อนเลขเท่ากัน โปรแกรมจะตอบผิดว่า <code>b</code> มากกว่า <code>a</code></p>
+            <!-- ตัวอย่างที่ 3 -->
+            <div style="border: 2px solid #111; border-radius: 10px; padding: 14px; background: #fffef9;">
+              <p style="margin: 0 0 8px 0; font-weight: 700;"><span class="tag-chip yellow">ตัวอย่างที่ 3</span> แยกช่วงตัวเลข (Range Buckets + <code>&amp;&amp;</code>)</p>
+              <pre class="code-block" style="margin: 0;"><span class="kw">if</span> (n &gt;= <span class="num">0</span> &amp;&amp; n &lt;= <span class="num">10</span>) {
+    printf(<span class="str">"อยู่ในช่วง 0 - 10\n"</span>);
+} <span class="kw">else if</span> (n &gt;= <span class="num">11</span> &amp;&amp; n &lt;= <span class="num">20</span>) {
+    printf(<span class="str">"อยู่ในช่วง 11 - 20\n"</span>);
+} <span class="kw">else if</span> (n &gt;= <span class="num">21</span> &amp;&amp; n &lt;= <span class="num">30</span>) {
+    printf(<span class="str">"อยู่ในช่วง 21 - 30\n"</span>);
+} <span class="kw">else</span> {
+    printf(<span class="str">"อยู่นอกช่วงที่กำหนด (ติดลบ หรือ &gt; 30)\n"</span>);
+}</pre>
+            </div>
+
+            <!-- ตัวอย่างที่ 4 -->
+            <div style="border: 2px solid #111; border-radius: 10px; padding: 14px; background: #fffef9;">
+              <p style="margin: 0 0 8px 0; font-weight: 700;"><span class="tag-chip yellow">ตัวอย่างที่ 4</span> เชื่อมหลายเงื่อนไข (ช่วงตัวเลข + หารลงตัว)</p>
+              <pre class="code-block" style="margin: 0;"><span class="kw">if</span> (num &gt;= <span class="num">10</span> &amp;&amp; num &lt;= <span class="num">100</span> &amp;&amp; num % <span class="num">5</span> == <span class="num">0</span>) {
+    printf(<span class="str">"ผ่านเกณฑ์ครบ: อยู่ระหว่าง 10-100 และหาร 5 ลงตัว\n"</span>);
+} <span class="kw">else if</span> (num &gt;= <span class="num">10</span> &amp;&amp; num &lt;= <span class="num">100</span>) {
+    printf(<span class="str">"อยู่ในช่วง 10-100 แต่หารด้วย 5 ไม่ลงตัว\n"</span>);
+} <span class="kw">else</span> {
+    printf(<span class="str">"อยู่นอกช่วง 10-100\n"</span>);
+}</pre>
+            </div>
+
+            <!-- ตัวอย่างที่ 5 -->
+            <div style="border: 2px solid #111; border-radius: 10px; padding: 14px; background: #fffef9; grid-column: 1 / -1;">
+              <p style="margin: 0 0 8px 0; font-weight: 700;"><span class="tag-chip sage">ตัวอย่างที่ 5</span> โครงสร้าง <code>nested if-else</code> (คัดกรองข้อมูลผิดพลาดชั้นนอก ก่อนคำนวณชั้นใน)</p>
+              <pre class="code-block" style="margin: 0;"><span class="kw">if</span> (temp &lt; <span class="num">-50</span> || temp &gt; <span class="num">150</span>) {
+    <span class="cmt">// ชั้นนอก: ดักค่าเซนเซอร์ผิดพลาดด้วย || ก่อนเป็นอันดับแรก</span>
+    printf(<span class="str">"Error: ค่าอุณหภูมิผิดปกติ (Out of range)\n"</span>);
+} <span class="kw">else</span> {
+    <span class="cmt">// ชั้นใน (Nested if-else): เมื่อมั่นใจว่าข้อมูลถูกต้องแล้ว จึงแบ่งระดับอุณหภูมิ</span>
+    <span class="kw">if</span> (temp &gt;= <span class="num">35</span>) {
+        printf(<span class="str">"อากาศร้อนจัด (Hot)\n"</span>);
+    } <span class="kw">else if</span> (temp &gt;= <span class="num">20</span>) {
+        printf(<span class="str">"อากาศปกติ (Normal)\n"</span>);
+    } <span class="kw">else</span> {
+        printf(<span class="str">"อากาศหนาว (Cold)\n"</span>);
+    }
+}</pre>
+            </div>
           </div>
         </article>
 

@@ -185,15 +185,21 @@ ul, ol {
 }
 
 .brand-icon {
-  width: 40px;
+  width: 24px;
   height: 40px;
-  background-color: var(--black);
-  border: var(--border);
+  background-image: url('../images/rmuti-logo.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--yellow);
+  color: transparent;
   flex-shrink: 0;
+}
+
+.brand-icon svg {
+  display: none;
 }
 
 .nav-links {
