@@ -386,7 +386,270 @@
     });
   }
 
+  function initDrawingOverlay() {
+    if (document.getElementById('drawing-canvas')) return;
+
+    var canvas = document.createElement('canvas');
+    canvas.id = 'drawing-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+
+    var toolbar = document.createElement('div');
+    toolbar.className = 'drawing-toolbar';
+    toolbar.setAttribute('role', 'toolbar');
+    toolbar.setAttribute('aria-label', 'เครื่องมือวาดบนหน้า');
+    toolbar.innerHTML =
+      '<button id="drawing-toggle" type="button" class="btn btn-sm btn-black" aria-pressed="false">✍️ เปิดโหมดวาด</button>' +
+      '<div class="draw-tools" data-draw-tools hidden>' +
+        '<label>สี <input data-draw-color type="color" value="#e11d48" aria-label="เลือกสีปากกา" /></label>' +
+        '<label>ขนาด <input data-draw-size type="range" min="1" max="16" value="4" aria-label="เลือกขนาดเส้น" /><output data-draw-size-label>4 px</output></label>' +
+        '<label>เครื่องมือ <select data-draw-mode aria-label="เลือกเครื่องมือวาด">' +
+          '<option value="pen">ปากกา</option>' +
+          '<option value="erase-part">ยางลบบางส่วน</option>' +
+          '<option value="erase-stroke">ลบทั้งเส้น</option>' +
+        '</select></label>' +
+        '<button data-draw-clear type="button" class="btn btn-sm btn-white">ล้างทั้งหมด</button>' +
+        '<button data-draw-save type="button" class="btn btn-sm btn-sage">ส่งออกเส้น PNG</button>' +
+      '</div>' +
+      '<span class="drawing-status" data-draw-status role="status" aria-live="polite">เลือก “เปิดโหมดวาด” เพื่อเริ่มเขียนด้วยปากกา</span>';
+    document.body.appendChild(toolbar);
+
+    var toggle = document.getElementById('drawing-toggle');
+    var context = canvas.getContext('2d');
+    var tools = toolbar.querySelector('[data-draw-tools]');
+    var colorInput = toolbar.querySelector('[data-draw-color]');
+    var sizeInput = toolbar.querySelector('[data-draw-size]');
+    var sizeLabel = toolbar.querySelector('[data-draw-size-label]');
+    var modeInput = toolbar.querySelector('[data-draw-mode]');
+    var clearButton = toolbar.querySelector('[data-draw-clear]');
+    var saveButton = toolbar.querySelector('[data-draw-save]');
+    var status = toolbar.querySelector('[data-draw-status]');
+    var strokes = [];
+    var activeStroke = null;
+    var activePointerId = null;
+    var pixelRatio = 1;
+
+    function lineWidth(stroke, point) {
+      return Math.max(1, stroke.width * (0.25 + 0.75 * point.pressure));
+    }
+
+    function drawSegment(stroke, previous, point) {
+      context.beginPath();
+      context.moveTo(previous.x, previous.y);
+      context.lineTo(point.x, point.y);
+      context.lineWidth = (lineWidth(stroke, previous) + lineWidth(stroke, point)) / 2;
+      context.stroke();
+    }
+
+    function drawStroke(stroke) {
+      if (!stroke.points.length) return;
+
+      context.save();
+      context.globalCompositeOperation = stroke.erase ? 'destination-out' : 'source-over';
+      context.strokeStyle = stroke.color;
+      context.fillStyle = stroke.color;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+
+      var first = stroke.points[0];
+      context.beginPath();
+      context.arc(first.x, first.y, lineWidth(stroke, first) / 2, 0, Math.PI * 2);
+      context.fill();
+
+      for (var i = 1; i < stroke.points.length; i++) {
+        drawSegment(stroke, stroke.points[i - 1], stroke.points[i]);
+      }
+
+      context.restore();
+    }
+
+    function redraw() {
+      context.clearRect(0, 0, canvas.width / pixelRatio, canvas.height / pixelRatio);
+      strokes.forEach(drawStroke);
+    }
+
+    function resizeCanvas() {
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(window.innerWidth * pixelRatio);
+      canvas.height = Math.round(window.innerHeight * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      redraw();
+    }
+
+    function updateModeStatus() {
+      var messages = {
+        pen: 'โหมดปากกา: ลากเพื่อวาดเส้นใหม่',
+        'erase-part': 'ยางลบบางส่วน: ลากทับบริเวณที่ต้องการลบ',
+        'erase-stroke': 'ลบทั้งเส้น: แตะหรือลากผ่านเส้นที่ต้องการลบ'
+      };
+      status.textContent = messages[modeInput.value];
+    }
+
+    function setDrawingMode(enabled) {
+      document.body.classList.toggle('drawing-mode', enabled);
+      toolbar.classList.toggle('active', enabled);
+      toggle.setAttribute('aria-pressed', String(enabled));
+      toggle.textContent = enabled ? '✍️ ปิดโหมดวาด' : '✍️ เปิดโหมดวาด';
+      tools.hidden = !enabled;
+      if (enabled) {
+        updateModeStatus();
+      } else {
+        status.textContent = 'เลือก “เปิดโหมดวาด” เพื่อเริ่มเขียนด้วยปากกา';
+      }
+    }
+
+    function getPoint(event) {
+      var pressure = event.pointerType === 'pen' && event.pressure > 0
+        ? event.pressure
+        : 0.5;
+
+      return {
+        x: event.clientX,
+        y: event.clientY,
+        pressure: pressure
+      };
+    }
+
+    function distanceToSegment(point, start, end) {
+      var dx = end.x - start.x;
+      var dy = end.y - start.y;
+      var lengthSquared = dx * dx + dy * dy;
+      if (!lengthSquared) {
+        return Math.hypot(point.x - start.x, point.y - start.y);
+      }
+
+      var progress = ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared;
+      progress = Math.max(0, Math.min(1, progress));
+      var closestX = start.x + progress * dx;
+      var closestY = start.y + progress * dy;
+      return Math.hypot(point.x - closestX, point.y - closestY);
+    }
+
+    function eraseStrokeAt(point) {
+      for (var i = strokes.length - 1; i >= 0; i--) {
+        var stroke = strokes[i];
+        if (stroke.erase) continue;
+
+        var tolerance = Math.max(12, stroke.width / 2 + 8);
+        var hit = stroke.points.length === 1 &&
+          Math.hypot(point.x - stroke.points[0].x, point.y - stroke.points[0].y) <= tolerance;
+
+        for (var j = 1; !hit && j < stroke.points.length; j++) {
+          hit = distanceToSegment(point, stroke.points[j - 1], stroke.points[j]) <= tolerance;
+        }
+
+        if (hit) {
+          strokes.splice(i, 1);
+          redraw();
+          status.textContent = 'ลบเส้นที่เลือกทั้งเส้นแล้ว';
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    toggle.addEventListener('click', function () {
+      setDrawingMode(toggle.getAttribute('aria-pressed') !== 'true');
+    });
+
+    canvas.addEventListener('pointerdown', function (event) {
+      if (event.pointerType !== 'pen' && event.pointerType !== 'mouse') return;
+
+      event.preventDefault();
+      activePointerId = event.pointerId;
+      canvas.setPointerCapture(activePointerId);
+      if (modeInput.value === 'erase-stroke') {
+        activeStroke = null;
+        eraseStrokeAt(getPoint(event));
+        return;
+      }
+
+      activeStroke = {
+        color: colorInput.value,
+        width: Number(sizeInput.value),
+        erase: modeInput.value === 'erase-part',
+        points: [getPoint(event)]
+      };
+      strokes.push(activeStroke);
+      drawStroke(activeStroke);
+    });
+
+    canvas.addEventListener('pointermove', function (event) {
+      if (event.pointerId !== activePointerId) return;
+
+      event.preventDefault();
+      if (modeInput.value === 'erase-stroke') {
+        eraseStrokeAt(getPoint(event));
+        return;
+      }
+      if (!activeStroke) return;
+
+      var previous = activeStroke.points[activeStroke.points.length - 1];
+      var point = getPoint(event);
+      activeStroke.points.push(point);
+
+      context.save();
+      context.globalCompositeOperation = activeStroke.erase ? 'destination-out' : 'source-over';
+      context.strokeStyle = activeStroke.color;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      drawSegment(activeStroke, previous, point);
+      context.restore();
+    });
+
+    function finishStroke(event) {
+      if (event.pointerId === activePointerId) {
+        activeStroke = null;
+        activePointerId = null;
+      }
+    }
+
+    canvas.addEventListener('pointerup', finishStroke);
+    canvas.addEventListener('pointercancel', finishStroke);
+
+    sizeInput.addEventListener('input', function () {
+      sizeLabel.textContent = sizeInput.value + ' px';
+    });
+
+    modeInput.addEventListener('change', updateModeStatus);
+
+    clearButton.addEventListener('click', function () {
+      strokes = [];
+      redraw();
+      status.textContent = 'ล้างเส้นทั้งหมดแล้ว';
+    });
+
+    saveButton.addEventListener('click', function () {
+      canvas.toBlob(function (blob) {
+        if (!blob) {
+          status.textContent = 'บันทึกภาพไม่สำเร็จ กรุณาลองอีกครั้ง';
+          console.error('Unable to export the drawing canvas.');
+          return;
+        }
+
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = 'page-annotations.png';
+        link.click();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        status.textContent = 'ส่งออกเส้นที่วาดเป็น PNG แล้ว';
+      }, 'image/png');
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-pressed') === 'true') {
+        setDrawingMode(false);
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+  }
+
   document.addEventListener('DOMContentLoaded', initChapterJump);
+  document.addEventListener('DOMContentLoaded', initDrawingOverlay);
   window.initSimulator = initSimulator;
   window.initQuiz = initQuiz;
 })();

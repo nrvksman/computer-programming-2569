@@ -1462,6 +1462,92 @@ ul, ol {
   padding: 36px 0;
 }
 
+/* ---------- Page Drawing Overlay ---------- */
+#drawing-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  touch-action: pan-y;
+}
+
+body.drawing-mode #drawing-canvas {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.drawing-toolbar {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2001;
+  display: grid;
+  gap: 8px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px;
+  border: 2px solid #000;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 4px 4px 0 #000;
+}
+
+.draw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.draw-tools[hidden] { display: none; }
+
+.draw-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.draw-tools input[type="color"] {
+  width: 36px;
+  height: 32px;
+  padding: 2px;
+  border: 2px solid #000;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.draw-tools input[type="range"] { width: 88px; }
+
+.draw-tools select {
+  height: 32px;
+  padding: 4px 8px;
+  border: 2px solid #000;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.drawing-status {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.drawing-toolbar:not(.active) .drawing-status { display: none; }
+
+@media (max-width: 600px) {
+  .drawing-toolbar {
+    right: 8px;
+    bottom: 8px;
+    max-width: calc(100vw - 16px);
+  }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {
   .hero-grid,
