@@ -190,6 +190,7 @@
             '<div class="sim-action-group">' +
               '<button type="button" class="btn btn-sm btn-white" data-sim-prev>◀ ย้อน</button>' +
               '<button type="button" class="btn btn-sm btn-black" data-sim-next>▶ Step ถัดไป</button>' +
+              (config.allowSkip ? '<button type="button" class="btn btn-sm btn-sage" data-sim-skip>⏭ ข้ามไปผลลัพธ์</button>' : '') +
               '<button type="button" class="btn btn-sm btn-white" data-sim-play>⏯ เล่นอัตโนมัติ</button>' +
               '<button type="button" class="btn btn-sm btn-white" data-sim-reset>↺ รีเซ็ต</button>' +
             '</div>' +
@@ -262,6 +263,15 @@
         state.stepIdx = 0;
         renderStep();
       });
+
+      var skipBtn = root.querySelector('[data-sim-skip]');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', function () {
+          stopAuto();
+          state.stepIdx = state.simData.steps.length - 1;
+          renderStep();
+        });
+      }
 
       root.querySelector('[data-sim-play]').addEventListener('click', function () {
         if (state.timer) {

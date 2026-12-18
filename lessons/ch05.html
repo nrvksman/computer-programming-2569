@@ -276,6 +276,12 @@
         <p class="section-sub">บทที่ 5 คือบทที่ชุด Testcase บน OnlineGDB ดักกรณีขอบเขต (Boundary &amp; Tie Cases) เข้มข้นที่สุด เช็ครายการด้านล่างให้ครบก่อนกด Submit!</p>
       </div>
 
+      <div class="neo-card" style="margin-bottom:24px;">
+        <h3>Interactive Lab 5 — Step-by-Step 6 แบบฝึก</h3>
+        <p>เลือก Lab จากปุ่มด้านบน ใส่ค่าตัวอย่าง แล้วกด <strong>▶ Step ถัดไป</strong> ทีละขั้น หรือกด <strong>⏭ ข้ามไปผลลัพธ์</strong> เพื่อดูคำตอบทันทีได้ทุก Lab</p>
+        <div id="ch05-lab-sim"></div>
+      </div>
+
       <div class="lab-prep-grid">
         <!-- Worksheet 5 & GW1 / Midterm Prep -->
         <article class="lab-card">
@@ -441,6 +447,129 @@ else if (b &gt; a &amp;&amp; b &gt; c) ...
   <script src="../assets/js/simulator.js"></script>
   <script>
     (function () {
+      window.initSimulator('ch05-lab-sim', {
+        allowSkip: true,
+        scenarios: [
+          {
+            id: 'lab51',
+            label: 'Lab 5-1: Range + หาร 5',
+            windowTitle: 'lab5-1://range-and-modulo.c',
+            inputs: [{ key: 'n', label: 'จำนวนเต็ม n:', type: 'number', value: 50, min: -20, max: 150 }],
+            build: function (inp) {
+              var n = parseInt(inp.n, 10); if (isNaN(n)) n = 50;
+              var inRange = n >= 10 && n <= 100;
+              var divisible = n % 5 === 0;
+              var pass = inRange && divisible;
+              var code = ['#include <stdio.h>','int main(void) {','    int n = ' + n + ';','    if (n >= 10 && n <= 100 && n % 5 == 0)','        printf("ผ่านเกณฑ์");','    else','        printf("ไม่ผ่านเกณฑ์");','    return 0;','}'];
+              var flow = [{id:'l51a',shape:'oval',text:'START · n = '+n},{id:'l51b',shape:'cond',text:'n >= 10 && n <= 100 ?'},{id:'l51c',shape:'cond',text:'n % 5 == 0 ?'},{id:'l51d',shape:'io',text:pass?'ผ่านเกณฑ์':'ไม่ผ่านเกณฑ์'},{id:'l51e',shape:'oval',text:'END'}];
+              var steps = [
+                {badge:'รับค่า n = '+n,line:3,flowId:'l51a',ram:[{name:'n',type:'int',addr:'0x510',val:String(n),changed:true}],console:'',explain:'เริ่มทดสอบค่าที่ป้อนเข้ามาด้วยเงื่อนไขจากซ้ายไปขวา'},
+                {badge:'ตรวจช่วง 10 ถึง 100',line:4,flowId:'l51b',ram:[{name:'n >= 10',type:'bool',addr:'L',val:n>=10?'1':'0',changed:true},{name:'n <= 100',type:'bool',addr:'R',val:n<=100?'1':'0',changed:true},{name:'อยู่ในช่วง',type:'bool',addr:'flag',val:inRange?'1 (จริง)':'0 (เท็จ)',changed:true}],console:'',explain:inRange?'n อยู่ระหว่าง 10 ถึง 100 แบบรวมขอบสองฝั่ง':'n ติดลบหรือเกิน 100 จึงออกช่วงทันที'},
+                {badge:'ตรวจหาร 5 ลงตัว',line:4,flowId:'l51c',ram:[{name:'n % 5',type:'int',addr:'ALU',val:String(n%5),changed:true},{name:'หารลงตัว',type:'bool',addr:'flag',val:divisible?'1 (จริง)':'0 (เท็จ)',changed:true}],console:'',explain:'เศษจาก n % 5 เป็น 0 เมื่อหารด้วย 5 ลงตัว'},
+                {badge:'สรุปผลลัพธ์',line:pass?5:7,flowId:'l51d',ram:[{name:'ผลตรวจ',type:'bool',addr:'flag',val:pass?'ผ่าน':'ไม่ผ่าน',changed:true}],console:pass?'ผ่านเกณฑ์':'ไม่ผ่านเกณฑ์',explain:pass?'ทุกเงื่อนไขเป็นจริง: อยู่ในช่วงและหาร 5 ลงตัว':'เงื่อนไขใดเงื่อนไขหนึ่งไม่เป็นจริง'}
+              ];
+              return {code:code,flow:flow,steps:steps};
+            }
+          },
+          {
+            id:'lab52',
+            label:'Lab 5-2: ตัวมากสุด 2 ตัว',
+            windowTitle:'lab5-2://compare-two.c',
+            inputs:[{key:'a',label:'a:',type:'number',value:25},{key:'b',label:'b:',type:'number',value:25}],
+            build:function(inp){
+              var a=parseInt(inp.a,10),b=parseInt(inp.b,10);if(isNaN(a))a=25;if(isNaN(b))b=25;
+              var result=a>b?'a มากกว่า b':b>a?'b มากกว่า a':'สองจำนวนเท่ากัน';
+              var code=['#include <stdio.h>','int main(void) {','    int a = '+a+', b = '+b+';','    if (a > b)','        printf("a มากกว่า b");','    else if (b > a)','        printf("b มากกว่า a");','    else','        printf("สองจำนวนเท่ากัน");','    return 0;','}'];
+              var flow=[{id:'l52a',shape:'oval',text:'START · '+a+' vs '+b},{id:'l52b',shape:'cond',text:'a > b ?'},{id:'l52c',shape:'cond',text:'b > a ?'},{id:'l52d',shape:'io',text:result},{id:'l52e',shape:'oval',text:'END'}];
+              var steps=[
+                {badge:'รับค่า a และ b',line:3,flowId:'l52a',ram:[{name:'a',type:'int',addr:'0x520',val:String(a),changed:true},{name:'b',type:'int',addr:'0x524',val:String(b),changed:true}],console:'',explain:'เปรียบเทียบบัญชีย่อยมี 3 ทาง ไม่ใช่ 2 ทาง'},
+                {badge:'ตรวจ a > b',line:4,flowId:'l52b',ram:[{name:'a > b',type:'bool',addr:'ALU',val:(a>b?'1':'0'),changed:true}],console:'',explain:a>b?'a มากกว่า b → ทำกิ่งแรก':'ไม่เข้ากิ่งแรก → ตรวจ b > a'},
+                {badge:'ตรวจ b > a',line:6,flowId:'l52c',ram:[{name:'b > a',type:'bool',addr:'ALU',val:(b>a?'1':'0'),changed:true}],console:'',explain:b>a?'b มากกว่า a → ทำกิ่งที่สอง':'ทั้ง a > b และ b > a เป็นเท็จ → เข้า else'},
+                {badge:'สรุปผล',line:a>b?5:b>a?7:9,flowId:'l52d',ram:[{name:'ผลเปรียบเทียบ',type:'text',addr:'result',val:result,changed:true}],console:result,explain:'กรณีเท่ากันต้องมี else ปิดลำดับ 3 ทางเสมอ'}
+              ];
+              return {code:code,flow:flow,steps:steps};
+            }
+          },
+          {
+            id:'lab53',
+            label:'Lab 5-3: แยกช่วง 0-30',
+            windowTitle:'lab5-3://range-buckets.c',
+            inputs:[{key:'n',label:'ตัวเลข n:',type:'number',value:15,min:-10,max:40}],
+            build:function(inp){
+              var n=parseInt(inp.n,10);if(isNaN(n))n=15;
+              var result=n>=0&&n<=10?'0-10':n>=11&&n<=20?'11-20':n>=21&&n<=30?'21-30':'นอกช่วง';
+              var code=['#include <stdio.h>','int main(void) {','    int n = '+n+';','    if (n >= 0 && n <= 10) ...','    else if (n >= 11 && n <= 20) ...','    else if (n >= 21 && n <= 30) ...','    else ...','    return 0;','}'];
+              var flow=[{id:'l53a',shape:'oval',text:'START · n = '+n},{id:'l53b',shape:'cond',text:'0 <= n <= 10 ?'},{id:'l53c',shape:'cond',text:'11 <= n <= 20 ?'},{id:'l53d',shape:'cond',text:'21 <= n <= 30 ?'},{id:'l53e',shape:'io',text:result},{id:'l53f',shape:'oval',text:'END'}];
+              var steps=[
+                {badge:'รับค่า n',line:3,flowId:'l53a',ram:[{name:'n',type:'int',addr:'0x530',val:String(n),changed:true}],console:'',explain:'ตรวจลำดับช่วงจากต่ำไปสูงด้วยบันได if-else if'},
+                {badge:'ตรวจช่วง 0-10',line:4,flowId:'l53b',ram:[{name:'n >= 0 && n <= 10',type:'bool',addr:'ALU',val:(n>=0&&n<=10?'1':'0'),changed:true}],console:'',explain:'ต้องระวังค่าติดลบโดยตรวจขอบล่างด้วย'},
+                {badge:'ตรวจช่วง 11-20',line:5,flowId:'l53c',ram:[{name:'n >= 11 && n <= 20',type:'bool',addr:'ALU',val:(n>=11&&n<=20?'1':'0'),changed:true}],console:'',explain:n>=11&&n<=20?'เข้า 11-20':'ไม่อยู่ช่วงนี้'},
+                {badge:'ตรวจช่วง 21-30 และ else',line:n>=21&&n<=30?6:7,flowId:n>=21&&n<=30?'l53d':'l53e',ram:[{name:'ผล Bucket',type:'text',addr:'bucket',val:result,changed:true}],console:result,explain:'นอกช่วง เช่น -1 หรือ 31 จะตกไป else'}
+              ];
+              return {code:code,flow:flow,steps:steps};
+            }
+          },
+          {
+            id:'lab54',
+            label:'Lab 5-4: Max ของ 3 ตัว',
+            windowTitle:'lab5-4://maximum-of-three.c',
+            inputs:[{key:'x',label:'x:',type:'number',value:50},{key:'y',label:'y:',type:'number',value:50},{key:'z',label:'z:',type:'number',value:12}],
+            build:function(inp){
+              var x=parseInt(inp.x,10),y=parseInt(inp.y,10),z=parseInt(inp.z,10);if(isNaN(x))x=50;if(isNaN(y))y=50;if(isNaN(z))z=12;
+              var hi=x;if(y>hi)hi=y;if(z>hi)hi=z;
+              var code=['#include <stdio.h>','int main(void) {','    int x='+x+', y='+y+', z='+z+';','    int hi=x;','    if (y > hi) hi=y;','    if (z > hi) hi=z;','    printf("Max=%d", hi);','    return 0;','}'];
+              var flow=[{id:'l54a',shape:'oval',text:'START'},{id:'l54b',shape:'proc',text:'hi = x = '+x},{id:'l54c',shape:'cond',text:'y > hi ?'},{id:'l54d',shape:'cond',text:'z > hi ?'},{id:'l54e',shape:'io',text:'Max = '+hi},{id:'l54f',shape:'oval',text:'END'}];
+              var chY=y> x,prev=x;if(chY)prev=y;var chZ=z>prev;
+              var steps=[
+                {badge:'ตั้งแชมป์เริ่มต้น hi = x',line:4,flowId:'l54b',ram:[{name:'hi',type:'int',addr:'0x540',val:String(x),changed:true},{name:'x,y,z',type:'inputs',addr:'0x544',val:x+', '+y+', '+z,changed:true}],console:'',explain:'เริ่มต้นกับตัวแรกแล้วค่อยเทียบไม่พังกรณีเลขซ้ำ'},
+                {badge:'เทียบ y กับ hi',line:5,flowId:'l54c',ram:[{name:'y > hi',type:'bool',addr:'ALU',val:y>x?'1':'0',changed:true},{name:'hi',type:'int',addr:'0x540',val:String(y>x?y:x),changed:y>x}],console:'',explain:y>x?'อัปเดต hi เป็น y':'คง hi เดิม'},
+                {badge:'เทียบ z กับ hi',line:6,flowId:'l54d',ram:[{name:'z > hi',type:'bool',addr:'ALU',val:chZ?'1':'0',changed:true},{name:'hi',type:'int',addr:'0x540',val:String(hi),changed:chZ}],console:'',explain:chZ?'อัปเดต hi เป็น z':'คง hi ตามตัวที่มากที่สุด'},
+                {badge:'แสดงค่า Max',line:7,flowId:'l54e',ram:[{name:'Max',type:'int',addr:'result',val:String(hi),changed:true}],console:'Max='+hi,explain:'Running Max ใช้ > หรือ >= ก็ได้ แต่ไม่ต้องเขียนเงื่อนไขซ้อนที่เปิดโอกาสมีแชมป์มากกว่า 1 ตัว'}
+              ];
+              return {code:code,flow:flow,steps:steps};
+            }
+          },
+          {
+            id:'lab55',
+            label:'Lab 5-5: Validation + Max/Min',
+            windowTitle:'lab5-5://validate-and-minmax.c',
+            inputs:[{key:'x',label:'x:',type:'number',value:10},{key:'y',label:'y:',type:'number',value:1001},{key:'z',label:'z:',type:'number',value:20}],
+            build:function(inp){
+              var x=parseInt(inp.x,10),y=parseInt(inp.y,10),z=parseInt(inp.z,10);if(isNaN(x))x=10;if(isNaN(y))y=1001;if(isNaN(z))z=20;
+              var invalid=x<0||x>1000||y<0||y>1000||z<0||z>1000;
+              var hi=x,lo=x;if(y>hi)hi=y;if(z>hi)hi=z;if(y<lo)lo=y;if(z<lo)lo=z;
+              var code=['#include <stdio.h>','int main(void) {','    int x='+x+', y='+y+', z='+z+';','    if (x<0||x>1000||y<0||y>1000||z<0||z>1000)','        printf("ค่าไม่อยู่ในขอบเขต");','    else {','        int hi=x, lo=x; // ทำ Running Max/Min','        ...','        printf("Hi=%d, Lo=%d",hi,lo);','    }','}'];
+              var flow=[{id:'l55a',shape:'oval',text:'START'},{id:'l55b',shape:'cond',text:'ข้อมูลเกินขอบเขต 0-1000 ?'},{id:'l55c',shape:'proc',text:'ตั้ง hi = lo = x'},{id:'l55d',shape:'proc',text:'เทียบ y และ z'},{id:'l55e',shape:'io',text:invalid?'แจ้งค่าผิดพลาด':'Hi='+hi+', Lo='+lo},{id:'l55f',shape:'oval',text:'END'}];
+              var steps=[
+                {badge:'ตรวจข้อมูลทั้ง 3 ตัว',line:4,flowId:'l55b',ram:[{name:'x,y,z',type:'inputs',addr:'0x550',val:x+', '+y+', '+z,changed:true},{name:'ค่าออกขอบเขต',type:'bool',addr:'ALU',val:invalid?'1 (จริง)':'0 (เท็จ)',changed:true}],console:'',explain:'ถ้า x หรือ y หรือ z ติดลบ/เกิน 1000 ให้แสดง Error และไม่คำนวณ'},
+                {badge:invalid?'พบค่าที่ไม่ถูกต้อง':'ข้อมูลผ่านการตรวจสอบ',line:invalid?5:7,flowId:invalid?'l55e':'l55c',ram:[{name:'Validation',type:'text',addr:'result',val:invalid?'INVALID':'VALID',changed:true}],console:invalid?'ค่าไม่อยู่ในขอบเขต':'',explain:invalid?'ต้องแสดงข้อความตามโจทย์และหยุดหาผลลัพธ์':'ข้อมูลถูกต้อง จึงเข้าสู่ขั้นคำนวณ'},
+                {badge:'คำนวณ Max และ Min',line:8,flowId:'l55d',ram:[{name:'hi',type:'int',addr:'0x560',val:String(invalid?'-':hi),changed:!invalid},{name:'lo',type:'int',addr:'0x564',val:String(invalid?'-':lo),changed:!invalid}],console:invalid?'':'Hi='+hi+', Lo='+lo,explain:invalid?'ข้ามขั้นคำนวณเพราะข้อมูลไม่ถูกต้อง':'ยิ่งข้อมูลซ้ำกันมากเท่าไร ยังได้ hi และ lo เท่ากันอย่างถูกต้อง'}
+              ];
+              return {code:code,flow:flow,steps:steps};
+            }
+          },
+          {
+            id:'lab56',
+            label:'Lab 5-6: ระบบแกนพิกัด',
+            windowTitle:'lab5-6://cartesian-coordinates.c',
+            inputs:[{key:'x',label:'พิกัด x:',type:'number',value:0},{key:'y',label:'พิกัด y:',type:'number',value:-7}],
+            build:function(inp){
+              var x=parseInt(inp.x,10),y=parseInt(inp.y,10);if(isNaN(x))x=0;if(isNaN(y))y=-7;
+              var result=x===0&&y===0?'จุดกำเนิด':x!==0&&y===0?'แกน X':x===0&&y!==0?'แกน Y':x>0&&y>0?'จตุภาคที่ 1':x<0&&y>0?'จตุภาคที่ 2':x<0&&y<0?'จตุภาคที่ 3':'จตุภาคที่ 4';
+              var code=['#include <stdio.h>','int main(void) {','    int x='+x+', y='+y+';','    if (x==0 && y==0) ... // Origin','    else if (y==0) ... // X-axis','    else if (x==0) ... // Y-axis','    else if (x>0 && y>0) ... // Q1','    else if (x<0 && y>0) ... // Q2','    else if (x<0 && y<0) ... // Q3','    else ... // Q4','}'];
+              var flow=[{id:'l56a',shape:'oval',text:'START · ('+x+','+y+')'},{id:'l56b',shape:'cond',text:'Origin: x==0 && y==0 ?'},{id:'l56c',shape:'cond',text:'X-axis: y==0 ?'},{id:'l56d',shape:'cond',text:'Y-axis: x==0 ?'},{id:'l56e',shape:'cond',text:'ตรวจ Q1-Q4'},{id:'l56f',shape:'io',text:result},{id:'l56g',shape:'oval',text:'END'}];
+              var steps=[
+                {badge:'รับพิกัด ('+x+', '+y+')',line:3,flowId:'l56a',ram:[{name:'x',type:'int',addr:'0x570',val:String(x),changed:true},{name:'y',type:'int',addr:'0x574',val:String(y),changed:true}],console:'',explain:'ต้องเช็คกรณีเฉพาะ (Origin/แกน) ก่อนจตุภาค'},
+                {badge:'เช็คจุดกำเนิดก่อน',line:4,flowId:'l56b',ram:[{name:'x==0 && y==0',type:'bool',addr:'ALU',val:(x===0&&y===0?'1':'0'),changed:true}],console:'',explain:x===0&&y===0?'(0,0) ต้องตอบเป็นจุดกำเนิด':'ไม่ใช่จุดกำเนิด จึงตรวจแกนต่อไป'},
+                {badge:'เช็คแกน X และแกน Y',line:x===0&&y!==0?6:5,flowId:x===0&&y!==0?'l56d':'l56c',ram:[{name:'y==0',type:'bool',addr:'X',val:(y===0?'1':'0'),changed:true},{name:'x==0',type:'bool',addr:'Y',val:(x===0?'1':'0'),changed:true}],console:'',explain:'ลำดับสำคัญ: Origin → X-axis → Y-axis → จตุภาค'},
+                {badge:'จัดประเภทจุดจบ',line:result.indexOf('จตุภาค')>=0?7:8,flowId:'l56f',ram:[{name:'ตำแหน่ง',type:'text',addr:'result',val:result,changed:true}],console:result,explain:'สรุปตำแหน่งจากเครื่องหมาย x และ y เมื่อไม่อยู่บนแกน'}
+              ];
+              return {code:code,flow:flow,steps:steps};
+            }
+          }
+        ]
+      });
+
       window.initSimulator('ch05-sim', {
         scenarios: [
           {
